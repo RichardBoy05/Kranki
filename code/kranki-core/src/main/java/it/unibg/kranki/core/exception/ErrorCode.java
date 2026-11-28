@@ -1,37 +1,72 @@
 package it.unibg.kranki.core.exception;
 
+/**
+ * Enumerates typed domain and operational error codes carried by
+ * {@link KrankiException} instances across the application.
+ *
+ * <p>
+ * Constants represent pure error semantics without presentation details,
+ * leaving user-facing localization to the UI layer.
+ */
 public enum ErrorCode {
-    // Deck name is null or blank.
-    DECK_NAME_EMPTY("error.deck.name.empty"),
 
-    // A deck with the same name already exists in the workspace.
-    DECK_NAME_DUPLICATE("error.deck.name.duplicate"),
+    /** Deck name is null or blank. */
+    DECK_NAME_EMPTY,
 
-    // Requested deck identifier does not exist in the workspace.
-    DECK_NOT_FOUND("error.deck.not_found"),
+    /** A deck with the same name already exists in the workspace. */
+    DECK_NAME_DUPLICATE,
 
-    // Flashcard front text is null or blank.
-    CARD_FRONT_EMPTY("error.card.front.empty"),
+    /** Requested deck identifier does not exist in the workspace. */
+    DECK_NOT_FOUND,
 
-    // Requested flashcard identifier does not exist in the deck.
-    CARD_NOT_FOUND("error.card.not_found"),
+    /** Flashcard front text is null or blank. */
+    CARD_FRONT_EMPTY,
 
-    // Manually forced due date is invalid or null.
-    CARD_INVALID_DUE_DATE("error.card.invalid_due_date");
+    /** Requested flashcard identifier does not exist in the deck. */
+    CARD_NOT_FOUND,
 
-    private final String i18nKey;
+    /** Manually forced due date is invalid or null. */
+    CARD_INVALID_DUE_DATE,
 
-    ErrorCode(String i18nKey) {
-        this.i18nKey = i18nKey;
-    }
+    /** Email address provided for authentication is null or blank. */
+    AUTH_EMAIL_EMPTY,
 
-    /**
-     * Returns the internationalization key associated with this error code.
-     *
-     * @return the i18n lookup key
-     */
-    public String getI18nKey() {
-        return i18nKey;
-    }
+    /** Email address format is invalid. */
+    AUTH_INVALID_EMAIL,
 
+    /** Password provided for authentication is null or blank. */
+    AUTH_PASSWORD_EMPTY,
+
+    /** Password does not meet minimum strength requirements. */
+    AUTH_WEAK_PASSWORD,
+
+    /** Provided email or password is incorrect. */
+    AUTH_INVALID_CREDENTIALS,
+
+    /** An account with the given email address is already registered. */
+    AUTH_EMAIL_ALREADY_EXISTS,
+
+    /** The target user account has been disabled. */
+    AUTH_USER_DISABLED,
+
+    /** Too many failed authentication attempts were made; retry later. */
+    AUTH_TOO_MANY_ATTEMPTS,
+
+    /** The current authentication session is missing or has expired. */
+    AUTH_SESSION_EXPIRED,
+
+    /** Authentication failed due to an unexpected provider error. */
+    AUTH_FAILED,
+
+    /** Network connection is unavailable or the remote service timed out. */
+    NETWORK_UNAVAILABLE,
+
+    /** Remote synchronization failed due to a server or protocol error. */
+    SYNC_FAILED,
+
+    /** Failed to read persisted data from local storage. */
+    STORAGE_READ_FAILED,
+
+    /** Failed to write persisted data to local storage. */
+    STORAGE_WRITE_FAILED
 }

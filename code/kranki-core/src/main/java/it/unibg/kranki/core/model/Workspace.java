@@ -9,112 +9,191 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Collection;
-import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
 
+import it.unibg.kranki.core.exception.ErrorCode;
+import it.unibg.kranki.core.exception.ValidationException;
+
+/**
+ * Root domain aggregate holding the user's {@link Deck} collection and
+ * {@link UserPreferences}.
+ */
 public class Workspace {
 
-    private Set<Deck> decks = new HashSet<>();
+    private final Map<String, Deck> decks = new LinkedHashMap<>();
+    private final UserPreferences preferences;
 
-    private UserPreferences preferences;
-
-    private void setPreferences(UserPreferences preferences) {
-        this.preferences = preferences;
+    /**
+     * Creates an empty workspace with default {@link UserPreferences}.
+     */
+    public Workspace() {
+        this(new UserPreferences());
     }
 
-    public Workspace() {
+    private Workspace(UserPreferences preferences) {
+        this.preferences = Objects.requireNonNull(preferences, "preferences must not be null");
 
     }
 
     /**
-     * @param decks
-     * @param preferences
+     * Reconstructs a persisted {@link Workspace} from storage, validating that no
+     * duplicate deck identifiers or duplicate deck names exist.
+     *
+     * @param decks       persisted decks belonging to this workspace (may be
+     *                    {@code null} or empty)
+     * @param preferences persisted user preferences (must not be {@code null})
+     * @return the restored {@link Workspace}
+     * @throws ValidationException      if two persisted decks share the same name
+     *                                  (case-insensitive)
+     * @throws IllegalArgumentException if two persisted decks share the same
+     *                                  identifier
      */
 
-    public static Workspace restore(Collection<Deck> decks, UserPreferences preferences) {
+    public static Workspace restore(Collection<Deck> decks, UserPreferences preferences) throws ValidationException {
+        Workspace workspace = new Workspace(preferences);
+        if (decks != null) {
+            for (Deck deck : decks) {
+                workspace.restoreDeck(deck);
+            }
+        }
 
-        return null;
-
+        return workspace;
     }
 
+    /**
+     * Returns an unmodifiable snapshot of all decks in this workspace.
+     *
+     * @return unmodifiable list of decks
+     */
     public List<Deck> getDecks() {
 
-        return List.copyOf(decks);
+        return List.copyOf(decks.values());
 
     }
 
     /**
-     * @param deckId
+     * Finds a deck in this workspace by its unique identifier.
+     *
+     * @param deckId deck UUID to look up
+     * @return an {@link Optional} containing the deck if found, or empty otherwise
      */
 
     public Optional<Deck> findDeck(String deckId) {
+        if (deckId == null) {
+            return Optional.empty();
+        }
+        return Optional.ofNullable(decks.get(deckId));
+    }
 
-        return Optional.empty();
+    /**
+     * Retrieves a deck by its identifier or throws a validation error if absent.
+     *
+     * @param deckId deck UUID to retrieve
+     * @return the matching {@link Deck}
+     * @throws ValidationException if no deck with {@code deckId} exists in this
+     *                             workspace
+     */
+
+    public Deck getDeckOrThrow(String deckId) throws ValidationException {
+        return findDeck(deckId)
+                .orElseThrow(() -> new ValidationException(ErrorCode.DECK_NOT_FOUND, "Deck not found " + deckId));
+    }
+
+    /**
+     * Creates a new deck with a unique name and adds it to this workspace.
+     *
+     * @param name deck name (must not be {@code null}, blank, or already in use)
+     * @param now  creation timestamp (must not be {@code null})
+     * @return the newly created {@link Deck}
+     * @throws ValidationException if {@code name} is blank or duplicates an
+     *                             existing deck name
+     */
+
+    public Deck createDeck(String name, Instant now) throws ValidationException {
+        Deck deck = new Deck(name, now);
+        if (hasDeckWithName(deck.getName())) {
+            throw new ValidationException(ErrorCode.DECK_NAME_DUPLICATE,
+                    "A deck with this name already exists: " + deck.getName());
+        }
+        decks.put(deck.getId(), deck);
+        return deck;
+    }
+
+    /**
+     * Renames an existing deck while enforcing workspace-wide name uniqueness.
+     *
+     * @param deckId  identifier of the deck to rename
+     * @param newName new deck name (must not be {@code null}, blank, or used by
+     *                another deck)
+     * @param now     modification timestamp (must not be {@code null})
+     * @throws ValidationException if the deck does not exist, {@code newName} is
+     *                             blank, or another deck already has that name
+     */
+
+    public void renameDeck(String deckId, String newName, Instant now) throws ValidationException {
+        Deck deck = getDeckOrThrow(deckId);
+        // Ignore the deck being renamed so changing letter case (e.g. "analisi" ->
+        // "Analisi") is allowed
+        if (hasOtherDeckWithName(newName, deck.getId())) {
+            throw new ValidationException(ErrorCode.DECK_NAME_DUPLICATE,
+                    "Another deck with this name already exists: " + newName.trim());
+        }
+        deck.rename(newName, now);
+    }
+
+    /**
+     * Permanently deletes a deck (along with all its flashcards) from this
+     * workspace.
+     *
+     * @param deckId identifier of the deck to delete
+     * @param now    deletion timestamp (must not be {@code null})
+     * @return the removed {@link Deck}
+     * @throws ValidationException if no deck with {@code deckId} exists in this
+     *                             workspace
+     */
+
+    public Deck deleteDeck(String deckId, Instant now) throws ValidationException {
+        Objects.requireNonNull(now, "now must not be null");
+        Deck existing = getDeckOrThrow(deckId);
+        decks.remove(existing.getId());
+        return existing;
 
     }
 
     /**
-     * @param deckId
+     * Reinserts an existing deck into this workspace preserving its original
+     * identifier, while enforcing both ID and name uniqueness.
+     *
+     * @param deck deck to insert (must not be {@code null})
+     * @throws ValidationException      if another deck with the same name already
+     *                                  exists
+     * @throws IllegalArgumentException if a deck with the same identifier already
+     *                                  exists
      */
 
-    public Deck getDeckOrThrow(String deckId) {
-
-        return null;
+    public void restoreDeck(Deck deck) throws ValidationException {
+        Objects.requireNonNull(deck, "deck must not be null");
+        String deckId = Objects.requireNonNull(deck.getId(), "deck id must not be null");
+        if (decks.containsKey(deckId)) {
+            throw new IllegalArgumentException("Duplicate deck id in workspace: " + deckId);
+        }
+        if (hasDeckWithName(deck.getName())) {
+            throw new ValidationException(ErrorCode.DECK_NAME_DUPLICATE,
+                    "Duplicate deck name in workspace: " + deck.getName());
+        }
+        decks.put(deckId, deck);
 
     }
 
     /**
-     * @param name
+     * Returns the user preferences associated with this workspace.
+     *
+     * @return the {@link UserPreferences} instance
      */
-
-    public boolean hasDeckWithName(String name) {
-
-        return false;
-
-    }
-
-    /**
-     * @param name
-     * @param now
-     */
-
-    public Deck createDeck(String name, Instant now) {
-
-        return null;
-
-    }
-
-    /**
-     * @param deckId
-     * @param newName
-     * @param now
-     */
-
-    public void renameDeck(String deckId, String newName, Instant now) {
-
-    }
-
-    /**
-     * @param deckId
-     * @param now
-     */
-
-    public Deck deleteDeck(String deckId, Instant now) {
-
-        return null;
-
-    }
-
-    /**
-     * @param deck
-     */
-
-    public void restoreDeck(Deck deck) {
-
-    }
-
     public UserPreferences getPreferences() {
 
         return preferences;
@@ -129,6 +208,29 @@ public class Workspace {
 
         return null;
 
+    }
+
+    /**
+     * Checks whether a deck with the given name already exists in this workspace,
+     * ignoring leading/trailing spaces and letter case.
+     *
+     * @param name candidate deck name to check
+     * @return {@code true} if a deck with an equivalent name exists, {@code false}
+     *         otherwise
+     */
+
+    public boolean hasDeckWithName(String name) {
+        return hasOtherDeckWithName(name, null);
+    }
+
+    private boolean hasOtherDeckWithName(String name, String excludedDeckId) {
+        if (name == null || name.isBlank()) {
+            return false;
+        }
+        String normalized = name.trim();
+        // Case-insensitive uniqueness check excluding an optional deck ID
+        return decks.values().stream().filter(deck -> !deck.getId().equals(excludedDeckId))
+                .anyMatch(deck -> deck.getName().equalsIgnoreCase(normalized));
     }
 
 }

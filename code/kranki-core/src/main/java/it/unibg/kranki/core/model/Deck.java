@@ -8,117 +8,165 @@ package it.unibg.kranki.core.model;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Collection;
-import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
+import java.util.UUID;
 
+import it.unibg.kranki.core.exception.ErrorCode;
+import it.unibg.kranki.core.exception.ValidationException;
 // ----------- << imports@AAAAAAGiHS0YT10cY50= >>
 import it.unibg.kranki.core.types.CardType;
 
+/**
+ * Domain entity representing a logical collection of {@link Flashcard}s.
+ */
 public class Deck {
 
-    private String id;
-
+    private final String id;
     private String name;
-
     private Instant updatedAt;
 
-    private Set<Flashcard> cards = new HashSet<>();
+    private final Map<String, Flashcard> cards = new LinkedHashMap<>();
 
-    private void setId(String id) {
-        this.id = id;
+    /**
+     * Creates a new empty deck with a generated UUID and validated name.
+     *
+     * @param name deck name (must not be {@code null} or blank)
+     * @param now  creation timestamp (must not be {@code null})
+     * @throws ValidationException if {@code name} is {@code null} or blank
+     */
+
+    public Deck(String name, Instant now) throws ValidationException {
+        this(UUID.randomUUID().toString(), name, now);
     }
 
-    private void setName(String name) {
-        this.name = name;
-    }
-
-    private void setUpdatedAt(Instant updatedAt) {
-        this.updatedAt = updatedAt;
+    private Deck(String id, String name, Instant updatedAt) throws ValidationException {
+        if (id == null || id.isBlank()) {
+            throw new IllegalArgumentException("Deck id must not be null or blank");
+        }
+        this.id = id.trim();
+        this.name = validateAndNormalizeName(name);
+        this.updatedAt = Objects.requireNonNull(updatedAt, "updatedAt must not be null");
     }
 
     /**
-     * @param name
-     * @param now
+     * Reconstructs a persisted {@link Deck} from storage preserving its original
+     * identifier and modification timestamp.
+     *
+     * @param id        persisted deck UUID (must not be {@code null} or blank)
+     * @param name      persisted deck name (must not be {@code null} or blank)
+     * @param cards     persisted flashcards belonging to this deck (may be
+     *                  {@code null} or empty)
+     * @param updatedAt persisted last-modification timestamp (must not be
+     *                  {@code null})
+     * @return the restored {@link Deck}
+     * @throws ValidationException      if {@code name} is invalid
+     * @throws IllegalArgumentException if {@code id} is blank or duplicate card IDs
+     *                                  are present
      */
-
-    public Deck(String name, Instant now) {
-
+    public static Deck restore(String id, String name, Collection<Flashcard> cards, Instant updatedAt)
+            throws ValidationException {
+        Deck deck = new Deck(id, name, updatedAt);
+        if (cards != null) {
+            for (Flashcard card : cards) {
+                Objects.requireNonNull(card, "card must not be null");
+                String cardId = Objects.requireNonNull(card.getId(), "card id must not be null");
+                if (deck.cards.putIfAbsent(cardId, card) != null) {
+                    throw new IllegalArgumentException("Duplicate card id in deck: " + cardId);
+                }
+            }
+        }
+        return deck;
     }
 
     /**
-     * @param id
-     * @param name
-     * @param cards
-     * @param updatedAt
+     * Returns the unique identifier of this deck.
+     *
+     * @return the deck UUID string
      */
-
-    public static Deck restore(String id, String name, Collection<Flashcard> cards, Instant updatedAt) {
-
-        return null;
-
-    }
-
     public String getId() {
-
         return id;
-
     }
 
+    /**
+     * Returns the current name of this deck.
+     *
+     * @return the deck name
+     */
     public String getName() {
-
         return name;
-
     }
 
+    /**
+     * Returns an unmodifiable snapshot of the flashcards in this deck.
+     *
+     * @return unmodifiable list of flashcards
+     */
     public List<Flashcard> getCards() {
-
-        return List.copyOf(cards);
-
+        return List.copyOf(cards.values());
     }
 
     /**
-     * @param cardId
+     * Finds a flashcard in this deck by its unique identifier.
+     *
+     * @param cardId flashcard UUID to look up
+     * @return an {@link Optional} containing the flashcard if found, or empty
+     *         otherwise
      */
-
     public Optional<Flashcard> findCard(String cardId) {
-
-        return Optional.empty();
-
+        if (cardId == null) {
+            return Optional.empty();
+        }
+        return Optional.ofNullable(cards.get(cardId));
     }
 
     /**
-     * @param cardId
+     * Retrieves a flashcard by its identifier or throws a validation error if
+     * absent.
+     *
+     * @param cardId flashcard UUID to retrieve
+     * @return the matching {@link Flashcard}
+     * @throws ValidationException if no flashcard with {@code cardId} exists in
+     *                             this deck
      */
-
-    public Flashcard getCardOrThrow(String cardId) {
-
-        return null;
-
+    public Flashcard getCardOrThrow(String cardId) throws ValidationException {
+        return findCard(cardId).orElseThrow(
+                () -> new ValidationException(ErrorCode.CARD_NOT_FOUND, "Flashcard not found in deck: " + cardId));
     }
 
+    /**
+     * Returns the timestamp of the last domain modification applied to this deck.
+     *
+     * @return the last-updated {@link Instant}
+     */
     public Instant getUpdatedAt() {
-
         return updatedAt;
-
     }
 
     /**
-     * @param newName
-     * @param now
+     * Renames this deck and updates its modification timestamp.
+     *
+     * @param newName new deck name (must not be {@code null} or blank)
+     * @param now     modification timestamp (must not be {@code null})
+     * @throws ValidationException if {@code newName} is {@code null} or blank
      */
-
-    public void rename(String newName, Instant now) {
-
+    public void rename(String newName, Instant now) throws ValidationException {
+        String normalizedName = validateAndNormalizeName(newName);
+        Instant validatedNow = Objects.requireNonNull(now, "now must not be null");
+        this.name = normalizedName;
+        this.updatedAt = validatedNow;
     }
 
     /**
-     * @param now
+     * Updates the last-modification timestamp of this deck.
+     *
+     * @param now modification timestamp (must not be {@code null})
      */
-
     public void touch(Instant now) {
-
+        this.updatedAt = Objects.requireNonNull(now, "now must not be null");
     }
 
     /**
@@ -185,10 +233,13 @@ public class Deck {
         return 0;
     }
 
+    /**
+     * Returns the total number of flashcards currently in this deck.
+     *
+     * @return total flashcard count
+     */
     public int getTotalCardCount() {
-
-        return 0;
-
+        return cards.size();
     }
 
     /**
@@ -225,16 +276,28 @@ public class Deck {
      * @param o
      */
 
+    @Override
     public boolean equals(Object o) {
-
-        return false;
-
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof Deck other)) {
+            return false;
+        }
+        // Entity equality is based solely on the immutable unique identifier
+        return Objects.equals(id, other.id);
     }
 
+    @Override
     public int hashCode() {
+        return Objects.hash(id);
+    }
 
-        return 0;
-
+    private static String validateAndNormalizeName(String name) throws ValidationException {
+        if (name == null || name.isBlank()) {
+            throw new ValidationException(ErrorCode.DECK_NAME_EMPTY, "Deck name must not be null or blank");
+        }
+        return name.trim();
     }
 
 }
