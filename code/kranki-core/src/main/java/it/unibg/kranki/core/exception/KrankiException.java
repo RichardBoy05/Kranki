@@ -3,42 +3,45 @@ package it.unibg.kranki.core.exception;
 import java.util.Objects;
 
 /**
- * Base checked exception for all domain and infrastructure errors in Kranki.
- * Each exception carries a {@link ErrorCode} to allow consistent handling in upper layers.
+ * Base checked exception for recoverable operational and domain errors in
+ * Kranki.
  */
-public class KrankiException extends Exception{
+public abstract class KrankiException extends Exception {
+
     private static final long serialVersionUID = 1L;
+
     private final ErrorCode errorCode;
-    
+
     /**
-     * Constructs a new exception with the specified error code and detail message.
+     * Creates a new exception with a typed error code and technical message.
      *
-     * @param errorCode the specific {@link ErrorCode} identifying the failure
-     * @param message   the detail message explaining the error
+     * @param errorCode typed error code (must not be {@code null})
+     * @param message   technical English message for logging and debugging
      */
     protected KrankiException(ErrorCode errorCode, String message) {
         super(message);
-        this.errorCode = Objects.requireNonNull(errorCode, "errorCode must not be null"); // Must use a valid errorCode
+        this.errorCode = Objects.requireNonNull(errorCode, "errorCode must not be null");
     }
-    
+
     /**
-     * Constructs a new exception with the specified error code, detail message, and root cause.
+     * Creates a new exception with a typed error code, technical message, and
+     * underlying cause.
      *
-     * @param errorCode the specific {@link ErrorCode} identifying the failure
-     * @param message   the detail message explaining the error
-     * @param cause     the underlying cause of this exception
+     * @param errorCode typed error code (must not be {@code null})
+     * @param message   technical English message for logging and debugging
+     * @param cause     underlying cause of this error
      */
     protected KrankiException(ErrorCode errorCode, String message, Throwable cause) {
         super(message, cause);
         this.errorCode = Objects.requireNonNull(errorCode, "errorCode must not be null");
     }
-    
+
     /**
-     * Returns the domain error code associated with this exception.
+     * Returns the typed error code describing this failure.
      *
-     * @return the {@link ErrorCode} of this exception
+     * @return the non-null {@link ErrorCode}
      */
     public ErrorCode getErrorCode() {
-        return this.errorCode;
+        return errorCode;
     }
 }
