@@ -10,6 +10,10 @@ import java.util.Properties;
  */
 public class FirebaseConfig {
     private static final String DEFAULT_PROPERTIES_FILE = "firebase.properties"; // standard declaration for a constant
+    private static final String API_KEY_PROPERTY = "firebase.api.key";
+    private static final String RTDB_URL_PROPERTY = "firebase.rtdb.url";
+    private static final String AUTH_URL_PROPERTY = "firebase.auth.url";
+    private static final String TOKEN_URL_PROPERTY = "firebase.token.url";
     private final String apiKey;
     private final String rtdbUrl; // will be used in REQ-02
     private final String authUrl;
@@ -20,20 +24,20 @@ public class FirebaseConfig {
      */
     public FirebaseConfig() {
         Properties props = loadProperties(DEFAULT_PROPERTIES_FILE);
-        this.apiKey = requireNonBlank(props.getProperty("firebase.api.key"), "firebase.api.key");
-        this.rtdbUrl = normalizeUrl(props.getProperty("firebase.rtdb.url"), "firebase.rtdb.url");
-        this.authUrl = normalizeUrl(props.getProperty("firebase.auth.url"), "firebase.auth.url");
-        this.tokenUrl = normalizeUrl(props.getProperty("firebase.token.url"), "firebase.token.url");
+        this.apiKey = requireNonBlank(props.getProperty(API_KEY_PROPERTY), API_KEY_PROPERTY);
+        this.rtdbUrl = normalizeUrl(props.getProperty(RTDB_URL_PROPERTY), RTDB_URL_PROPERTY);
+        this.authUrl = normalizeUrl(props.getProperty(AUTH_URL_PROPERTY), AUTH_URL_PROPERTY);
+        this.tokenUrl = normalizeUrl(props.getProperty(TOKEN_URL_PROPERTY), TOKEN_URL_PROPERTY);
     }
 
     /**
      * Creates a configuration from explicit parameters for testing.
      */
     public FirebaseConfig(String apiKey, String rtdbUrl, String authUrl, String tokenUrl) {
-        this.apiKey = requireNonBlank(apiKey, "firebase.api.key");
-        this.rtdbUrl = normalizeUrl(rtdbUrl, "firebase.rtdb.url");
-        this.authUrl = normalizeUrl(authUrl, "firebase.auth.url");
-        this.tokenUrl = normalizeUrl(tokenUrl, "firebase.token.url");
+        this.apiKey = requireNonBlank(apiKey, API_KEY_PROPERTY);
+        this.rtdbUrl = normalizeUrl(rtdbUrl, RTDB_URL_PROPERTY);
+        this.authUrl = normalizeUrl(authUrl, AUTH_URL_PROPERTY);
+        this.tokenUrl = normalizeUrl(tokenUrl, TOKEN_URL_PROPERTY);
     }
 
     /**
