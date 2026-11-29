@@ -6,6 +6,6 @@ package it.unibg.kranki.core.types;
 public enum CardType {
     /** Standard front-to-back flashcard. */
     BASIC,
-    // Bidirectional flashcard generating two linked front/back twin cards.
+    /** Bidirectional flashcard generating two linked front/back twin cards. */
     REVERSED
 }
