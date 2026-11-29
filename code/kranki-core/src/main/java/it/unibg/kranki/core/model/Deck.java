@@ -31,6 +31,9 @@ import it.unibg.kranki.core.types.CardType;
 
 public final class Deck {
 
+    private static final String LOGICAL_TODAY_NOT_NULL_MSG = "logicalToday must not be null";
+    private static final String NOW_NOT_NULL_MSG = "now must not be null";
+
     private final String id;
     private String name;
     private Instant updatedAt;
@@ -218,7 +221,7 @@ public final class Deck {
      */
     public void setExamDeadline(LocalDate examDeadline, Instant now) {
         Objects.requireNonNull(examDeadline, "examDeadline must not be null");
-        Objects.requireNonNull(now, "now must not be null");
+        Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
         if (examDeadline.equals(this.examDeadline)) {
             return;
         }
@@ -233,7 +236,7 @@ public final class Deck {
      * @param now modification timestamp (must not be {@code null})
      */
     public void clearExamDeadline(Instant now) {
-        Objects.requireNonNull(now, "now must not be null");
+        Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
         if (this.examDeadline == null) {
             return;
         }
@@ -252,7 +255,7 @@ public final class Deck {
      */
     void rename(String newName, Instant now) throws ValidationException {
         String normalizedName = validateAndNormalizeName(newName);
-        Instant validatedNow = Objects.requireNonNull(now, "now must not be null");
+        Instant validatedNow = Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
         if (this.name.equals(normalizedName)) {
             return;
         }
@@ -266,7 +269,7 @@ public final class Deck {
      * @param now modification timestamp (must not be {@code null})
      */
     public void touch(Instant now) {
-        this.updatedAt = Objects.requireNonNull(now, "now must not be null");
+        this.updatedAt = Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
     }
 
     /**
@@ -299,7 +302,7 @@ public final class Deck {
      */
     public List<Flashcard> addCard(String front, String back, CardType type, Instant now) throws ValidationException {
         Objects.requireNonNull(type, "type must not be null");
-        Objects.requireNonNull(now, "now must not be null");
+        Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
         if (type == CardType.REVERSED) {
             // Create both cards before mutating the deck so invalid back text leaves the
             // deck untouched
@@ -332,7 +335,7 @@ public final class Deck {
      *                             invalid
      */
     public void updateCardContent(String cardId, String front, String back, Instant now) throws ValidationException {
-        Objects.requireNonNull(now, "now must not be null");
+        Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
         Flashcard card = getCardOrThrow(cardId);
         Optional<Flashcard> twin = resolveLinkedTwin(card);
         if (twin.isPresent() && (back == null || back.isBlank())) {
@@ -361,7 +364,7 @@ public final class Deck {
      *                             this deck
      */
     public Flashcard removeCard(String cardId, Instant now) throws ValidationException {
-        Objects.requireNonNull(now, "now must not be null");
+        Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
         Flashcard existing = getCardOrThrow(cardId);
         cards.remove(existing.getId());
         existing.getLinkedCardId().map(cards::get).ifPresent(Flashcard::unlinkTwinCard);
@@ -380,7 +383,7 @@ public final class Deck {
      */
     public void restoreCard(Flashcard card, Instant now) {
         Objects.requireNonNull(card, "card must not be null");
-        Objects.requireNonNull(now, "now must not be null");
+        Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
         String cardId = Objects.requireNonNull(card.getId(), "card id must not be null");
         if (cards.putIfAbsent(cardId, card) != null) {
             throw new IllegalArgumentException("Duplicate card id in deck: " + cardId);
@@ -396,7 +399,7 @@ public final class Deck {
      * @return number of flashcards transitioned from buried back to active
      */
     public int awakenBuriedCards(LocalDate logicalToday) {
-        Objects.requireNonNull(logicalToday, "logicalToday must not be null");
+        Objects.requireNonNull(logicalToday, LOGICAL_TODAY_NOT_NULL_MSG);
         int awakenedCount = 0;
         for (Flashcard card : cards.values()) {
             if (card.awakenIfUnburied(logicalToday)) {
@@ -423,7 +426,7 @@ public final class Deck {
      * @return number of due review flashcards (excluding new cards)
      */
     public int countDueCards(LocalDate logicalToday) {
-        Objects.requireNonNull(logicalToday, "logicalToday must not be null");
+        Objects.requireNonNull(logicalToday, LOGICAL_TODAY_NOT_NULL_MSG);
         return (int) cards.values().stream()
                 .filter(card -> card.isAvailableForStudy(logicalToday) && !card.isNew() && card.isDue(logicalToday))
                 .count();
@@ -437,7 +440,7 @@ public final class Deck {
      * @return number of available new flashcards
      */
     public int countNewCards(LocalDate logicalToday) {
-        Objects.requireNonNull(logicalToday, "logicalToday must not be null");
+        Objects.requireNonNull(logicalToday, LOGICAL_TODAY_NOT_NULL_MSG);
         return (int) cards.values().stream().filter(card -> card.isAvailableForStudy(logicalToday) && card.isNew())
                 .count();
     }
@@ -450,7 +453,7 @@ public final class Deck {
      * @return unmodifiable ordered list of flashcards to study
      */
     public List<Flashcard> selectCardsForStudy(LocalDate logicalToday) {
-        Objects.requireNonNull(logicalToday, "logicalToday must not be null");
+        Objects.requireNonNull(logicalToday, LOGICAL_TODAY_NOT_NULL_MSG);
         List<Flashcard> dueCards = new ArrayList<>();
         List<Flashcard> newCards = new ArrayList<>();
         for (Flashcard card : cards.values()) {
@@ -504,7 +507,7 @@ public final class Deck {
         return Optional.of(twin);
     }
 
-    private String validateAndNormalizeName(String name) throws ValidationException {
+    private static String validateAndNormalizeName(String name) throws ValidationException {
         if (name == null || name.isBlank()) {
             throw new ValidationException(ErrorCode.DECK_NAME_EMPTY, "Deck name must not be null or blank");
         }

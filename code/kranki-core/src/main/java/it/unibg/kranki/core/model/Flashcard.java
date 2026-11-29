@@ -74,7 +74,7 @@ public class Flashcard {
      */
 
     public Flashcard(String front, String back) {
-
+        // TODO
     }
 
     /**
@@ -84,7 +84,7 @@ public class Flashcard {
      */
 
     public Flashcard(String front, String back, CardType type) {
-
+        // TODO
     }
 
     /**
@@ -173,7 +173,7 @@ public class Flashcard {
      */
 
     public void updateContent(String front, String back) {
-
+        // TODO
     }
 
     /**
@@ -181,7 +181,7 @@ public class Flashcard {
      */
 
     public void applyProgress(ReviewProgress newProgress) {
-
+        // TODO
     }
 
     /**
@@ -231,7 +231,7 @@ public class Flashcard {
     }
 
     public void suspend() {
-
+        // TODO
     }
 
     /**
@@ -239,11 +239,11 @@ public class Flashcard {
      */
 
     public void bury(LocalDate logicalToday) {
-
+        // TODO
     }
 
     public void activate() {
-
+        // TODO
     }
 
     /**
@@ -251,11 +251,11 @@ public class Flashcard {
      */
 
     public void setDueDate(LocalDate newDueDate) {
-
+        // TODO
     }
 
     public void reset() {
-
+        // TODO
     }
 
     /**
@@ -263,7 +263,7 @@ public class Flashcard {
      */
 
     public void setFlag(CardFlag flag) {
-
+        // TODO
     }
 
     /**
@@ -271,7 +271,7 @@ public class Flashcard {
      */
 
     public void addTag(String tag) {
-
+        // TODO
     }
 
     /**
@@ -279,7 +279,7 @@ public class Flashcard {
      */
 
     public void removeTag(String tag) {
-
+        // TODO
     }
 
     /**
@@ -287,7 +287,7 @@ public class Flashcard {
      */
 
     public void setTags(Set<String> tags) {
-
+        // TODO
     }
 
     /**
@@ -311,11 +311,11 @@ public class Flashcard {
      */
 
     void linkTwinCard(String twinCardId) {
-
+        // TODO
     }
 
     void unlinkTwinCard() {
-
+        // TODO
     }
 
 }

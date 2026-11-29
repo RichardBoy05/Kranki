@@ -2009,6 +2009,7 @@
 											"top": 1234,
 											"width": 799.54443359375,
 											"height": 13,
+											"underline": true,
 											"text": "-validateAndNormalizeName(name: String): String",
 											"horizontalAlignment": 0
 										},
@@ -5842,6 +5843,7 @@
 																	},
 																	"name": "validateAndNormalizeName",
 																	"visibility": "private",
+																	"isStatic": true,
 																	"parameters": [
 																		{
 																			"_type": "UMLParameter",

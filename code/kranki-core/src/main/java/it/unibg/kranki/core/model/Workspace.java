@@ -28,6 +28,8 @@ import it.unibg.kranki.core.exception.ValidationException;
  */
 public final class Workspace {
 
+    private static final String NOW_NOT_NULL_MSG = "now must not be null";
+
     private final Map<String, Deck> decks = new LinkedHashMap<>();
     private final Map<String, Instant> deletedDeckTombstones = new LinkedHashMap<>();
     private final UserPreferences preferences;
@@ -138,7 +140,7 @@ public final class Workspace {
      *                             existing deck name
      */
     public Deck createDeck(String name, Instant now) throws ValidationException {
-        Objects.requireNonNull(now, "now must not be null");
+        Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
         Deck deck = new Deck(name, now);
         if (hasDeckWithName(deck.getName())) {
             throw new ValidationException(ErrorCode.DECK_NAME_DUPLICATE,
@@ -159,7 +161,7 @@ public final class Workspace {
      *                             blank, or another deck already has that name
      */
     public void renameDeck(String deckId, String newName, Instant now) throws ValidationException {
-        Objects.requireNonNull(now, "now must not be null");
+        Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
         Deck deck = getDeckOrThrow(deckId);
         if (newName == null || newName.isBlank()) {
             throw new ValidationException(ErrorCode.DECK_NAME_EMPTY, "Deck name must not be null or blank");
@@ -188,7 +190,7 @@ public final class Workspace {
      *                             workspace
      */
     public Deck deleteDeck(String deckId, Instant now) throws ValidationException {
-        Objects.requireNonNull(now, "now must not be null");
+        Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
         Deck existing = getDeckOrThrow(deckId);
         decks.remove(existing.getId());
         deletedDeckTombstones.put(existing.getId(), now);
