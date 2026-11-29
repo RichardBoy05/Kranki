@@ -1,7 +1,7 @@
 package it.unibg.kranki.core.types;
 
 /**
- * Supported flashcard structures in the domain model.
+ * Enumerates the supported flashcard structures in the domain model.
  */
 public enum CardType {
     // Standard front-to-back flashcard.
