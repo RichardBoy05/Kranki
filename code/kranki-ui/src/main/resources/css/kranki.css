@@ -1,0 +1,181 @@
+/* ==========================================================================
+ * Kranki global stylesheet - "Abyss" Dark Theme
+ * Built on top of AtlantaFX PrimerDark.
+ * All color literals live exclusively inside .root.
+ * ========================================================================== */
+
+.root {
+    /* --- abyss backgrounds and surfaces --- */
+    -color-bg-default: #09111E;
+    -color-bg-inset: #0C1628;
+    -color-bg-overlay: #101D33;
+    -color-bg-subtle: #152540;
+
+    /* --- borders --- */
+    -color-border-default: #1F365C;
+    -color-border-muted: #172A47;
+    -color-border-subtle: rgba(140, 166, 201, 0.14);
+
+    /* --- typography and foregrounds --- */
+    -color-fg-default: #E6F1FF;
+    -color-fg-muted: #8CA6C9;
+    -color-fg-subtle: #5E799E;
+    -color-fg-emphasis: #FFFFFF;
+
+    /* --- neutral interactive tones --- */
+    -color-neutral-emphasis-plus: #3B5B8C;
+    -color-neutral-emphasis: #2A4570;
+    -color-neutral-muted: rgba(56, 103, 166, 0.35);
+    -color-neutral-subtle: rgba(56, 103, 166, 0.16);
+
+    /* --- bioluminescent ocean accents --- */
+    -color-accent-fg: #38BDF8;
+    -color-accent-emphasis: #0284C7;
+    -color-accent-muted: rgba(56, 189, 248, 0.42);
+    -color-accent-subtle: rgba(56, 189, 248, 0.14);
+
+    /* --- semantic feedback colors --- */
+    -color-danger-fg: #FCA5A5;
+    -color-danger-emphasis: #EF4444;
+    -color-danger-muted: rgba(239, 68, 68, 0.45);
+    -color-danger-subtle: rgba(239, 68, 68, 0.14);
+
+    -color-success-fg: #6EE7B7;
+    -color-success-emphasis: #10B981;
+    -color-success-muted: rgba(16, 185, 129, 0.40);
+    -color-success-subtle: rgba(16, 185, 129, 0.14);
+
+    -color-warning-fg: #FCD34D;
+    -color-warning-emphasis: #F59E0B;
+    -color-warning-muted: rgba(245, 158, 11, 0.40);
+    -color-warning-subtle: rgba(245, 158, 11, 0.14);
+
+    /* --- elevation and Kranki semantic tokens --- */
+    -color-shadow-default: rgba(2, 6, 18, 0.65);
+    -kranki-card-shadow: rgba(2, 6, 18, 0.55);
+    -kranki-accent-hover: #0EA5E9;
+    -kranki-accent-pressed: #0369A1;
+}
+
+/* ==========================================================================
+ * Base containers and typography
+ * ========================================================================== */
+
+.app-root {
+    -fx-background-color: -color-bg-default;
+}
+
+.card-surface {
+    -fx-background-color: -color-bg-overlay;
+    -fx-border-color: -color-border-default;
+    -fx-border-width: 1px;
+    -fx-background-radius: 14px;
+    -fx-border-radius: 14px;
+    -fx-effect: dropshadow(gaussian, -kranki-card-shadow, 24, 0.0, 0, 8);
+}
+
+.app-title {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-default;
+}
+
+.app-subtitle {
+    -fx-font-size: 13px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.field-label {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-default;
+}
+
+/* ==========================================================================
+ * Interactive controls and validation states
+ * ========================================================================== */
+
+.button {
+    -fx-cursor: hand;
+}
+
+.button.accent:hover {
+    -fx-background-color: -kranki-accent-hover;
+}
+
+.button.accent:pressed {
+    -fx-background-color: -kranki-accent-pressed;
+}
+
+.text-input.field-error,
+.text-input.field-error:focused {
+    -fx-border-color: -color-danger-emphasis;
+    -fx-border-width: 1.5px;
+    -fx-background-color: -color-danger-subtle;
+}
+
+.error-banner {
+    -fx-background-color: -color-danger-subtle;
+    -fx-border-color: -color-danger-muted;
+    -fx-border-width: 1px;
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+    -fx-padding: 10px 12px;
+}
+
+.error-banner > .label,
+.error-banner-text {
+    -fx-text-fill: -color-danger-fg;
+    -fx-font-size: 13px;
+}
+
+/* ==========================================================================
+ * Segmented mode switch (e.g., login / register toggle)
+ * ========================================================================== */
+
+.mode-switch {
+    -fx-background-color: -color-bg-inset;
+    -fx-border-color: -color-border-muted;
+    -fx-border-width: 1px;
+    -fx-background-radius: 10px;
+    -fx-border-radius: 10px;
+    -fx-padding: 4px;
+}
+
+.mode-tab {
+    -fx-background-color: transparent;
+    -fx-text-fill: -color-fg-muted;
+    -fx-font-weight: bold;
+    -fx-background-radius: 7px;
+    -fx-border-color: transparent;
+    -fx-padding: 8px 14px;
+    -fx-cursor: hand;
+}
+
+.mode-tab:hover {
+    -fx-text-fill: -color-fg-default;
+    -fx-background-color: -color-neutral-subtle;
+}
+
+.mode-tab:selected {
+    -fx-background-color: -color-accent-emphasis;
+    -fx-text-fill: -color-fg-emphasis;
+}
+
+/* ==========================================================================
+ * Dialogs (DialogHelper alert / DialogPane integration)
+ * ========================================================================== */
+
+.dialog-pane {
+    -fx-background-color: -color-bg-overlay;
+}
+
+.dialog-pane:header .header-panel {
+    -fx-background-color: -color-bg-subtle;
+    -fx-border-color: transparent transparent -color-border-muted transparent;
+    -fx-border-width: 0 0 1px 0;
+}
+
+.dialog-pane > .button-bar > .container {
+    -fx-background-color: -color-bg-overlay;
+}

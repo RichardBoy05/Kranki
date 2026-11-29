@@ -1,7 +1,9 @@
 package it.unibg.kranki.ui.navigation;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.URL;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Objects;
@@ -18,6 +20,7 @@ import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.image.Image;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.util.Callback;
@@ -30,10 +33,13 @@ public class JavaFxNavigator implements Navigator {
 
     private static final Logger LOG = LogManager.getLogger(JavaFxNavigator.class);
     private static final String STYLESHEET_PATH = "/css/kranki.css";
+    private static final String ICON_PATH_FORMAT = "/icons/kranki-icon-%d.png";
+    private static final List<Integer> ICON_SIZES = List.of(16, 24, 32, 48, 64, 128, 256, 512);
 
     private final Stage primaryStage;
     private final I18nManager i18nManager;
     private final SequencedMap<Stage, Runnable> modalWindows = new LinkedHashMap<>();
+    private final List<Image> appIcons;
 
     private Callback<Class<?>, Object> controllerFactory;
     private Screen currentPrimaryScreen;
@@ -48,6 +54,7 @@ public class JavaFxNavigator implements Navigator {
     public JavaFxNavigator(Stage primaryStage, I18nManager i18nManager) {
         this.primaryStage = Objects.requireNonNull(primaryStage, "Primary stage must not be null");
         this.i18nManager = Objects.requireNonNull(i18nManager, "I18n manager must not be null");
+        this.appIcons = loadAppIcons();
     }
 
     /**
@@ -64,6 +71,7 @@ public class JavaFxNavigator implements Navigator {
         Objects.requireNonNull(initialScreen, "Initial screen must not be null");
 
         Application.setUserAgentStylesheet(new PrimerDark().getUserAgentStylesheet());
+        applyIcons(primaryStage);
         goTo(initialScreen);
         primaryStage.show();
         primaryStage.centerOnScreen();
@@ -123,6 +131,7 @@ public class JavaFxNavigator implements Navigator {
         modalStage.initOwner(owner);
         modalStage.initModality(Modality.WINDOW_MODAL);
         modalStage.setTitle(resolveTitle(screen));
+        applyIcons(modalStage);
 
         Scene modalScene = new Scene(root);
         applyStylesheet(modalScene);
@@ -252,5 +261,43 @@ public class JavaFxNavigator implements Navigator {
         }
         LOG.warn("Missing i18n title key '{}' for screen {}", titleKey, screen);
         return screen.name();
+    }
+
+    /**
+     * Loads the application icon set across supported resolutions.
+     *
+     * @return immutable list of successfully loaded icon images
+     */
+    private List<Image> loadAppIcons() {
+        List<Image> loaded = new ArrayList<>(ICON_SIZES.size());
+        for (int size : ICON_SIZES) {
+            String path = ICON_PATH_FORMAT.formatted(size);
+            try (InputStream stream = getClass().getResourceAsStream(path)) {
+                if (stream == null) {
+                    LOG.warn("Application icon resource not found: {}", path);
+                    continue;
+                }
+                Image image = new Image(stream);
+                if (image.isError()) {
+                    LOG.warn("Failed to decode application icon '{}'", path, image.getException());
+                    continue;
+                }
+                loaded.add(image);
+            } catch (IOException e) {
+                LOG.warn("Failed to read application icon '{}'", path, e);
+            }
+        }
+        return List.copyOf(loaded);
+    }
+
+    /**
+     * Attaches the loaded application icons to the given window.
+     *
+     * @param stage target window
+     */
+    private void applyIcons(Stage stage) {
+        if (!appIcons.isEmpty()) {
+            stage.getIcons().setAll(appIcons);
+        }
     }
 }
