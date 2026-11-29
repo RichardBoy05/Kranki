@@ -249,6 +249,7 @@ Le procedure di rilascio e consegna del progetto al committente seguiranno rigor
 | Versione | Data | Autori | Descrizione delle modifiche |
 | :--- | :--- | :--- | :--- |
 | **1.0** | 04/11/2026 | Pullano Gabriele | Redazione della prima versione completa del documento *Gestione del progetto*. |
+| **1.1** | 29/11/2026 | Rapetti Giorgio | Aggiunta della prima versione del diagramma delle classi, utilizzata per l'applicazione dell'approccio MDA. |
 
 ## 2.1 Ciclo di vita del software
 
@@ -625,7 +626,7 @@ Il pattern disaccoppia il produttore delle notifiche dai suoi consumatori median
 
 #### Punto di applicazione in Kranki
 
-Si è scelto di ricorrere a tale pattern per gestire la comunicazione reattiva tra il nucleo di dominio e le schermate dell'interfaccia grafica. Di seguito sono approfonditi i dettagli di implementazione.
+Si è scelto di ricorrere a tale pattern per gestire la comunicazione reattiva tra il nucleo di dominio e le schermate dell'interfaccia grafica. In particolare, si è optato per un'implementazione personalizzata evitando la classe `Observable` e l'interfaccia `Observer` del package `java.util`, in quanto deprecate a partire da Java 9. Di seguito sono approfonditi i dettagli di implementazione.
 * **Infrastruttura di notifica (`core.observer`):** `WorkspaceObserver` definisce l'interfaccia *Observer*, mentre `WorkspaceNotifier` funge da *Observable* centralizzando la registrazione, la rimozione e la notifica degli osservatori.
 * **Controller UI (`ui.controller`):** i tre controller delle schermate principali dell'applicazione (`MainController`, `BrowserController` e `StatsController`) assumono il ruolo di *ConcreteObserver*. Alla ricezione di un `WorkspaceEvent`, ciascun controller filtra l'evento in base al `WorkspaceEventType` e, se interessato, interroga il `Service` competente per acquisire i record aggiornati definiti in `core.dto`, pianificando il ridisegno dei componenti grafici. L'iscrizione e la disiscrizione da `WorkspaceNotifier` (mediate da `WorkspaceService`) sono gestite automaticamente in funzione del ciclo di vita grafico delle viste tramite `sceneProperty()`, prevenendo la permanenza di riferimenti pendenti alla chiusura delle schermate.
 

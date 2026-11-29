@@ -7,6 +7,7 @@
 | Versione | Data | Autori | Descrizione delle modifiche |
 | :--- | :--- | :--- | :--- |
 | **1.0** | 04/11/2026 | Pullano Gabriele | Redazione della prima versione completa del documento *Gestione del progetto*. |
+| **1.1** | 29/11/2026 | Rapetti Giorgio | Aggiunta della prima versione del diagramma delle classi, utilizzata per l'applicazione dell'approccio MDA. |
 
 ## 2.1 Ciclo di vita del software
 
