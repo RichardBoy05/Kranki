@@ -7,6 +7,7 @@ package it.unibg.kranki.core.model;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -17,17 +18,24 @@ import java.util.UUID;
 
 import it.unibg.kranki.core.exception.ErrorCode;
 import it.unibg.kranki.core.exception.ValidationException;
-// ----------- << imports@AAAAAAGiHS0YT10cY50= >>
 import it.unibg.kranki.core.types.CardType;
 
 /**
- * Domain entity representing a logical collection of {@link Flashcard}s.
+ * Domain entity representing a logical collection of {@link Flashcard}s,
+ * including optional exam-mode deadline and remote synchronization metadata.
+ *
+ * <p>
+ * Initially generated from the StarUML class diagram and manually refined.
+ * </p>
  */
-public class Deck {
+
+public final class Deck {
 
     private final String id;
     private String name;
     private Instant updatedAt;
+    private Instant lastSyncedAt;
+    private LocalDate examDeadline;
 
     private final Map<String, Flashcard> cards = new LinkedHashMap<>();
 
@@ -40,21 +48,25 @@ public class Deck {
      */
 
     public Deck(String name, Instant now) throws ValidationException {
-        this(UUID.randomUUID().toString(), name, now);
+        this(UUID.randomUUID().toString(), name, now, null, null);
     }
 
-    private Deck(String id, String name, Instant updatedAt) throws ValidationException {
+    private Deck(String id, String name, Instant updatedAt, Instant lastSyncedAt, LocalDate examDeadline)
+            throws ValidationException {
         if (id == null || id.isBlank()) {
             throw new IllegalArgumentException("Deck id must not be null or blank");
         }
         this.id = id.trim();
         this.name = validateAndNormalizeName(name);
         this.updatedAt = Objects.requireNonNull(updatedAt, "updatedAt must not be null");
+        this.lastSyncedAt = lastSyncedAt;
+        this.examDeadline = examDeadline;
     }
 
     /**
      * Reconstructs a persisted {@link Deck} from storage preserving its original
-     * identifier and modification timestamp.
+     * identifier and modification timestamp, with no sync timestamp or exam
+     * deadline.
      *
      * @param id        persisted deck UUID (must not be {@code null} or blank)
      * @param name      persisted deck name (must not be {@code null} or blank)
@@ -69,7 +81,31 @@ public class Deck {
      */
     public static Deck restore(String id, String name, Collection<Flashcard> cards, Instant updatedAt)
             throws ValidationException {
-        Deck deck = new Deck(id, name, updatedAt);
+        return restore(id, name, cards, updatedAt, null, null);
+    }
+
+    /**
+     * Reconstructs a persisted {@link Deck} from storage preserving its identifier,
+     * cards, timestamps, and optional exam deadline.
+     *
+     * @param id           persisted deck UUID (must not be {@code null} or blank)
+     * @param name         persisted deck name (must not be {@code null} or blank)
+     * @param cards        persisted flashcards belonging to this deck (may be
+     *                     {@code null} or empty)
+     * @param updatedAt    persisted last-modification timestamp (must not be
+     *                     {@code null})
+     * @param lastSyncedAt persisted last remote-sync timestamp (may be
+     *                     {@code null})
+     * @param examDeadline persisted exam-mode deadline (may be {@code null})
+     * @return the restored {@link Deck}
+     * @throws ValidationException      if {@code name} is invalid
+     * @throws IllegalArgumentException if {@code id} is blank or duplicate card IDs
+     *                                  are present
+     */
+
+    public static Deck restore(String id, String name, Collection<Flashcard> cards, Instant updatedAt,
+            Instant lastSyncedAt, LocalDate examDeadline) throws ValidationException {
+        Deck deck = new Deck(id, name, updatedAt, lastSyncedAt, examDeadline);
         if (cards != null) {
             for (Flashcard card : cards) {
                 Objects.requireNonNull(card, "card must not be null");
@@ -117,10 +153,10 @@ public class Deck {
      *         otherwise
      */
     public Optional<Flashcard> findCard(String cardId) {
-        if (cardId == null) {
+        if (cardId == null || cardId.isBlank()) {
             return Optional.empty();
         }
-        return Optional.ofNullable(cards.get(cardId));
+        return Optional.ofNullable(cards.get(cardId.trim()));
     }
 
     /**
@@ -147,15 +183,79 @@ public class Deck {
     }
 
     /**
-     * Renames this deck and updates its modification timestamp.
+     * Returns the timestamp of the last successful remote synchronization, if any.
+     *
+     * @return an {@link Optional} containing the last sync {@link Instant}
+     */
+    public Optional<Instant> getLastSyncedAt() {
+        return Optional.ofNullable(lastSyncedAt);
+    }
+
+    /**
+     * Records a successful remote synchronization timestamp without altering
+     * {@code updatedAt}.
+     *
+     * @param syncedAt synchronization timestamp (must not be {@code null})
+     */
+    public void markSynced(Instant syncedAt) {
+        this.lastSyncedAt = Objects.requireNonNull(syncedAt, "syncedAt must not be null");
+    }
+
+    /**
+     * Returns the optional exam-mode deadline assigned to this deck.
+     *
+     * @return an {@link Optional} containing the deadline {@link LocalDate}
+     */
+    public Optional<LocalDate> getExamDeadline() {
+        return Optional.ofNullable(examDeadline);
+    }
+
+    /**
+     * Sets or updates the exam-mode deadline for this deck.
+     *
+     * @param examDeadline target exam date (must not be {@code null})
+     * @param now          modification timestamp (must not be {@code null})
+     */
+    public void setExamDeadline(LocalDate examDeadline, Instant now) {
+        Objects.requireNonNull(examDeadline, "examDeadline must not be null");
+        Objects.requireNonNull(now, "now must not be null");
+        if (examDeadline.equals(this.examDeadline)) {
+            return;
+        }
+        this.examDeadline = examDeadline;
+        touch(now);
+    }
+
+    /**
+     * Removes the exam-mode deadline from this deck, returning it to standard
+     * scheduling.
+     *
+     * @param now modification timestamp (must not be {@code null})
+     */
+    public void clearExamDeadline(Instant now) {
+        Objects.requireNonNull(now, "now must not be null");
+        if (this.examDeadline == null) {
+            return;
+        }
+        this.examDeadline = null;
+        touch(now);
+    }
+
+    /**
+     * Renames this deck and updates its modification timestamp. Package-private so
+     * external callers must go through {@link Workspace#renameDeck} to preserve
+     * workspace-wide name uniqueness.
      *
      * @param newName new deck name (must not be {@code null} or blank)
      * @param now     modification timestamp (must not be {@code null})
      * @throws ValidationException if {@code newName} is {@code null} or blank
      */
-    public void rename(String newName, Instant now) throws ValidationException {
+    void rename(String newName, Instant now) throws ValidationException {
         String normalizedName = validateAndNormalizeName(newName);
         Instant validatedNow = Objects.requireNonNull(now, "now must not be null");
+        if (this.name.equals(normalizedName)) {
+            return;
+        }
         this.name = normalizedName;
         this.updatedAt = validatedNow;
     }
@@ -170,67 +270,140 @@ public class Deck {
     }
 
     /**
-     * @param front
-     * @param back
-     * @param now
+     * Creates and adds a new {@link CardType#BASIC} flashcard to this deck.
+     *
+     * @param front question text (must not be {@code null} or blank)
+     * @param back  answer text (may be {@code null} or blank)
+     * @param now   modification timestamp (must not be {@code null})
+     * @return the newly created {@link Flashcard}
+     * @throws ValidationException if {@code front} is {@code null} or blank
      */
-
-    public Flashcard addCard(String front, String back, Instant now) {
-
-        return null;
-
+    public Flashcard addCard(String front, String back, Instant now) throws ValidationException {
+        return addCard(front, back, CardType.BASIC, now).getFirst();
     }
 
     /**
-     * @param front
-     * @param back
-     * @param type
-     * @param now
+     * Creates and adds one or two flashcards to this deck according to the
+     * specified {@link CardType}. For {@link CardType#REVERSED}, two symmetrically
+     * linked flashcards ({@code front -> back} and {@code back -> front}) are
+     * created atomically.
+     *
+     * @param front question text (must not be {@code null} or blank)
+     * @param back  answer text (must not be {@code null} or blank when {@code type}
+     *              is {@link CardType#REVERSED})
+     * @param type  flashcard type (must not be {@code null})
+     * @param now   modification timestamp (must not be {@code null})
+     * @return unmodifiable list containing the created flashcard(s)
+     * @throws ValidationException if {@code front} is blank, or if {@code back} is
+     *                             blank for a {@link CardType#REVERSED} card
      */
-
-    public List<Flashcard> addCard(String front, String back, CardType type, Instant now) {
-
-        return null;
-
+    public List<Flashcard> addCard(String front, String back, CardType type, Instant now) throws ValidationException {
+        Objects.requireNonNull(type, "type must not be null");
+        Objects.requireNonNull(now, "now must not be null");
+        if (type == CardType.REVERSED) {
+            // Create both cards before mutating the deck so invalid back text leaves the
+            // deck untouched
+            Flashcard primary = new Flashcard(front, back, CardType.REVERSED);
+            Flashcard reversed = new Flashcard(back, front, CardType.REVERSED);
+            primary.linkTwinCard(reversed.getId());
+            reversed.linkTwinCard(primary.getId());
+            cards.put(primary.getId(), primary);
+            cards.put(reversed.getId(), reversed);
+            touch(now);
+            return List.of(primary, reversed);
+        }
+        Flashcard card = new Flashcard(front, back, type);
+        cards.put(card.getId(), card);
+        touch(now);
+        return List.of(card);
     }
 
     /**
-     * @param cardId
-     * @param front
-     * @param back
-     * @param now
+     * Updates the textual content of an existing flashcard. If the flashcard is
+     * linked to a reversed twin still present in this deck, the twin is updated
+     * symmetrically.
+     *
+     * @param cardId identifier of the flashcard to update
+     * @param front  new question text (must not be {@code null} or blank)
+     * @param back   new answer text (must not be {@code null} or blank if a linked
+     *               reversed twin exists)
+     * @param now    modification timestamp (must not be {@code null})
+     * @throws ValidationException if the card is not found or the new content is
+     *                             invalid
      */
-
-    public void updateCardContent(String cardId, String front, String back, Instant now) {
-
+    public void updateCardContent(String cardId, String front, String back, Instant now) throws ValidationException {
+        Objects.requireNonNull(now, "now must not be null");
+        Flashcard card = getCardOrThrow(cardId);
+        Optional<Flashcard> twin = resolveLinkedTwin(card);
+        if (twin.isPresent() && (back == null || back.isBlank())) {
+            throw new ValidationException(ErrorCode.CARD_FRONT_EMPTY,
+                    "Back must not be null or blank for a linked reversed flashcard");
+        }
+        String previousFront = card.getFront();
+        String previousBack = card.getBack();
+        card.updateContent(front, back);
+        if (twin.isPresent()) {
+            twin.get().updateContent(card.getBack(), card.getFront());
+        }
+        if (!Objects.equals(previousFront, card.getFront()) || !Objects.equals(previousBack, card.getBack())) {
+            touch(now);
+        }
     }
 
     /**
-     * @param cardId
-     * @param now
+     * Removes a flashcard from this deck and unlinks its reversed twin if still
+     * present.
+     *
+     * @param cardId identifier of the flashcard to remove
+     * @param now    modification timestamp (must not be {@code null})
+     * @return the removed {@link Flashcard}
+     * @throws ValidationException if no flashcard with {@code cardId} exists in
+     *                             this deck
      */
-
-    public Flashcard removeCard(String cardId, Instant now) {
-
-        return null;
-
+    public Flashcard removeCard(String cardId, Instant now) throws ValidationException {
+        Objects.requireNonNull(now, "now must not be null");
+        Flashcard existing = getCardOrThrow(cardId);
+        cards.remove(existing.getId());
+        existing.getLinkedCardId().map(cards::get).ifPresent(Flashcard::unlinkTwinCard);
+        touch(now);
+        return existing;
     }
 
     /**
-     * @param card
-     * @param now
+     * Reinserts an existing flashcard into this deck preserving its original
+     * identifier and state.
+     *
+     * @param card flashcard to insert (must not be {@code null})
+     * @param now  modification timestamp (must not be {@code null})
+     * @throws IllegalArgumentException if a flashcard with the same identifier
+     *                                  already exists in this deck
      */
-
     public void restoreCard(Flashcard card, Instant now) {
-
+        Objects.requireNonNull(card, "card must not be null");
+        Objects.requireNonNull(now, "now must not be null");
+        String cardId = Objects.requireNonNull(card.getId(), "card id must not be null");
+        if (cards.putIfAbsent(cardId, card) != null) {
+            throw new IllegalArgumentException("Duplicate card id in deck: " + cardId);
+        }
+        touch(now);
     }
 
     /**
-     * @param logicalToday
+     * Awakens all flashcards that were buried on a logical date strictly before
+     * {@code logicalToday}.
+     *
+     * @param logicalToday current logical study date (must not be {@code null})
+     * @return number of flashcards transitioned from buried back to active
      */
-
     public int awakenBuriedCards(LocalDate logicalToday) {
-        return 0;
+        Objects.requireNonNull(logicalToday, "logicalToday must not be null");
+        int awakenedCount = 0;
+        for (Flashcard card : cards.values()) {
+            if (card.awakenIfUnburied(logicalToday)) {
+                awakenedCount++;
+            }
+        }
+        return awakenedCount;
     }
 
     /**
@@ -243,39 +416,64 @@ public class Deck {
     }
 
     /**
-     * @param logicalToday
+     * Counts previously studied flashcards that are available and due for review on
+     * {@code logicalToday}. This operation is strictly read-only.
+     *
+     * @param logicalToday current logical study date (must not be {@code null})
+     * @return number of due review flashcards (excluding new cards)
      */
-
     public int countDueCards(LocalDate logicalToday) {
-
-        return 0;
-
+        Objects.requireNonNull(logicalToday, "logicalToday must not be null");
+        return (int) cards.values().stream()
+                .filter(card -> card.isAvailableForStudy(logicalToday) && !card.isNew() && card.isDue(logicalToday))
+                .count();
     }
 
     /**
-     * @param logicalToday
+     * Counts new (never-studied) flashcards that are available for study on
+     * {@code logicalToday}. This operation is strictly read-only.
+     *
+     * @param logicalToday current logical study date (must not be {@code null})
+     * @return number of available new flashcards
      */
-
     public int countNewCards(LocalDate logicalToday) {
-
-        return 0;
-
+        Objects.requireNonNull(logicalToday, "logicalToday must not be null");
+        return (int) cards.values().stream().filter(card -> card.isAvailableForStudy(logicalToday) && card.isNew())
+                .count();
     }
 
     /**
-     * @param logicalToday
+     * Selects flashcards eligible for a study session on {@code logicalToday},
+     * ordering due review cards before new cards without mutating card states.
+     *
+     * @param logicalToday current logical study date (must not be {@code null})
+     * @return unmodifiable ordered list of flashcards to study
      */
-
     public List<Flashcard> selectCardsForStudy(LocalDate logicalToday) {
-
-        return null;
-
+        Objects.requireNonNull(logicalToday, "logicalToday must not be null");
+        List<Flashcard> dueCards = new ArrayList<>();
+        List<Flashcard> newCards = new ArrayList<>();
+        for (Flashcard card : cards.values()) {
+            if (!card.isAvailableForStudy(logicalToday)) {
+                continue;
+            }
+            if (card.isNew()) {
+                newCards.add(card);
+            } else if (card.isDue(logicalToday)) {
+                dueCards.add(card);
+            }
+        }
+        dueCards.addAll(newCards);
+        return List.copyOf(dueCards);
     }
 
     /**
-     * @param o
+     * Compares this deck with another object based solely on the immutable unique
+     * identifier.
+     *
+     * @param o object to compare with
+     * @return {@code true} if {@code o} is a {@link Deck} with the same identifier
      */
-
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -293,11 +491,23 @@ public class Deck {
         return Objects.hash(id);
     }
 
-    private static String validateAndNormalizeName(String name) throws ValidationException {
+    private Optional<Flashcard> resolveLinkedTwin(Flashcard card) {
+        Optional<String> linkedId = card.getLinkedCardId();
+        if (linkedId.isEmpty()) {
+            return Optional.empty();
+        }
+        Flashcard twin = cards.get(linkedId.get());
+        if (twin == null) {
+            card.unlinkTwinCard();
+            return Optional.empty();
+        }
+        return Optional.of(twin);
+    }
+
+    private String validateAndNormalizeName(String name) throws ValidationException {
         if (name == null || name.isBlank()) {
             throw new ValidationException(ErrorCode.DECK_NAME_EMPTY, "Deck name must not be null or blank");
         }
         return name.trim();
     }
-
 }
