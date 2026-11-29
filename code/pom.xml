@@ -25,6 +25,8 @@
     <!-- JavaFX -->
     <javafx.version>25.0.5.1</javafx.version>
     <javafx.maven.plugin.version>0.0.8</javafx.maven.plugin.version>
+    <!-- AtlantaFX -->
+    <atlantafx.version>2.1.0</atlantafx.version>
   </properties>
   <dependencyManagement>
     <dependencies>
@@ -74,6 +76,12 @@
         <groupId>org.openjfx</groupId>
         <artifactId>javafx-media</artifactId>
         <version>${javafx.version}</version>
+      </dependency>
+      <!-- AtlantaFX -->
+      <dependency>
+        <groupId>io.github.mkpaz</groupId>
+        <artifactId>atlantafx-base</artifactId>
+        <version>${atlantafx.version}</version>
       </dependency>
     </dependencies>
   </dependencyManagement>

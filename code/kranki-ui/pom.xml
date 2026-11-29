@@ -48,6 +48,12 @@
       <artifactId>javafx-web</artifactId>
     </dependency>
     
+    <!-- AtlantaFX -->
+    <dependency>
+      <groupId>io.github.mkpaz</groupId>
+      <artifactId>atlantafx-base</artifactId>
+    </dependency>
+    
     <!-- internal dependency of the Kranki project -->
     <dependency>
       <groupId>it.unibg.kranki</groupId>

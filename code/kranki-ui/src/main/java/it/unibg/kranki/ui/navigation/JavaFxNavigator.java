@@ -12,7 +12,9 @@ import java.util.function.Consumer;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import atlantafx.base.theme.PrimerDark;
 import it.unibg.kranki.ui.helper.I18nManager;
+import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -61,6 +63,7 @@ public class JavaFxNavigator implements Navigator {
         this.controllerFactory = Objects.requireNonNull(controllerFactory, "Controller factory must not be null");
         Objects.requireNonNull(initialScreen, "Initial screen must not be null");
 
+        Application.setUserAgentStylesheet(new PrimerDark().getUserAgentStylesheet());
         goTo(initialScreen);
         primaryStage.show();
         primaryStage.centerOnScreen();
