@@ -19,12 +19,17 @@ import it.unibg.kranki.core.exception.ErrorCode;
 import it.unibg.kranki.core.exception.ValidationException;
 
 /**
- * Root domain aggregate holding the user's {@link Deck} collection and
- * {@link UserPreferences}.
+ * Root domain aggregate holding the user's {@link Deck} collection, deleted
+ * deck tombstones for remote synchronization, and {@link UserPreferences}.
+ *
+ * <p>
+ * Initially generated from the StarUML class diagram and manually refined.
+ * </p>
  */
-public class Workspace {
+public final class Workspace {
 
     private final Map<String, Deck> decks = new LinkedHashMap<>();
+    private final Map<String, Instant> deletedDeckTombstones = new LinkedHashMap<>();
     private final UserPreferences preferences;
 
     /**
@@ -36,12 +41,12 @@ public class Workspace {
 
     private Workspace(UserPreferences preferences) {
         this.preferences = Objects.requireNonNull(preferences, "preferences must not be null");
-
     }
 
     /**
-     * Reconstructs a persisted {@link Workspace} from storage, validating that no
-     * duplicate deck identifiers or duplicate deck names exist.
+     * Reconstructs a persisted {@link Workspace} from storage with no deleted deck
+     * tombstones, validating that no duplicate deck identifiers or duplicate deck
+     * names exist.
      *
      * @param decks       persisted decks belonging to this workspace (may be
      *                    {@code null} or empty)
@@ -52,15 +57,39 @@ public class Workspace {
      * @throws IllegalArgumentException if two persisted decks share the same
      *                                  identifier
      */
-
     public static Workspace restore(Collection<Deck> decks, UserPreferences preferences) throws ValidationException {
+        return restore(decks, Map.of(), preferences);
+    }
+
+    /**
+     * Reconstructs a persisted {@link Workspace} from storage, including deleted
+     * deck tombstones, validating ID/name uniqueness and tombstone consistency.
+     *
+     * @param decks                 persisted decks belonging to this workspace (may
+     *                              be {@code null} or empty)
+     * @param deletedDeckTombstones persisted tombstones mapping deleted deck IDs to
+     *                              deletion timestamps (may be {@code null} or
+     *                              empty)
+     * @param preferences           persisted user preferences (must not be
+     *                              {@code null})
+     * @return the restored {@link Workspace}
+     * @throws ValidationException      if two persisted decks share the same name
+     *                                  (case-insensitive)
+     * @throws IllegalArgumentException if duplicate deck IDs exist, tombstones
+     *                                  contain blank IDs, or a deck ID is both
+     *                                  active and tombstoned
+     */
+    public static Workspace restore(Collection<Deck> decks, Map<String, Instant> deletedDeckTombstones,
+            UserPreferences preferences) throws ValidationException {
         Workspace workspace = new Workspace(preferences);
         if (decks != null) {
             for (Deck deck : decks) {
                 workspace.restoreDeck(deck);
             }
         }
-
+        if (deletedDeckTombstones != null) {
+            workspace.restoreTombstones(deletedDeckTombstones);
+        }
         return workspace;
     }
 
@@ -70,9 +99,7 @@ public class Workspace {
      * @return unmodifiable list of decks
      */
     public List<Deck> getDecks() {
-
         return List.copyOf(decks.values());
-
     }
 
     /**
@@ -81,12 +108,11 @@ public class Workspace {
      * @param deckId deck UUID to look up
      * @return an {@link Optional} containing the deck if found, or empty otherwise
      */
-
     public Optional<Deck> findDeck(String deckId) {
-        if (deckId == null) {
+        if (deckId == null || deckId.isBlank()) {
             return Optional.empty();
         }
-        return Optional.ofNullable(decks.get(deckId));
+        return Optional.ofNullable(decks.get(deckId.trim()));
     }
 
     /**
@@ -97,10 +123,9 @@ public class Workspace {
      * @throws ValidationException if no deck with {@code deckId} exists in this
      *                             workspace
      */
-
     public Deck getDeckOrThrow(String deckId) throws ValidationException {
         return findDeck(deckId)
-                .orElseThrow(() -> new ValidationException(ErrorCode.DECK_NOT_FOUND, "Deck not found " + deckId));
+                .orElseThrow(() -> new ValidationException(ErrorCode.DECK_NOT_FOUND, "Deck not found: " + deckId));
     }
 
     /**
@@ -112,8 +137,8 @@ public class Workspace {
      * @throws ValidationException if {@code name} is blank or duplicates an
      *                             existing deck name
      */
-
     public Deck createDeck(String name, Instant now) throws ValidationException {
+        Objects.requireNonNull(now, "now must not be null");
         Deck deck = new Deck(name, now);
         if (hasDeckWithName(deck.getName())) {
             throw new ValidationException(ErrorCode.DECK_NAME_DUPLICATE,
@@ -133,21 +158,28 @@ public class Workspace {
      * @throws ValidationException if the deck does not exist, {@code newName} is
      *                             blank, or another deck already has that name
      */
-
     public void renameDeck(String deckId, String newName, Instant now) throws ValidationException {
+        Objects.requireNonNull(now, "now must not be null");
         Deck deck = getDeckOrThrow(deckId);
+        if (newName == null || newName.isBlank()) {
+            throw new ValidationException(ErrorCode.DECK_NAME_EMPTY, "Deck name must not be null or blank");
+        }
+        String normalizedName = newName.trim();
+        if (deck.getName().equals(normalizedName)) {
+            return;
+        }
         // Ignore the deck being renamed so changing letter case (e.g. "analisi" ->
         // "Analisi") is allowed
-        if (hasOtherDeckWithName(newName, deck.getId())) {
+        if (hasOtherDeckWithName(normalizedName, deck.getId())) {
             throw new ValidationException(ErrorCode.DECK_NAME_DUPLICATE,
-                    "Another deck with this name already exists: " + newName.trim());
+                    "Another deck with this name already exists: " + normalizedName);
         }
-        deck.rename(newName, now);
+        deck.rename(normalizedName, now);
     }
 
     /**
      * Permanently deletes a deck (along with all its flashcards) from this
-     * workspace.
+     * workspace and records a deletion tombstone for remote synchronization.
      *
      * @param deckId identifier of the deck to delete
      * @param now    deletion timestamp (must not be {@code null})
@@ -155,13 +187,12 @@ public class Workspace {
      * @throws ValidationException if no deck with {@code deckId} exists in this
      *                             workspace
      */
-
     public Deck deleteDeck(String deckId, Instant now) throws ValidationException {
         Objects.requireNonNull(now, "now must not be null");
         Deck existing = getDeckOrThrow(deckId);
         decks.remove(existing.getId());
+        deletedDeckTombstones.put(existing.getId(), now);
         return existing;
-
     }
 
     /**
@@ -174,7 +205,6 @@ public class Workspace {
      * @throws IllegalArgumentException if a deck with the same identifier already
      *                                  exists
      */
-
     public void restoreDeck(Deck deck) throws ValidationException {
         Objects.requireNonNull(deck, "deck must not be null");
         String deckId = Objects.requireNonNull(deck.getId(), "deck id must not be null");
@@ -186,7 +216,33 @@ public class Workspace {
                     "Duplicate deck name in workspace: " + deck.getName());
         }
         decks.put(deckId, deck);
+        deletedDeckTombstones.remove(deckId);
+    }
 
+    /**
+     * Returns an unmodifiable snapshot of pending deleted-deck tombstones mapping
+     * deck identifiers to their deletion timestamps.
+     *
+     * @return unmodifiable map of deleted deck tombstones
+     */
+    public Map<String, Instant> getDeletedDeckTombstones() {
+        return Map.copyOf(deletedDeckTombstones);
+    }
+
+    /**
+     * Removes deletion tombstones that have been successfully synchronized with
+     * remote storage.
+     *
+     * @param deckIds identifiers of deleted decks confirmed by remote sync (must
+     *                not be {@code null})
+     */
+    public void acknowledgeDeletedDecks(Collection<String> deckIds) {
+        Objects.requireNonNull(deckIds, "deckIds must not be null");
+        for (String deckId : deckIds) {
+            if (deckId != null && !deckId.isBlank()) {
+                deletedDeckTombstones.remove(deckId.trim());
+            }
+        }
     }
 
     /**
@@ -195,19 +251,20 @@ public class Workspace {
      * @return the {@link UserPreferences} instance
      */
     public UserPreferences getPreferences() {
-
         return preferences;
-
     }
 
     /**
-     * @param clock
+     * Computes the current logical study date according to the configured rollover
+     * hour in {@link UserPreferences} and the supplied clock.
+     *
+     * @param clock time source used to determine current instant and time zone
+     *              (must not be {@code null})
+     * @return the current logical {@link LocalDate}
      */
-
     public LocalDate currentLogicalDate(Clock clock) {
-
-        return null;
-
+        Objects.requireNonNull(clock, "clock must not be null");
+        return preferences.computeLogicalDate(clock);
     }
 
     /**
@@ -218,7 +275,6 @@ public class Workspace {
      * @return {@code true} if a deck with an equivalent name exists, {@code false}
      *         otherwise
      */
-
     public boolean hasDeckWithName(String name) {
         return hasOtherDeckWithName(name, null);
     }
@@ -229,8 +285,23 @@ public class Workspace {
         }
         String normalized = name.trim();
         // Case-insensitive uniqueness check excluding an optional deck ID
-        return decks.values().stream().filter(deck -> !deck.getId().equals(excludedDeckId))
+        return decks.values().stream().filter(deck -> !Objects.equals(deck.getId(), excludedDeckId))
                 .anyMatch(deck -> deck.getName().equalsIgnoreCase(normalized));
     }
 
+    private void restoreTombstones(Map<String, Instant> tombstones) {
+        for (Map.Entry<String, Instant> entry : tombstones.entrySet()) {
+            String rawId = entry.getKey();
+            if (rawId == null || rawId.isBlank()) {
+                throw new IllegalArgumentException("Deleted deck id must not be null or blank");
+            }
+            String deckId = rawId.trim();
+            Instant deletedAt = Objects.requireNonNull(entry.getValue(),
+                    "Deletion timestamp must not be null for deck: " + deckId);
+            if (decks.containsKey(deckId)) {
+                throw new IllegalArgumentException("Deck id cannot be both active and deleted: " + deckId);
+            }
+            this.deletedDeckTombstones.put(deckId, deletedAt);
+        }
+    }
 }

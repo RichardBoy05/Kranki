@@ -2355,7 +2355,7 @@
 											"font": "Arial;13;1",
 											"left": 29,
 											"top": 375,
-											"width": 478,
+											"width": 729.91064453125,
 											"height": 13,
 											"text": "Workspace"
 										},
@@ -2390,7 +2390,7 @@
 									"font": "Arial;13;0",
 									"left": 24,
 									"top": 368,
-									"width": 488,
+									"width": 739.91064453125,
 									"height": 25,
 									"stereotypeLabel": {
 										"$ref": "AAAAAAGiHUbHcHCGlHM="
@@ -2427,17 +2427,34 @@
 											"font": "Arial;13;0",
 											"left": 29,
 											"top": 398,
-											"width": 478,
+											"width": 729.91064453125,
 											"height": 13,
 											"text": "-preferences: UserPreferences",
+											"horizontalAlignment": 0
+										},
+										{
+											"_type": "UMLAttributeView",
+											"_id": "AAAAAAGiJvWFuFOiAik=",
+											"_parent": {
+												"$ref": "AAAAAAGiHUbHcHCKQEU="
+											},
+											"model": {
+												"$ref": "AAAAAAGiJvWFsVOcEk8="
+											},
+											"font": "Arial;13;0",
+											"left": 29,
+											"top": 413,
+											"width": 729.91064453125,
+											"height": 13,
+											"text": "-deletedDeckTombstones: Map<String, Instant>",
 											"horizontalAlignment": 0
 										}
 									],
 									"font": "Arial;13;0",
 									"left": 24,
 									"top": 393,
-									"width": 488,
-									"height": 23
+									"width": 739.91064453125,
+									"height": 38
 								},
 								{
 									"_type": "UMLOperationCompartmentView",
@@ -2460,8 +2477,8 @@
 											},
 											"font": "Arial;13;0",
 											"left": 29,
-											"top": 421,
-											"width": 478,
+											"top": 436,
+											"width": 729.91064453125,
 											"height": 13,
 											"text": "+Workspace()",
 											"horizontalAlignment": 0
@@ -2477,11 +2494,11 @@
 											},
 											"font": "Arial;13;0",
 											"left": 29,
-											"top": 436,
-											"width": 478,
+											"top": 451,
+											"width": 729.91064453125,
 											"height": 13,
 											"underline": true,
-											"text": "+restore(decks: Collection<Deck>, preferences: UserPreferences): Workspace",
+											"text": "+restore(decks: Collection<Deck>, deletedDeckTombstones: Map<String, Instant>, preferences: UserPreferences): Workspace",
 											"horizontalAlignment": 0
 										},
 										{
@@ -2495,8 +2512,8 @@
 											},
 											"font": "Arial;13;0",
 											"left": 29,
-											"top": 451,
-											"width": 478,
+											"top": 466,
+											"width": 729.91064453125,
 											"height": 13,
 											"text": "+getDecks(): List<Deck>",
 											"horizontalAlignment": 0
@@ -2512,8 +2529,8 @@
 											},
 											"font": "Arial;13;0",
 											"left": 29,
-											"top": 466,
-											"width": 478,
+											"top": 481,
+											"width": 729.91064453125,
 											"height": 13,
 											"text": "+findDeck(deckId: String): Optional<Deck>",
 											"horizontalAlignment": 0
@@ -2529,8 +2546,8 @@
 											},
 											"font": "Arial;13;0",
 											"left": 29,
-											"top": 481,
-											"width": 478,
+											"top": 496,
+											"width": 729.91064453125,
 											"height": 13,
 											"text": "+getDeckOrThrow(deckId: String): Deck",
 											"horizontalAlignment": 0
@@ -2546,8 +2563,8 @@
 											},
 											"font": "Arial;13;0",
 											"left": 29,
-											"top": 496,
-											"width": 478,
+											"top": 511,
+											"width": 729.91064453125,
 											"height": 13,
 											"text": "+hasDeckWithName(name: String): boolean",
 											"horizontalAlignment": 0
@@ -2563,8 +2580,8 @@
 											},
 											"font": "Arial;13;0",
 											"left": 29,
-											"top": 511,
-											"width": 478,
+											"top": 526,
+											"width": 729.91064453125,
 											"height": 13,
 											"text": "+createDeck(name: String, now: Instant): Deck",
 											"horizontalAlignment": 0
@@ -2580,8 +2597,8 @@
 											},
 											"font": "Arial;13;0",
 											"left": 29,
-											"top": 526,
-											"width": 478,
+											"top": 541,
+											"width": 729.91064453125,
 											"height": 13,
 											"text": "+renameDeck(deckId: String, newName: String, now: Instant): void",
 											"horizontalAlignment": 0
@@ -2597,8 +2614,8 @@
 											},
 											"font": "Arial;13;0",
 											"left": 29,
-											"top": 541,
-											"width": 478,
+											"top": 556,
+											"width": 729.91064453125,
 											"height": 13,
 											"text": "+deleteDeck(deckId: String, now: Instant): Deck",
 											"horizontalAlignment": 0
@@ -2614,8 +2631,8 @@
 											},
 											"font": "Arial;13;0",
 											"left": 29,
-											"top": 556,
-											"width": 478,
+											"top": 571,
+											"width": 729.91064453125,
 											"height": 13,
 											"text": "+restoreDeck(deck: Deck): void",
 											"horizontalAlignment": 0
@@ -2631,8 +2648,8 @@
 											},
 											"font": "Arial;13;0",
 											"left": 29,
-											"top": 571,
-											"width": 478,
+											"top": 586,
+											"width": 729.91064453125,
 											"height": 13,
 											"text": "+getPreferences(): UserPreferences",
 											"horizontalAlignment": 0
@@ -2648,8 +2665,8 @@
 											},
 											"font": "Arial;13;0",
 											"left": 29,
-											"top": 586,
-											"width": 478,
+											"top": 601,
+											"width": 729.91064453125,
 											"height": 13,
 											"text": "+currentLogicalDate(clock: Clock): LocalDate",
 											"horizontalAlignment": 0
@@ -2665,8 +2682,8 @@
 											},
 											"font": "Arial;13;0",
 											"left": 29,
-											"top": 601,
-											"width": 478,
+											"top": 616,
+											"width": 729.91064453125,
 											"height": 13,
 											"text": "-Workspace(preferences: UserPreferences)",
 											"horizontalAlignment": 0
@@ -2682,18 +2699,87 @@
 											},
 											"font": "Arial;13;0",
 											"left": 29,
-											"top": 616,
-											"width": 478,
+											"top": 631,
+											"width": 729.91064453125,
 											"height": 13,
 											"text": "-hasOtherDeckWithName(name: String, excludedDeckId: String): boolean",
+											"horizontalAlignment": 0
+										},
+										{
+											"_type": "UMLOperationView",
+											"_id": "AAAAAAGiJvheSlU//sI=",
+											"_parent": {
+												"$ref": "AAAAAAGiHUbHcHCL4kw="
+											},
+											"model": {
+												"$ref": "AAAAAAGiJvhePFU5CnU="
+											},
+											"font": "Arial;13;0",
+											"left": 29,
+											"top": 646,
+											"width": 729.91064453125,
+											"height": 13,
+											"text": "+getDeletedDeckTombstones(): Map<String, Instant>",
+											"horizontalAlignment": 0
+										},
+										{
+											"_type": "UMLOperationView",
+											"_id": "AAAAAAGiJviqB1Wp3FE=",
+											"_parent": {
+												"$ref": "AAAAAAGiHUbHcHCL4kw="
+											},
+											"model": {
+												"$ref": "AAAAAAGiJviqAFWjo2k="
+											},
+											"font": "Arial;13;0",
+											"left": 29,
+											"top": 661,
+											"width": 729.91064453125,
+											"height": 13,
+											"text": "+acknowledgeDeletedDecks(deckIds: Collection<String>): void",
+											"horizontalAlignment": 0
+										},
+										{
+											"_type": "UMLOperationView",
+											"_id": "AAAAAAGiJv5FQ1dNjWs=",
+											"_parent": {
+												"$ref": "AAAAAAGiHUbHcHCL4kw="
+											},
+											"model": {
+												"$ref": "AAAAAAGiJv5FPFdHiA4="
+											},
+											"font": "Arial;13;0",
+											"left": 29,
+											"top": 676,
+											"width": 729.91064453125,
+											"height": 13,
+											"text": "-restoreTombstones(tombstones: Map<String, Instant>): void",
+											"horizontalAlignment": 0
+										},
+										{
+											"_type": "UMLOperationView",
+											"_id": "AAAAAAGiJwYzCWgtmKw=",
+											"_parent": {
+												"$ref": "AAAAAAGiHUbHcHCL4kw="
+											},
+											"model": {
+												"$ref": "AAAAAAGiJwYy/GgnQd8="
+											},
+											"font": "Arial;13;0",
+											"left": 29,
+											"top": 691,
+											"width": 729.91064453125,
+											"height": 13,
+											"underline": true,
+											"text": "+restore(decks: Collection<Deck>, preferences: UserPreferences): Workspace",
 											"horizontalAlignment": 0
 										}
 									],
 									"font": "Arial;13;0",
 									"left": 24,
-									"top": 416,
-									"width": 488,
-									"height": 218
+									"top": 431,
+									"width": 739.91064453125,
+									"height": 278
 								},
 								{
 									"_type": "UMLReceptionCompartmentView",
@@ -2732,8 +2818,8 @@
 							"containerChangeable": true,
 							"left": 24,
 							"top": 368,
-							"width": 488,
-							"height": 266,
+							"width": 739.91064453125,
+							"height": 341,
 							"showProperty": false,
 							"nameCompartment": {
 								"$ref": "AAAAAAGiHUbHcHCF8wg="
@@ -2772,8 +2858,8 @@
 									},
 									"visible": false,
 									"font": "Arial;13;0",
-									"left": 459,
-									"top": 688,
+									"left": 545,
+									"top": 727,
 									"height": 13,
 									"alpha": 1.5707963267948966,
 									"distance": 15,
@@ -2793,8 +2879,8 @@
 									},
 									"visible": null,
 									"font": "Arial;13;0",
-									"left": 470,
-									"top": 678,
+									"left": 557,
+									"top": 718,
 									"height": 13,
 									"alpha": 1.5707963267948966,
 									"distance": 30,
@@ -2814,8 +2900,8 @@
 									},
 									"visible": false,
 									"font": "Arial;13;0",
-									"left": 436,
-									"top": 707,
+									"left": 520,
+									"top": 744,
 									"height": 13,
 									"alpha": -1.5707963267948966,
 									"distance": 15,
@@ -2835,8 +2921,8 @@
 									},
 									"visible": false,
 									"font": "Arial;13;0",
-									"left": 414,
-									"top": 637,
+									"left": 537,
+									"top": 715,
 									"height": 13,
 									"alpha": 0.5235987755982988,
 									"distance": 30,
@@ -2856,8 +2942,8 @@
 									},
 									"visible": false,
 									"font": "Arial;13;0",
-									"left": 425,
-									"top": 630,
+									"left": 549,
+									"top": 710,
 									"height": 13,
 									"alpha": 0.7853981633974483,
 									"distance": 40,
@@ -2876,8 +2962,8 @@
 										"$ref": "AAAAAAGiHUwN3oXSTh8="
 									},
 									"font": "Arial;13;0",
-									"left": 388,
-									"top": 652,
+									"left": 509,
+									"top": 727,
 									"width": 7.22998046875,
 									"height": 13,
 									"alpha": -0.5235987755982988,
@@ -2898,7 +2984,7 @@
 										"$ref": "AAAAAAGiHUwN3oXTotY="
 									},
 									"font": "Arial;13;0",
-									"left": 485,
+									"left": 534,
 									"top": 739,
 									"width": 38.2890625,
 									"height": 13,
@@ -2920,7 +3006,7 @@
 									},
 									"visible": false,
 									"font": "Arial;13;0",
-									"left": 513,
+									"left": 563,
 									"top": 729,
 									"height": 13,
 									"alpha": -0.7853981633974483,
@@ -2939,8 +3025,8 @@
 										"$ref": "AAAAAAGiHUwN3oXTotY="
 									},
 									"font": "Arial;13;0",
-									"left": 478,
-									"top": 761,
+									"left": 524,
+									"top": 758,
 									"width": 19.5126953125,
 									"height": 13,
 									"alpha": 0.5235987755982988,
@@ -2987,7 +3073,7 @@
 								"$ref": "AAAAAAGiHUbHcHCEtsI="
 							},
 							"lineStyle": 1,
-							"points": "386:634;511:775",
+							"points": "510:709;556:775",
 							"showVisibility": true,
 							"nameLabel": {
 								"$ref": "AAAAAAGiHUwN3oXWiVU="
@@ -5639,6 +5725,16 @@
 																	"name": "preferences",
 																	"visibility": "private",
 																	"type": "UserPreferences"
+																},
+																{
+																	"_type": "UMLAttribute",
+																	"_id": "AAAAAAGiJvWFsVOcEk8=",
+																	"_parent": {
+																		"$ref": "AAAAAAGiHUbHcHCCVP4="
+																	},
+																	"name": "deletedDeckTombstones",
+																	"visibility": "private",
+																	"type": "Map<String, Instant>"
 																}
 															],
 															"operations": [
@@ -5674,8 +5770,8 @@
 																			"_parent": {
 																				"$ref": "AAAAAAGiHUcd9XD1ZF8="
 																			},
-																			"name": "preferences",
-																			"type": "UserPreferences"
+																			"name": "deletedDeckTombstones",
+																			"type": "Map<String, Instant>"
 																		},
 																		{
 																			"_type": "UMLParameter",
@@ -5687,6 +5783,15 @@
 																				"$ref": "AAAAAAGiHUbHcHCCVP4="
 																			},
 																			"direction": "return"
+																		},
+																		{
+																			"_type": "UMLParameter",
+																			"_id": "AAAAAAGiJwCkHVgnwCo=",
+																			"_parent": {
+																				"$ref": "AAAAAAGiHUcd9XD1ZF8="
+																			},
+																			"name": "preferences",
+																			"type": "UserPreferences"
 																		}
 																	]
 																},
@@ -6050,6 +6155,122 @@
 																				"$ref": "AAAAAAGiI2HOnSRJRls="
 																			},
 																			"type": "boolean",
+																			"direction": "return"
+																		}
+																	]
+																},
+																{
+																	"_type": "UMLOperation",
+																	"_id": "AAAAAAGiJvhePFU5CnU=",
+																	"_parent": {
+																		"$ref": "AAAAAAGiHUbHcHCCVP4="
+																	},
+																	"name": "getDeletedDeckTombstones",
+																	"parameters": [
+																		{
+																			"_type": "UMLParameter",
+																			"_id": "AAAAAAGiJvmcIlZnkf0=",
+																			"_parent": {
+																				"$ref": "AAAAAAGiJvhePFU5CnU="
+																			},
+																			"type": "Map<String, Instant>",
+																			"direction": "return"
+																		}
+																	]
+																},
+																{
+																	"_type": "UMLOperation",
+																	"_id": "AAAAAAGiJviqAFWjo2k=",
+																	"_parent": {
+																		"$ref": "AAAAAAGiHUbHcHCCVP4="
+																	},
+																	"name": "acknowledgeDeletedDecks",
+																	"parameters": [
+																		{
+																			"_type": "UMLParameter",
+																			"_id": "AAAAAAGiJv5EwlcfhQg=",
+																			"_parent": {
+																				"$ref": "AAAAAAGiJviqAFWjo2k="
+																			},
+																			"name": "deckIds",
+																			"type": "Collection<String>"
+																		},
+																		{
+																			"_type": "UMLParameter",
+																			"_id": "AAAAAAGiJv5Ew1cgEg8=",
+																			"_parent": {
+																				"$ref": "AAAAAAGiJviqAFWjo2k="
+																			},
+																			"type": "void",
+																			"direction": "return"
+																		}
+																	]
+																},
+																{
+																	"_type": "UMLOperation",
+																	"_id": "AAAAAAGiJv5FPFdHiA4=",
+																	"_parent": {
+																		"$ref": "AAAAAAGiHUbHcHCCVP4="
+																	},
+																	"name": "restoreTombstones",
+																	"visibility": "private",
+																	"parameters": [
+																		{
+																			"_type": "UMLParameter",
+																			"_id": "AAAAAAGiJwKDeFmlghI=",
+																			"_parent": {
+																				"$ref": "AAAAAAGiJv5FPFdHiA4="
+																			},
+																			"name": "tombstones",
+																			"type": "Map<String, Instant>"
+																		},
+																		{
+																			"_type": "UMLParameter",
+																			"_id": "AAAAAAGiJwKDeFmmT54=",
+																			"_parent": {
+																				"$ref": "AAAAAAGiJv5FPFdHiA4="
+																			},
+																			"type": "void",
+																			"direction": "return"
+																		}
+																	]
+																},
+																{
+																	"_type": "UMLOperation",
+																	"_id": "AAAAAAGiJwYy/GgnQd8=",
+																	"_parent": {
+																		"$ref": "AAAAAAGiHUbHcHCCVP4="
+																	},
+																	"name": "restore",
+																	"isStatic": true,
+																	"parameters": [
+																		{
+																			"_type": "UMLParameter",
+																			"_id": "AAAAAAGiJwZBjWh/QHw=",
+																			"_parent": {
+																				"$ref": "AAAAAAGiJwYy/GgnQd8="
+																			},
+																			"name": "decks",
+																			"type": "Collection<Deck>"
+																		},
+																		{
+																			"_type": "UMLParameter",
+																			"_id": "AAAAAAGiJwZBjWiAAhg=",
+																			"_parent": {
+																				"$ref": "AAAAAAGiJwYy/GgnQd8="
+																			},
+																			"name": "preferences",
+																			"type": "UserPreferences"
+																		},
+																		{
+																			"_type": "UMLParameter",
+																			"_id": "AAAAAAGiJwZBjWiBHho=",
+																			"_parent": {
+																				"$ref": "AAAAAAGiJwYy/GgnQd8="
+																			},
+																			"type": {
+																				"$ref": "AAAAAAGiHUbHcHCCVP4="
+																			},
 																			"direction": "return"
 																		}
 																	]
