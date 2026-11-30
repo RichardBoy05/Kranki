@@ -262,7 +262,7 @@ public final class Flashcard {
      */
     public boolean isAvailableForStudy(LocalDate logicalToday) {
         Objects.requireNonNull(logicalToday, LOGICAL_TODAY_NOT_NULL_MSG);
-        return true;
+        return status==CardStatus.ACTIVE;
     }
 
     /**
