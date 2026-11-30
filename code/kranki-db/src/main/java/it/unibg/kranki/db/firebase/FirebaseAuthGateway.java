@@ -2,8 +2,10 @@ package it.unibg.kranki.db.firebase;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.Objects;
 import java.util.Optional;
 import org.apache.logging.log4j.LogManager;
@@ -38,8 +40,8 @@ public class FirebaseAuthGateway implements AuthGateway {
     }
 
     /**
-     * {@inheritDoc}
-     * Persists the resulting session to {@code session.json} and sets the active user ID.
+     * {@inheritDoc} Persists the resulting session to {@code session.json} and sets
+     * the active user ID.
      */
     @Override
     public void register(String email, String password) throws AuthException {
@@ -49,8 +51,8 @@ public class FirebaseAuthGateway implements AuthGateway {
     }
 
     /**
-     * {@inheritDoc}
-     * Persists the resulting session to {@code session.json} and sets the active user ID.
+     * {@inheritDoc} Persists the resulting session to {@code session.json} and sets
+     * the active user ID.
      */
     @Override
     public void login(String email, String password) throws AuthException {
@@ -60,8 +62,8 @@ public class FirebaseAuthGateway implements AuthGateway {
     }
 
     /**
-     * {@inheritDoc}
-     * Attempts an online token refresh and falls back to offline mode on network errors.
+     * {@inheritDoc} Attempts an online token refresh and falls back to offline mode
+     * on network errors.
      */
     @Override
     public Optional<String> restoreSession() {
@@ -139,15 +141,35 @@ public class FirebaseAuthGateway implements AuthGateway {
     }
 
     private void saveSessionQuietly(PersistedSession session) {
-        // TODO
+        Path sessionFile = localConfig.getSessionFile();
+        try {
+            Path parent = sessionFile.getParent();
+            if (parent != null) {
+                Files.createDirectories(parent);
+            }
+            Path tempFile = sessionFile.resolveSibling(sessionFile.getFileName() + ".tmp");
+            Files.writeString(tempFile, gson.toJson(session), StandardCharsets.UTF_8);
+            moveReplacing(tempFile, sessionFile);
+        } catch (IOException e) {
+            LOGGER.warn("Failed to persist session file", e);
+        }
     }
 
     private static void moveReplacing(Path source, Path target) throws IOException {
-        // TODO
+        try {
+            Files.move(source, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        } catch (AtomicMoveNotSupportedException e) {
+            LOGGER.debug("Atomic move not supported; falling back to standard replace", e);
+            Files.move(source, target, StandardCopyOption.REPLACE_EXISTING);
+        }
     }
 
     private static void deleteSessionFileQuietly(Path sessionFile) {
-        // TODO
+        try {
+            Files.deleteIfExists(sessionFile);
+        } catch (IOException e) {
+            LOGGER.warn("Failed to delete session file", e);
+        }
     }
 
     private static boolean isBlank(String value) {
