@@ -55,6 +55,9 @@
     -kranki-card-shadow: rgba(2, 6, 18, 0.55);
     -kranki-accent-hover: #0EA5E9;
     -kranki-accent-pressed: #0369A1;
+	-kranki-teal: #2DD4BF;
+	-kranki-teal-muted: rgba(45, 212, 191, 0.30);
+	-kranki-teal-subtle: rgba(45, 212, 191, 0.10);
 }
 
 /* ==========================================================================
@@ -89,6 +92,15 @@
     -fx-font-size: 13px;
     -fx-font-weight: bold;
     -fx-text-fill: -color-fg-default;
+}
+
+.accent-divider > .line {
+    -fx-border-width: 0;
+    -fx-border-color: transparent;
+    -fx-background-color: linear-gradient(to right, transparent, -kranki-teal-muted, transparent);
+    -fx-pref-height: 1px;
+    -fx-min-height: 1px;
+    -fx-max-height: 1px;
 }
 
 /* ==========================================================================
@@ -163,19 +175,46 @@
 }
 
 /* ==========================================================================
- * Dialogs (DialogHelper alert / DialogPane integration)
+ * Dialogs (DialogHelper Alert / DialogPane integration)
  * ========================================================================== */
 
 .dialog-pane {
     -fx-background-color: -color-bg-overlay;
+    -fx-min-width: 340px;
+    -fx-max-width: 480px;
 }
 
-.dialog-pane:header .header-panel {
-    -fx-background-color: -color-bg-subtle;
-    -fx-border-color: transparent transparent -color-border-muted transparent;
-    -fx-border-width: 0 0 1px 0;
+.dialog-pane > .content.label {
+    -fx-font-size: 15px;
+    -fx-text-fill: -color-fg-default;
+    -fx-line-spacing: 3px;
+    -fx-alignment: center-left;
+    -fx-padding: 14px 16px 8px 8px;
 }
 
 .dialog-pane > .button-bar > .container {
     -fx-background-color: -color-bg-overlay;
+    -fx-padding: 6px 16px 14px 16px;
+}
+
+.dialog-pane .button-bar .button {
+    -fx-font-size: 13.5px;
+    -fx-padding: 7px 18px;
+}
+
+/* --- Prompt dialog vertical layout --- */
+
+.dialog-prompt-box {
+    -fx-padding: 14px 16px 8px 16px;
+}
+
+.dialog-prompt-label {
+    -fx-font-size: 15px;
+    -fx-text-fill: -color-fg-default;
+    -fx-line-spacing: 3px;
+}
+
+.dialog-pane .text-field {
+    -fx-font-size: 14px;
+    -fx-padding: 8px 10px;
 }
