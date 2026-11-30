@@ -28,7 +28,6 @@ import it.unibg.kranki.core.types.CardType;
  * Initially generated from the StarUML class diagram and manually refined.
  * </p>
  */
-
 public final class Deck {
 
     private static final String LOGICAL_TODAY_NOT_NULL_MSG = "logicalToday must not be null";
@@ -49,7 +48,6 @@ public final class Deck {
      * @param now  creation timestamp (must not be {@code null})
      * @throws ValidationException if {@code name} is {@code null} or blank
      */
-
     public Deck(String name, Instant now) throws ValidationException {
         this(UUID.randomUUID().toString(), name, now, null, null);
     }
@@ -105,7 +103,6 @@ public final class Deck {
      * @throws IllegalArgumentException if {@code id} is blank or duplicate card IDs
      *                                  are present
      */
-
     public static Deck restore(String id, String name, Collection<Flashcard> cards, Instant updatedAt,
             Instant lastSyncedAt, LocalDate examDeadline) throws ValidationException {
         Deck deck = new Deck(id, name, updatedAt, lastSyncedAt, examDeadline);
@@ -264,11 +261,30 @@ public final class Deck {
     }
 
     /**
+     * Applies a new scheduling progress to a flashcard belonging to this deck and
+     * updates the deck's modification timestamp atomically.
+     *
+     * @param cardId      identifier of the reviewed flashcard
+     * @param newProgress updated scheduling state produced by the scheduler (must
+     *                    not be {@code null})
+     * @param now         review timestamp (must not be {@code null})
+     * @throws ValidationException if no flashcard with {@code cardId} exists in
+     *                             this deck
+     */
+    public void recordCardReview(String cardId, ReviewProgress newProgress, Instant now) throws ValidationException {
+        Objects.requireNonNull(newProgress, "newProgress must not be null");
+        Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
+        Flashcard card = getCardOrThrow(cardId);
+        card.applyProgress(newProgress);
+        touch(now);
+    }
+
+    /**
      * Updates the last-modification timestamp of this deck.
      *
      * @param now modification timestamp (must not be {@code null})
      */
-    public void touch(Instant now) {
+    private void touch(Instant now) {
         this.updatedAt = Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
     }
 

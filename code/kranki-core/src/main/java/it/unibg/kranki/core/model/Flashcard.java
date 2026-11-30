@@ -6,316 +6,436 @@
 package it.unibg.kranki.core.model;
 
 import java.time.LocalDate;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 
-// ----------- << imports@AAAAAAGiGNnajVtHUxQ= >>
+import it.unibg.kranki.core.exception.ErrorCode;
+import it.unibg.kranki.core.exception.ValidationException;
 import it.unibg.kranki.core.types.CardFlag;
 import it.unibg.kranki.core.types.CardStatus;
 import it.unibg.kranki.core.types.CardType;
 
-public class Flashcard {
+/**
+ * Domain entity representing a single study flashcard.
+ *
+ * <p>
+ * Initially generated from the StarUML class diagram and manually refined.
+ * </p>
+ */
+public final class Flashcard {
 
-    private String id;
+    private static final String LOGICAL_TODAY_NOT_NULL_MSG = "logicalToday must not be null";
+    private static final String REQ_17_NOT_IMPLEMENTED = "Not implemented yet (REQ-17)";
 
+    private final String id;
     private String front;
-
     private String back;
-
     private CardStatus status;
-
     private LocalDate buriedLogicalDate;
-
     private CardFlag flag;
-
     private Set<String> tags;
-
     private String linkedCardId;
-
-    private CardType type;
-
+    private final CardType type;
     private ReviewProgress progress;
 
-    private void setId(String id) {
-        this.id = id;
-    }
-
-    private void setFront(String front) {
-        this.front = front;
-    }
-
-    private void setBack(String back) {
-        this.back = back;
-    }
-
-    private void setStatus(CardStatus status) {
-        this.status = status;
-    }
-
-    private void setBuriedLogicalDate(LocalDate buriedLogicalDate) {
-        this.buriedLogicalDate = buriedLogicalDate;
-    }
-
-    private void setLinkedCardId(String linkedCardId) {
-        this.linkedCardId = linkedCardId;
-    }
-
-    private void setType(CardType type) {
-        this.type = type;
-    }
-
-    private void setProgress(ReviewProgress progress) {
-        this.progress = progress;
+    /**
+     * Creates a new {@link CardType#BASIC} flashcard with initial scheduling state.
+     *
+     * @param front question text (must not be {@code null} or blank)
+     * @param back  answer text (may be {@code null} or blank)
+     * @throws ValidationException if {@code front} is {@code null} or blank
+     */
+    public Flashcard(String front, String back) throws ValidationException {
+        this(front, back, CardType.BASIC);
     }
 
     /**
-     * @param front
-     * @param back
+     * Creates a new flashcard with the specified {@link CardType} and initial
+     * scheduling state.
+     *
+     * @param front question text (must not be {@code null} or blank)
+     * @param back  answer text (may be {@code null} or blank)
+     * @param type  flashcard type (must not be {@code null})
+     * @throws ValidationException if {@code front} is {@code null} or blank
      */
+    public Flashcard(String front, String back, CardType type) throws ValidationException {
+        this(UUID.randomUUID().toString(), front, back, ReviewProgress.initial(), type, CardStatus.ACTIVE, null, null,
+                Set.of(), null);
+    }
 
-    public Flashcard(String front, String back) {
-        // TODO
+    private Flashcard(String id, String front, String back, ReviewProgress progress, CardType type, CardStatus status,
+            LocalDate buriedLogicalDate, CardFlag flag, Set<String> tags, String linkedCardId)
+            throws ValidationException {
+        this.id = validateId(id, "Flashcard id");
+        this.front = validateAndNormalizeFront(front);
+        this.back = normalizeBack(back);
+        this.progress = Objects.requireNonNull(progress, "progress must not be null");
+        this.type = Objects.requireNonNull(type, "type must not be null");
+        this.status = Objects.requireNonNull(status, "status must not be null");
+        this.buriedLogicalDate = validateBuriedDateConsistency(this.status, buriedLogicalDate);
+        this.flag = flag;
+        this.tags = tags == null ? Set.of() : Set.copyOf(tags);
+        this.linkedCardId = normalizeOptionalLinkedId(linkedCardId, this.id);
     }
 
     /**
-     * @param front
-     * @param back
-     * @param type
+     * Reconstructs a persisted {@link Flashcard} from storage preserving its
+     * original identifier and state.
+     *
+     * @param id                persisted flashcard UUID (must not be {@code null}
+     *                          or blank)
+     * @param front             persisted front text (must not be {@code null} or
+     *                          blank)
+     * @param back              persisted back text (may be {@code null} or blank)
+     * @param progress          persisted scheduling progress (must not be
+     *                          {@code null})
+     * @param type              persisted card type (must not be {@code null})
+     * @param status            persisted card status (must not be {@code null})
+     * @param buriedLogicalDate logical date on which the card was buried (required
+     *                          if and only if {@code status} is
+     *                          {@link CardStatus#BURIED})
+     * @param flag              persisted card flag (may be {@code null} if no flag
+     *                          is assigned)
+     * @param tags              persisted card tags (may be {@code null} or empty)
+     * @param linkedCardId      optional linked twin card UUID (may be {@code null})
+     * @return the restored {@link Flashcard}
+     * @throws ValidationException      if {@code front} is {@code null} or blank
+     * @throws IllegalArgumentException if {@code id} is blank, equals
+     *                                  {@code linkedCardId}, or {@code status} and
+     *                                  {@code buriedLogicalDate} are inconsistent
      */
-
-    public Flashcard(String front, String back, CardType type) {
-        // TODO
-    }
-
-    /**
-     * @param id
-     * @param front
-     * @param back
-     * @param progress
-     * @param type
-     * @param status
-     * @param buriedLogicalDate
-     * @param flag
-     * @param tags
-     * @param linkedCardId
-     */
-
     public static Flashcard restore(String id, String front, String back, ReviewProgress progress, CardType type,
-            CardStatus status, LocalDate buriedLogicalDate, CardFlag flag, Set<String> tags, String linkedCardId) {
-
-        return null;
-
+            CardStatus status, LocalDate buriedLogicalDate, CardFlag flag, Set<String> tags, String linkedCardId)
+            throws ValidationException {
+        return new Flashcard(id, front, back, progress, type, status, buriedLogicalDate, flag, tags, linkedCardId);
     }
 
+    /**
+     * Returns the unique identifier of this flashcard.
+     *
+     * @return the flashcard UUID string
+     */
     public String getId() {
-
         return id;
-
     }
 
+    /**
+     * Returns the question text on the front of this flashcard.
+     *
+     * @return normalized non-blank front text
+     */
     public String getFront() {
-
         return front;
-
     }
 
+    /**
+     * Returns the answer text on the back of this flashcard.
+     *
+     * @return normalized back text (empty string if none)
+     */
     public String getBack() {
-
         return back;
-
     }
 
+    /**
+     * Returns the current scheduling progress of this flashcard.
+     *
+     * @return the {@link ReviewProgress} instance
+     */
     public ReviewProgress getProgress() {
-
         return progress;
-
     }
 
+    /**
+     * Returns the structural type of this flashcard.
+     *
+     * @return the {@link CardType}
+     */
     public CardType getType() {
-
         return type;
-
     }
 
+    /**
+     * Returns the raw persisted status of this flashcard.
+     *
+     * @return the {@link CardStatus}
+     */
     public CardStatus getStatus() {
-
         return status;
-
     }
 
+    /**
+     * Returns the logical date on which this card was buried, if any.
+     *
+     * @return an {@link Optional} containing the buried {@link LocalDate}
+     */
     public Optional<LocalDate> getBuriedLogicalDate() {
-
         return Optional.ofNullable(buriedLogicalDate);
-
     }
 
-    public CardFlag getFlag() {
-
-        return flag;
-
+    /**
+     * Returns the visual flag assigned to this flashcard, if any.
+     *
+     * @return an {@link Optional} containing the {@link CardFlag}
+     */
+    public Optional<CardFlag> getFlag() {
+        return Optional.ofNullable(flag);
     }
 
+    /**
+     * Returns an unmodifiable set of tags assigned to this flashcard.
+     *
+     * @return unmodifiable set of tags
+     */
     public Set<String> getTags() {
-
         return tags;
-
     }
 
+    /**
+     * Returns the identifier of the linked reversed twin flashcard, if any.
+     *
+     * @return an {@link Optional} containing the twin card UUID
+     */
     public Optional<String> getLinkedCardId() {
-
         return Optional.ofNullable(linkedCardId);
-
     }
 
     /**
-     * @param front
-     * @param back
+     * Updates the front and back text of this flashcard.
+     *
+     * @param front new question text (must not be {@code null} or blank)
+     * @param back  new answer text (may be {@code null} or blank)
+     * @throws ValidationException if {@code front} is {@code null} or blank
      */
-
-    public void updateContent(String front, String back) {
-        // TODO
+    void updateContent(String front, String back) throws ValidationException {
+        this.front = validateAndNormalizeFront(front);
+        this.back = normalizeBack(back);
     }
 
     /**
-     * @param newProgress
+     * Replaces the scheduling progress of this flashcard after a review.
+     *
+     * @param newProgress updated scheduling progress (must not be {@code null})
      */
-
-    public void applyProgress(ReviewProgress newProgress) {
-        // TODO
+    void applyProgress(ReviewProgress newProgress) {
+        this.progress = Objects.requireNonNull(newProgress, "newProgress must not be null");
     }
 
     /**
-     * @param logicalToday
+     * Computes the effective status of this card on {@code logicalToday} (REQ-17).
+     *
+     * @param logicalToday current logical study date
+     * @return the effective {@link CardStatus}
+     * @throws UnsupportedOperationException because REQ-17 is not implemented yet
      */
-
     public CardStatus getEffectiveStatus(LocalDate logicalToday) {
-
-        return null;
-
+        throw new UnsupportedOperationException(REQ_17_NOT_IMPLEMENTED);
     }
 
     /**
-     * @param logicalToday
+     * Awakens this flashcard if it was buried on an earlier logical date.
+     *
+     * @param logicalToday current logical study date (must not be {@code null})
+     * @return {@code false} until REQ-17 burying behavior is implemented
      */
-
-    public boolean awakenIfUnburied(LocalDate logicalToday) {
-
+    boolean awakenIfUnburied(LocalDate logicalToday) {
+        Objects.requireNonNull(logicalToday, LOGICAL_TODAY_NOT_NULL_MSG);
         return false;
-
     }
 
+    /**
+     * Checks whether this flashcard has never been studied yet.
+     *
+     * @return {@code true} if new, {@code false} otherwise
+     */
     public boolean isNew() {
-
-        return false;
-
+        return progress.isNew();
     }
 
     /**
-     * @param logicalToday
+     * Checks whether this flashcard is eligible for study on {@code logicalToday}.
+     *
+     * @param logicalToday current logical study date (must not be {@code null})
+     * @return {@code true} if eligible for study
      */
-
     public boolean isAvailableForStudy(LocalDate logicalToday) {
-
-        return false;
-
+        Objects.requireNonNull(logicalToday, LOGICAL_TODAY_NOT_NULL_MSG);
+        return status==CardStatus.ACTIVE;
     }
 
     /**
-     * @param logicalToday
+     * Checks whether this previously reviewed flashcard is due on
+     * {@code logicalToday}.
+     *
+     * @param logicalToday current logical study date (must not be {@code null})
+     * @return {@code true} if due for review on {@code logicalToday}
      */
-
     public boolean isDue(LocalDate logicalToday) {
-
-        return false;
-
+        Objects.requireNonNull(logicalToday, LOGICAL_TODAY_NOT_NULL_MSG);
+        return progress.isDue(logicalToday);
     }
 
+    /**
+     * Indefinitely suspends this flashcard (REQ-17).
+     *
+     * @throws UnsupportedOperationException because REQ-17 is not implemented yet
+     */
     public void suspend() {
-        // TODO
+        throw new UnsupportedOperationException(REQ_17_NOT_IMPLEMENTED);
     }
 
     /**
-     * @param logicalToday
+     * Temporarily buries this flashcard for {@code logicalToday} (REQ-17).
+     *
+     * @param logicalToday current logical study date
+     * @throws UnsupportedOperationException because REQ-17 is not implemented yet
      */
-
     public void bury(LocalDate logicalToday) {
-        // TODO
+        throw new UnsupportedOperationException(REQ_17_NOT_IMPLEMENTED);
     }
 
+    /**
+     * Restores this flashcard to active status (REQ-17).
+     *
+     * @throws UnsupportedOperationException because REQ-17 is not implemented yet
+     */
     public void activate() {
-        // TODO
+        throw new UnsupportedOperationException(REQ_17_NOT_IMPLEMENTED);
     }
 
     /**
-     * @param newDueDate
+     * Manually overrides the due date of this flashcard (REQ-17).
+     *
+     * @param newDueDate forced due date
+     * @throws UnsupportedOperationException because REQ-17 is not implemented yet
      */
-
     public void setDueDate(LocalDate newDueDate) {
-        // TODO
+        throw new UnsupportedOperationException(REQ_17_NOT_IMPLEMENTED);
     }
 
+    /**
+     * Resets all learning progress and status of this flashcard (REQ-17).
+     *
+     * @throws UnsupportedOperationException because REQ-17 is not implemented yet
+     */
     public void reset() {
-        // TODO
+        throw new UnsupportedOperationException(REQ_17_NOT_IMPLEMENTED);
     }
 
     /**
-     * @param flag
+     * Assigns a visual flag to this flashcard (REQ-17).
+     *
+     * @param flag flag to assign
+     * @throws UnsupportedOperationException because REQ-17 is not implemented yet
      */
-
     public void setFlag(CardFlag flag) {
-        // TODO
+        throw new UnsupportedOperationException(REQ_17_NOT_IMPLEMENTED);
     }
 
     /**
-     * @param tag
+     * Adds a tag to this flashcard (REQ-17).
+     *
+     * @param tag tag to add
+     * @throws UnsupportedOperationException because REQ-17 is not implemented yet
      */
-
     public void addTag(String tag) {
-        // TODO
+        throw new UnsupportedOperationException(REQ_17_NOT_IMPLEMENTED);
     }
 
     /**
-     * @param tag
+     * Removes a tag from this flashcard (REQ-17).
+     *
+     * @param tag tag to remove
+     * @throws UnsupportedOperationException because REQ-17 is not implemented yet
      */
-
     public void removeTag(String tag) {
-        // TODO
+        throw new UnsupportedOperationException(REQ_17_NOT_IMPLEMENTED);
     }
 
     /**
-     * @param tags
+     * Replaces all tags on this flashcard (REQ-17).
+     *
+     * @param tags new set of tags
+     * @throws UnsupportedOperationException because REQ-17 is not implemented yet
      */
-
     public void setTags(Set<String> tags) {
-        // TODO
+        throw new UnsupportedOperationException(REQ_17_NOT_IMPLEMENTED);
     }
 
     /**
-     * @param o
+     * Compares this flashcard with another object based solely on the immutable
+     * unique identifier.
+     *
+     * @param o object to compare with
+     * @return {@code true} if {@code o} is a {@link Flashcard} with the same
+     *         identifier
      */
-
+    @Override
     public boolean equals(Object o) {
-
-        return false;
-
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof Flashcard other)) {
+            return false;
+        }
+        return Objects.equals(id, other.id);
     }
 
+    @Override
     public int hashCode() {
-
-        return 0;
-
+        return Objects.hash(id);
     }
-
-    /**
-     * @param twinCardId
-     */
 
     void linkTwinCard(String twinCardId) {
-        // TODO
+        String normalizedTwinId = validateId(twinCardId, "Twin card id");
+        if (this.id.equals(normalizedTwinId)) {
+            throw new IllegalArgumentException("Flashcard cannot be linked to itself: " + this.id);
+        }
+        this.linkedCardId = normalizedTwinId;
     }
 
     void unlinkTwinCard() {
-        // TODO
+        this.linkedCardId = null;
     }
 
+    private static LocalDate validateBuriedDateConsistency(CardStatus candidateStatus, LocalDate candidateBuriedDate) {
+        if (candidateStatus == CardStatus.BURIED && candidateBuriedDate == null) {
+            throw new IllegalArgumentException("A buried flashcard must have a buriedLogicalDate");
+        }
+        if (candidateStatus != CardStatus.BURIED && candidateBuriedDate != null) {
+            throw new IllegalArgumentException("Only a buried flashcard can have a buriedLogicalDate");
+        }
+        return candidateBuriedDate;
+    }
+
+    private static String validateId(String candidateId, String fieldName) {
+        if (candidateId == null || candidateId.isBlank()) {
+            throw new IllegalArgumentException(fieldName + " must not be null or blank");
+        }
+        return candidateId.trim();
+    }
+
+    private static String validateAndNormalizeFront(String candidateFront) throws ValidationException {
+        if (candidateFront == null || candidateFront.isBlank()) {
+            throw new ValidationException(ErrorCode.CARD_FRONT_EMPTY, "Flashcard front must not be null or blank");
+        }
+        return candidateFront.trim();
+    }
+
+    private static String normalizeBack(String candidateBack) {
+        return candidateBack == null ? "" : candidateBack.trim();
+    }
+
+    private static String normalizeOptionalLinkedId(String candidateLinkedId, String selfId) {
+        if (candidateLinkedId == null || candidateLinkedId.isBlank()) {
+            return null;
+        }
+        String normalized = candidateLinkedId.trim();
+        if (normalized.equals(selfId)) {
+            throw new IllegalArgumentException("Flashcard cannot be linked to itself: " + selfId);
+        }
+        return normalized;
+    }
 }
