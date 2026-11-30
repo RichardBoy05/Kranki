@@ -18,7 +18,7 @@ La fase di stesura del codice è vincolata all'interno di *Sprint* di durata fis
 ### 2.1.3 Approccio MDA
 Durante la fase di *Elaboration*, il team adotta tecniche proprie del paradigma MDA limitandone l'applicazione a un ristretto sottoinsieme del modulo `kranki-core`. Utilizzando il software di modellazione **StarUML**, viene disegnato il *Class Diagram* relativo al dominio applicativo. In seguito, sfruttando la funzionalità di generazione del codice integrata nel tool, tale nucleo limitato di classi viene tradotto automaticamente nello scheletro Java corrispondente. Questo perimetro di applicazione mirato evita la generazione di codice *boilerplate* inutile nei moduli UI, DB e nella restante porzione del Core, la cui codifica viene completata e rifinita manualmente durante gli *Sprint*.
 
-* Diagramma delle classi coinvolte: [link immagine](TODO: inserire), [link file](TODO: inserire)
+* Diagramma delle classi coinvolte: [link immagine](https://github.com/RichardBoy05/Kranki/blob/main/docs/02-project-management/resources/mda_class_diagram.jpg), [link file](https://github.com/RichardBoy05/Kranki/blob/main/docs/02-project-management/resources/mda_class_diagram.mdj)
 
 ### 2.1.4 Formalizzazione della gestione delle *Change Request* / *Issue*
 TODO - si può fare un *activity diagram*
