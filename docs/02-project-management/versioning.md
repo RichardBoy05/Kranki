@@ -6,3 +6,4 @@
 | :--- | :--- | :--- | :--- |
 | **1.0** | 04/11/2026 | Pullano Gabriele | Redazione della prima versione completa del documento *Gestione del progetto*. |
 | **1.1** | 29/11/2026 | Rapetti Giorgio | Aggiunta della prima versione del diagramma delle classi, utilizzata per l'applicazione dell'approccio MDA. |
+| **1.2** | 30/11/2026 | Pullano Gabriele | Descrizione dell'obiettivo dello _Sprint 1_, ridefinizione dello scope di applicazione dell'approccio MDA. |
