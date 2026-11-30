@@ -1,6 +1,6 @@
 package it.unibg.kranki.core.types;
 
 public enum CardFlag {
-    NONE, RED, ORANGE, GREEN, BLUE
+    RED, ORANGE, GREEN, BLUE, WHITE, BLACK, PURPLE, YELLOW, GREY, BROWN
 
 }

@@ -61,8 +61,8 @@ public final class Flashcard {
      * @throws ValidationException if {@code front} is {@code null} or blank
      */
     public Flashcard(String front, String back, CardType type) throws ValidationException {
-        this(UUID.randomUUID().toString(), front, back, ReviewProgress.initial(), type, CardStatus.ACTIVE, null,
-                CardFlag.NONE, Set.of(), null);
+        this(UUID.randomUUID().toString(), front, back, ReviewProgress.initial(), type, CardStatus.ACTIVE, null, null,
+                Set.of(), null);
     }
 
     private Flashcard(String id, String front, String back, ReviewProgress progress, CardType type, CardStatus status,
@@ -74,8 +74,8 @@ public final class Flashcard {
         this.progress = Objects.requireNonNull(progress, "progress must not be null");
         this.type = Objects.requireNonNull(type, "type must not be null");
         this.status = Objects.requireNonNull(status, "status must not be null");
-        this.buriedLogicalDate = buriedLogicalDate;
-        this.flag = Objects.requireNonNull(flag, "flag must not be null");
+        this.buriedLogicalDate = validateBuriedDateConsistency(this.status, buriedLogicalDate);
+        this.flag = flag;
         this.tags = tags == null ? Set.of() : Set.copyOf(tags);
         this.linkedCardId = normalizeOptionalLinkedId(linkedCardId, this.id);
     }
@@ -93,15 +93,18 @@ public final class Flashcard {
      *                          {@code null})
      * @param type              persisted card type (must not be {@code null})
      * @param status            persisted card status (must not be {@code null})
-     * @param buriedLogicalDate logical date on which the card was buried (may be
-     *                          {@code null})
-     * @param flag              persisted card flag (must not be {@code null})
+     * @param buriedLogicalDate logical date on which the card was buried (required
+     *                          if and only if {@code status} is
+     *                          {@link CardStatus#BURIED})
+     * @param flag              persisted card flag (may be {@code null} if no flag
+     *                          is assigned)
      * @param tags              persisted card tags (may be {@code null} or empty)
      * @param linkedCardId      optional linked twin card UUID (may be {@code null})
      * @return the restored {@link Flashcard}
      * @throws ValidationException      if {@code front} is {@code null} or blank
-     * @throws IllegalArgumentException if {@code id} is blank or equals
-     *                                  {@code linkedCardId}
+     * @throws IllegalArgumentException if {@code id} is blank, equals
+     *                                  {@code linkedCardId}, or {@code status} and
+     *                                  {@code buriedLogicalDate} are inconsistent
      */
     public static Flashcard restore(String id, String front, String back, ReviewProgress progress, CardType type,
             CardStatus status, LocalDate buriedLogicalDate, CardFlag flag, Set<String> tags, String linkedCardId)
@@ -173,12 +176,12 @@ public final class Flashcard {
     }
 
     /**
-     * Returns the visual flag assigned to this flashcard.
+     * Returns the visual flag assigned to this flashcard, if any.
      *
-     * @return the {@link CardFlag}
+     * @return an {@link Optional} containing the {@link CardFlag}
      */
-    public CardFlag getFlag() {
-        return flag;
+    public Optional<CardFlag> getFlag() {
+        return Optional.ofNullable(flag);
     }
 
     /**
@@ -206,7 +209,7 @@ public final class Flashcard {
      * @param back  new answer text (may be {@code null} or blank)
      * @throws ValidationException if {@code front} is {@code null} or blank
      */
-    public void updateContent(String front, String back) throws ValidationException {
+    void updateContent(String front, String back) throws ValidationException {
         this.front = validateAndNormalizeFront(front);
         this.back = normalizeBack(back);
     }
@@ -216,7 +219,7 @@ public final class Flashcard {
      *
      * @param newProgress updated scheduling progress (must not be {@code null})
      */
-    public void applyProgress(ReviewProgress newProgress) {
+    void applyProgress(ReviewProgress newProgress) {
         this.progress = Objects.requireNonNull(newProgress, "newProgress must not be null");
     }
 
@@ -237,7 +240,7 @@ public final class Flashcard {
      * @param logicalToday current logical study date (must not be {@code null})
      * @return {@code false} until REQ-17 burying behavior is implemented
      */
-    public boolean awakenIfUnburied(LocalDate logicalToday) {
+    boolean awakenIfUnburied(LocalDate logicalToday) {
         Objects.requireNonNull(logicalToday, LOGICAL_TODAY_NOT_NULL_MSG);
         return false;
     }
@@ -397,25 +400,35 @@ public final class Flashcard {
         this.linkedCardId = null;
     }
 
-    private String validateId(String candidateId, String fieldName) {
+    private static LocalDate validateBuriedDateConsistency(CardStatus candidateStatus, LocalDate candidateBuriedDate) {
+        if (candidateStatus == CardStatus.BURIED && candidateBuriedDate == null) {
+            throw new IllegalArgumentException("A buried flashcard must have a buriedLogicalDate");
+        }
+        if (candidateStatus != CardStatus.BURIED && candidateBuriedDate != null) {
+            throw new IllegalArgumentException("Only a buried flashcard can have a buriedLogicalDate");
+        }
+        return candidateBuriedDate;
+    }
+
+    private static String validateId(String candidateId, String fieldName) {
         if (candidateId == null || candidateId.isBlank()) {
             throw new IllegalArgumentException(fieldName + " must not be null or blank");
         }
         return candidateId.trim();
     }
 
-    private String validateAndNormalizeFront(String candidateFront) throws ValidationException {
+    private static String validateAndNormalizeFront(String candidateFront) throws ValidationException {
         if (candidateFront == null || candidateFront.isBlank()) {
             throw new ValidationException(ErrorCode.CARD_FRONT_EMPTY, "Flashcard front must not be null or blank");
         }
         return candidateFront.trim();
     }
 
-    private String normalizeBack(String candidateBack) {
+    private static String normalizeBack(String candidateBack) {
         return candidateBack == null ? "" : candidateBack.trim();
     }
 
-    private String normalizeOptionalLinkedId(String candidateLinkedId, String selfId) {
+    private static String normalizeOptionalLinkedId(String candidateLinkedId, String selfId) {
         if (candidateLinkedId == null || candidateLinkedId.isBlank()) {
             return null;
         }

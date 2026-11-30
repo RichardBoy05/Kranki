@@ -34,18 +34,22 @@ public final class ReviewProgress {
     /**
      * Creates a validated {@link ReviewProgress} snapshot.
      *
-     * @param repetitions  consecutive successful repetitions (must be {@code >= 0})
+     * @param repetitions  consecutive successful repetitions (must be {@code >= 0},
+     *                     and {@code 0} when {@code newCard} is {@code true})
      * @param intervalDays current scheduling interval in days (must be
-     *                     {@code >= 0})
+     *                     {@code >= 0}, and {@code 0} when {@code newCard} is
+     *                     {@code true})
      * @param easeFactor   ease factor (must be finite and {@code > 0})
      * @param dueDate      scheduled review date ({@code null} if and only if
      *                     {@code newCard} is {@code true})
      * @param lapses       total number of forgotten reviews / lapses (must be
-     *                     {@code >= 0})
+     *                     {@code >= 0}, and {@code 0} when {@code newCard} is
+     *                     {@code true})
      * @param newCard      {@code true} if the card has never been studied yet
-     * @throws IllegalArgumentException if any numeric parameter or the
-     *                                  {@code newCard}/{@code dueDate} invariant is
-     *                                  violated
+     * @throws IllegalArgumentException if any numeric parameter is invalid,
+     *                                  {@code newCard}/{@code dueDate} are
+     *                                  inconsistent, or a new card has non-zero
+     *                                  repetitions, interval, or lapses
      */
     public ReviewProgress(int repetitions, int intervalDays, double easeFactor, LocalDate dueDate, int lapses,
             boolean newCard) {
@@ -54,6 +58,7 @@ public final class ReviewProgress {
         this.easeFactor = validateEaseFactor(easeFactor);
         this.lapses = requireNonNegative(lapses, "lapses");
         this.dueDate = validateDueDateConsistency(dueDate, newCard);
+        validateNewCardConsistency(this.repetitions, this.intervalDays, this.lapses, newCard);
         this.newCard = newCard;
     }
 
@@ -172,21 +177,21 @@ public final class ReviewProgress {
         return Objects.hash(repetitions, intervalDays, easeFactor, dueDate, lapses, newCard);
     }
 
-    private int requireNonNegative(int value, String fieldName) {
+    private static int requireNonNegative(int value, String fieldName) {
         if (value < 0) {
             throw new IllegalArgumentException(fieldName + " must not be negative, got: " + value);
         }
         return value;
     }
 
-    private double validateEaseFactor(double candidate) {
+    private static double validateEaseFactor(double candidate) {
         if (!Double.isFinite(candidate) || candidate <= 0.0) {
             throw new IllegalArgumentException("easeFactor must be finite and > 0, got: " + candidate);
         }
         return candidate;
     }
 
-    private LocalDate validateDueDateConsistency(LocalDate candidateDueDate, boolean isNewCard) {
+    private static LocalDate validateDueDateConsistency(LocalDate candidateDueDate, boolean isNewCard) {
         if (isNewCard && candidateDueDate != null) {
             throw new IllegalArgumentException("A new card cannot have a scheduled dueDate");
         }
@@ -194,5 +199,11 @@ public final class ReviewProgress {
             throw new IllegalArgumentException("A non-new card must have a dueDate");
         }
         return candidateDueDate;
+    }
+
+    private static void validateNewCardConsistency(int repetitions, int intervalDays, int lapses, boolean isNewCard) {
+        if (isNewCard && (repetitions > 0 || intervalDays > 0 || lapses > 0)) {
+            throw new IllegalArgumentException("A new card must have repetitions, intervalDays, and lapses equal to 0");
+        }
     }
 }
