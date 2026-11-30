@@ -32,14 +32,17 @@ public class FirebaseRestClient {
     private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(15); // max time to receive an answer
     private static final long TOKEN_REFRESH_MARGIN_SECONDS = 60; 
     private static final int HTTP_OK = 200;
+    private static final int HTTP_SERVER_ERROR_MIN = 500;
 
     // We assign error codes to specific REST protocol's scenarios
     private static final Map<String, ErrorCode> AUTH_ERROR_MAP = Map.ofEntries(
             Map.entry("INVALID_LOGIN_CREDENTIALS", ErrorCode.AUTH_INVALID_CREDENTIALS),
             Map.entry("EMAIL_NOT_FOUND", ErrorCode.AUTH_INVALID_CREDENTIALS),
             Map.entry("INVALID_PASSWORD", ErrorCode.AUTH_INVALID_CREDENTIALS),
+            Map.entry("MISSING_PASSWORD", ErrorCode.AUTH_INVALID_CREDENTIALS),
             Map.entry("EMAIL_EXISTS", ErrorCode.AUTH_EMAIL_ALREADY_EXISTS),
             Map.entry("INVALID_EMAIL", ErrorCode.AUTH_INVALID_EMAIL),
+            Map.entry("MISSING_EMAIL", ErrorCode.AUTH_INVALID_EMAIL),
             Map.entry("WEAK_PASSWORD", ErrorCode.AUTH_WEAK_PASSWORD),
             Map.entry("USER_DISABLED", ErrorCode.AUTH_USER_DISABLED),
             Map.entry("TOO_MANY_ATTEMPTS_TRY_LATER", ErrorCode.AUTH_TOO_MANY_ATTEMPTS),
@@ -76,15 +79,35 @@ public class FirebaseRestClient {
         this.httpClient = Objects.requireNonNull(httpClient, "httpClient must not be null");
         this.gson = new Gson();
     }
-
+    
+    /**
+     * Registers a new user on Firebase Authentication and stores the resulting tokens in memory.
+     *
+     * @param email    the user's email address
+     * @param password the user's chosen password
+     * @throws AuthException if Firebase rejects the registration or a network error occurs
+     */
     void signUp(String email, String password) throws AuthException {
         authenticate(config.getSignUpUri(), email, password);
     }
 
+    /**
+     * Authenticates an existing user on Firebase Authentication and stores the resulting tokens in memory.
+     *
+     * @param email    the user's email address
+     * @param password the user's password
+     * @throws AuthException if credentials are invalid or a network error occurs
+     */
     void signIn(String email, String password) throws AuthException {
         authenticate(config.getSignInUri(), email, password);
     }
-
+    
+    /**
+     * Exchanges a persisted refresh token for a fresh ID token and updates the in-memory session.
+     *
+     * @param tokenToRefresh the refresh token to exchange
+     * @throws AuthException if the token is missing/revoked or a network error occurs
+     */
     void refresh(String tokenToRefresh) throws AuthException {
         if (tokenToRefresh == null || tokenToRefresh.isBlank()) {
             throw new AuthException(ErrorCode.AUTH_SESSION_EXPIRED, "Missing refresh token");
@@ -103,7 +126,13 @@ public class FirebaseRestClient {
         updateSessionTokens(parsed.userId(), parsed.idToken(), parsed.refreshToken(), parsed.expiresIn());
         LOGGER.debug("Firebase ID token refreshed for uid={}", uid);
     }
-
+    
+    /**
+     * Loads minimal offline session data into memory without an active ID token.
+     *
+     * @param uid          the authenticated user's identifier
+     * @param refreshToken the persisted refresh token to use on future online requests
+     */
     void loadOfflineSession(String uid, String refreshToken) {
         this.uid = requireNonBlank(uid, "uid");
         this.refreshToken = requireNonBlank(refreshToken, "refreshToken");
@@ -111,6 +140,9 @@ public class FirebaseRestClient {
         this.tokenExpiresAt = null;
     }
 
+    /**
+     * Clears all in-memory user and token state.
+     */
     void clearSession() {
         this.uid = null;
         this.idToken = null;
@@ -118,14 +150,29 @@ public class FirebaseRestClient {
         this.tokenExpiresAt = null;
     }
 
+    /**
+     * Returns the current user's Firebase identifier.
+     *
+     * @return the user UID, or {@code null} if no session is loaded
+     */
     String getUid() {
         return uid;
     }
 
+    /**
+     * Returns the current refresh token stored in memory.
+     *
+     * @return the refresh token, or {@code null} if no session is loaded
+     */
     String getRefreshToken() {
         return refreshToken;
     }
 
+    /**
+     * Checks whether an unexpired ID token (with safety margin) is currently available in memory.
+     *
+     * @return {@code true} if a valid ID token is present, {@code false} otherwise
+     */
     boolean hasValidIdToken() {
         return idToken != null && tokenExpiresAt != null
                 && Instant.now().isBefore(tokenExpiresAt.minusSeconds(TOKEN_REFRESH_MARGIN_SECONDS));
@@ -154,10 +201,10 @@ public class FirebaseRestClient {
             return httpClient.send(request, HttpResponse.BodyHandlers.ofString());
         } catch (IOException e) {
             LOGGER.warn("Network error communicating with Firebase Auth", e);
-            throw new AuthException(ErrorCode.AUTH_NETWORK_ERROR, "Unable to reach authentication service", e);
+            throw new AuthException(ErrorCode.NETWORK_UNAVAILABLE, "Unable to reach authentication service", e);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new AuthException(ErrorCode.AUTH_NETWORK_ERROR, "Authentication request interrupted", e);
+            throw new AuthException(ErrorCode.NETWORK_UNAVAILABLE, "Authentication request interrupted", e);
         }
     }
 
@@ -165,19 +212,19 @@ public class FirebaseRestClient {
         try {
             T parsed = gson.fromJson(json, targetClass);
             if (parsed == null) {
-                throw new AuthException(ErrorCode.AUTH_UNEXPECTED_ERROR, "Empty response from Firebase");
+                throw new AuthException(ErrorCode.NETWORK_UNAVAILABLE, "Empty response from Firebase");
             }
             return parsed;
         } catch (JsonSyntaxException e) {
             LOGGER.warn("Invalid JSON received from Firebase Auth", e);
-            throw new AuthException(ErrorCode.AUTH_UNEXPECTED_ERROR, "Malformed response from Firebase", e);
+            throw new AuthException(ErrorCode.NETWORK_UNAVAILABLE, "Malformed response from Firebase", e);
         }
     }
 
     private void updateSessionTokens(String newUid, String newIdToken, String newRefreshToken, String expiresIn)
             throws AuthException {
         if (isBlank(newUid) || isBlank(newIdToken) || isBlank(newRefreshToken)) {
-            throw new AuthException(ErrorCode.AUTH_UNEXPECTED_ERROR, "Incomplete authentication response");
+            throw new AuthException(ErrorCode.NETWORK_UNAVAILABLE, "Incomplete authentication response");
         }
         long expiresSeconds = parseExpiresIn(expiresIn);
         this.uid = newUid;
@@ -190,14 +237,21 @@ public class FirebaseRestClient {
         try {
             return Long.parseLong(expiresIn);
         } catch (NumberFormatException e) {
-            throw new AuthException(ErrorCode.AUTH_UNEXPECTED_ERROR, "Invalid token expiration value", e);
+            throw new AuthException(ErrorCode.AUTH_FAILED, "Invalid token expiration value", e);
         }
     }
 
     private AuthException buildAuthException(int statusCode, String responseBody) {
+        if (statusCode >= HTTP_SERVER_ERROR_MIN) {
+            LOGGER.warn("Firebase Auth service unavailable with HTTP {}", statusCode);
+            return new AuthException(
+                    ErrorCode.NETWORK_UNAVAILABLE,
+                    "Authentication service temporarily unavailable (HTTP " + statusCode + ")");
+        }
+        
         String firebaseMessage = extractFirebaseErrorMessage(responseBody);
         String errorKey = extractErrorKey(firebaseMessage);
-        ErrorCode errorCode = AUTH_ERROR_MAP.getOrDefault(errorKey, ErrorCode.AUTH_UNEXPECTED_ERROR);
+        ErrorCode errorCode = AUTH_ERROR_MAP.getOrDefault(errorKey, ErrorCode.AUTH_FAILED);
 
         LOGGER.warn("Firebase Auth returned HTTP {} ({})", statusCode, errorKey);
         return new AuthException(errorCode, "Firebase authentication failed: " + errorKey);
