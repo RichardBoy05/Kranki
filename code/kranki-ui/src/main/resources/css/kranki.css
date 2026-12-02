@@ -55,9 +55,9 @@
     -kranki-card-shadow: rgba(2, 6, 18, 0.55);
     -kranki-accent-hover: #0EA5E9;
     -kranki-accent-pressed: #0369A1;
-	-kranki-teal: #2DD4BF;
-	-kranki-teal-muted: rgba(45, 212, 191, 0.30);
-	-kranki-teal-subtle: rgba(45, 212, 191, 0.10);
+    -kranki-teal: #2DD4BF;
+    -kranki-teal-muted: rgba(45, 212, 191, 0.30);
+    -kranki-teal-subtle: rgba(45, 212, 191, 0.10);
 }
 
 /* ==========================================================================
@@ -68,6 +68,24 @@
     -fx-background-color: -color-bg-default;
 }
 
+.app-scroll,
+.app-scroll:focused {
+    -fx-background-color: -color-bg-default;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.app-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.field-hint {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-fg-muted;
+}
+
 .card-surface {
     -fx-background-color: -color-bg-overlay;
     -fx-border-color: -color-border-default;
@@ -75,6 +93,10 @@
     -fx-background-radius: 14px;
     -fx-border-radius: 14px;
     -fx-effect: dropshadow(gaussian, -kranki-card-shadow, 24, 0.0, 0, 8);
+}
+
+.card-watermark {
+    -fx-opacity: 0.09;
 }
 
 .app-title {
@@ -98,9 +120,9 @@
     -fx-border-width: 0;
     -fx-border-color: transparent;
     -fx-background-color: linear-gradient(to right, transparent, -kranki-teal-muted, transparent);
-    -fx-pref-height: 1px;
-    -fx-min-height: 1px;
-    -fx-max-height: 1px;
+    -fx-pref-height: 3px;
+    -fx-min-height: 3px;
+    -fx-max-height: 3px;
 }
 
 /* ==========================================================================
@@ -119,6 +141,60 @@
     -fx-background-color: -kranki-accent-pressed;
 }
 
+.primary-cta {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 9px 16px;
+}
+
+.icon-toggle,
+.icon-toggle:selected {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-background-radius: 6px;
+    -fx-padding: 4px;
+    -fx-min-width: 28px;
+    -fx-min-height: 28px;
+    -fx-pref-width: 28px;
+    -fx-pref-height: 28px;
+    -fx-cursor: hand;
+}
+
+.icon-toggle:hover,
+.icon-toggle:selected:hover {
+    -fx-background-color: -color-neutral-subtle;
+}
+
+.icon-toggle:pressed,
+.icon-toggle:selected:pressed {
+    -fx-background-color: -color-neutral-muted;
+}
+
+.icon-toggle .eye-icon {
+    -fx-fill: -color-fg-muted;
+}
+
+.icon-toggle:hover .eye-icon {
+    -fx-fill: -color-fg-default;
+}
+
+.icon-toggle:selected .eye-icon {
+    -fx-fill: -color-accent-fg;
+}
+
+.loading-spinner {
+    -fx-progress-color: -color-accent-fg;
+    -fx-pref-width: 18px;
+    -fx-pref-height: 18px;
+    -fx-max-width: 18px;
+    -fx-max-height: 18px;
+}
+
+.loading-label {
+    -fx-font-size: 13px;
+    -fx-text-fill: -color-fg-muted;
+}
+
 .text-input.field-error,
 .text-input.field-error:focused {
     -fx-border-color: -color-danger-emphasis;
@@ -132,7 +208,7 @@
     -fx-border-width: 1px;
     -fx-background-radius: 8px;
     -fx-border-radius: 8px;
-    -fx-padding: 10px 12px;
+    -fx-padding: 7px 12px;
 }
 
 .error-banner > .label,
@@ -160,7 +236,7 @@
     -fx-font-weight: bold;
     -fx-background-radius: 7px;
     -fx-border-color: transparent;
-    -fx-padding: 8px 14px;
+    -fx-padding: 7px 14px;
     -fx-cursor: hand;
 }
 

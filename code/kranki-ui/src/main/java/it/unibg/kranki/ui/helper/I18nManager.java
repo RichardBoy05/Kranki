@@ -1,13 +1,14 @@
 package it.unibg.kranki.ui.helper;
 
-import it.unibg.kranki.core.types.AppLanguage;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.ResourceBundle;
 
+import it.unibg.kranki.core.types.AppLanguage;
+
 /**
- * Manages the active application language and provides the
- * corresponding {@link ResourceBundle} for JavaFX views.
+ * Manages the active application language and provides the corresponding
+ * {@link ResourceBundle} for JavaFX views.
  */
 public class I18nManager {
 
@@ -56,8 +57,8 @@ public class I18nManager {
      */
     public Locale getCurrentLocale() {
         return switch (currentLanguage) {
-            case IT -> Locale.ITALIAN;
-            case EN -> Locale.ENGLISH;
+        case IT -> Locale.ITALIAN;
+        case EN -> Locale.ENGLISH;
         };
     }
 

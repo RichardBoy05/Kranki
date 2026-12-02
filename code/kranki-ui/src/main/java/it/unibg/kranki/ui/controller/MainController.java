@@ -8,6 +8,7 @@ import it.unibg.kranki.core.service.StudyService;
 import it.unibg.kranki.core.service.SyncService;
 import it.unibg.kranki.core.service.WorkspaceService;
 import it.unibg.kranki.ui.navigation.Navigator;
+import it.unibg.kranki.ui.navigation.Screen;
 import javafx.fxml.FXML;
 import javafx.scene.Parent;
 
@@ -39,5 +40,16 @@ public class MainController {
     @FXML
     private void initialize() {
         // View setup and observer registration will be added during Main implementation
+    }
+
+    @FXML
+    private void handleGoBack() {
+        // temporary method
+        navigator.goTo(Screen.LOGIN);
+    }
+
+    @FXML
+    private void handleOpenSettings() {
+        navigator.openModal(Screen.SETTINGS);
     }
 }
