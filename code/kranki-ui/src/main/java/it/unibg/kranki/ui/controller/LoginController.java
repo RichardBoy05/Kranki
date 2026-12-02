@@ -10,7 +10,6 @@ import atlantafx.base.controls.PasswordTextField;
 import it.unibg.kranki.core.exception.AuthException;
 import it.unibg.kranki.core.exception.ErrorCode;
 import it.unibg.kranki.core.exception.KrankiException;
-import it.unibg.kranki.core.exception.StorageException;
 import it.unibg.kranki.core.exception.ValidationException;
 import it.unibg.kranki.core.service.AuthService;
 import it.unibg.kranki.ui.helper.AnimationHelper;
@@ -242,13 +241,6 @@ public class LoginController {
                 } catch (ValidationException | AuthException e) {
                     LOG.debug("Authentication rejected with error code {}", e.getErrorCode());
                     Platform.runLater(() -> handleInlineAuthError(e));
-                    return Boolean.FALSE;
-                } catch (StorageException e) {
-                    LOG.error("Local storage failure while completing authentication", e);
-                    Platform.runLater(() -> {
-                        setLoading(false);
-                        DialogHelper.showError(root, resources, e);
-                    });
                     return Boolean.FALSE;
                 }
             }

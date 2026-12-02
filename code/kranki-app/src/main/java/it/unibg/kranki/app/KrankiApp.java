@@ -1,13 +1,20 @@
 package it.unibg.kranki.app;
 
+import java.util.Optional;
+
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import it.unibg.kranki.core.port.AuthGateway;
 import it.unibg.kranki.core.service.AuthService;
 import it.unibg.kranki.core.service.DeckService;
 import it.unibg.kranki.core.service.StudyService;
 import it.unibg.kranki.core.service.SyncService;
 import it.unibg.kranki.core.service.WorkspaceService;
+import it.unibg.kranki.db.config.FirebaseConfig;
+import it.unibg.kranki.db.config.LocalConfig;
+import it.unibg.kranki.db.firebase.FirebaseAuthGateway;
+import it.unibg.kranki.db.firebase.FirebaseRestClient;
 import it.unibg.kranki.ui.controller.ControllerFactory;
 import it.unibg.kranki.ui.helper.I18nManager;
 import it.unibg.kranki.ui.navigation.JavaFxNavigator;
@@ -25,8 +32,6 @@ public class KrankiApp extends Application {
 
     @Override
     public void start(Stage primaryStage) {
-
-        // uncaught exceptions handler
         Thread.UncaughtExceptionHandler crashHandler = (thread, throwable) -> LOG
                 .fatal("Uncaught exception on thread {}", thread.getName(), throwable);
         Thread.setDefaultUncaughtExceptionHandler(crashHandler);
@@ -34,8 +39,12 @@ public class KrankiApp extends Application {
 
         LOG.info("Starting Kranki application...");
 
-        // TODO wire kranki-db gateways/repositories, WorkspaceNotifier, and AppSession
-        AuthService authService = new AuthService();
+        LocalConfig localConfig = new LocalConfig();
+        FirebaseConfig firebaseConfig = new FirebaseConfig();
+        FirebaseRestClient firebaseRestClient = new FirebaseRestClient(firebaseConfig);
+        AuthGateway authGateway = new FirebaseAuthGateway(firebaseRestClient, localConfig);
+
+        AuthService authService = new AuthService(authGateway);
         WorkspaceService workspaceService = new WorkspaceService();
         DeckService deckService = new DeckService();
         StudyService studyService = new StudyService();
@@ -46,9 +55,11 @@ public class KrankiApp extends Application {
         ControllerFactory controllerFactory = new ControllerFactory(authService, workspaceService, deckService,
                 studyService, syncService, navigator, i18nManager);
 
-        // TODO restore local session via AuthService and saved AppLanguage via
-        // WorkspaceService
-        navigator.start(controllerFactory, Screen.LOGIN);
+        Optional<String> restoredUser = authService.restoreSession();
+        Screen initialScreen = restoredUser.isPresent() ? Screen.MAIN : Screen.LOGIN;
+        LOG.info("Session restore completed (authenticated={}), opening {}", restoredUser.isPresent(), initialScreen);
+
+        navigator.start(controllerFactory, initialScreen);
     }
 
     @Override
