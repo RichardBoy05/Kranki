@@ -14,7 +14,7 @@ public interface AuthGateway{
      * @param password the user's chosen password
      * @throws AuthException if registration fails (e.g., email already exists, weak password, network error)
      */
-    public void register(String email, String password) throws AuthException;
+    void register(String email, String password) throws AuthException; // public by default
     
     /**
      * Authenticates an existing user with email and password and activates the session.
@@ -23,7 +23,7 @@ public interface AuthGateway{
      * @param password the user's password
      * @throws AuthException if authentication fails (e.g., invalid credentials, network error)
      */
-    public void login(String email, String password) throws AuthException;
+    void login(String email, String password) throws AuthException;
     
     /**
      * Attempts to restore a previously persisted user session at application startup.
@@ -32,10 +32,11 @@ public interface AuthGateway{
      * @return an {@link Optional} containing the authenticated user's email if a session was restored,
      *         or {@link Optional#empty()} if no valid session exists
      */
-    public void logout();
+    Optional<String> restoreSession();
+    
     
     /**
      * Signs out the current user and clears local session state without deleting offline user data.
      */
-    public Optional<String> restoreSession() throws AuthException;
+    public void logout();
 }
