@@ -8,6 +8,7 @@
 | :--- | :--- | :--- | :--- |
 | **1.0** | 21/10/2026 | Berardi Francesco, Meoli Richard, Pullano Gabriele, Rapetti Giorgio | Redazione della prima versione completa del *Project Plan*. |
 | **1.1** | 17/11/2026 | Meoli Richard, Rapetti Giorgio | Introduzione del modulo `kranki-app` per stratificazione rigida, aggiornamento della mitigazione sui conflitti di sincronizzazione e integrazione delle risorse GUI (JavaFX/SceneBuilder). |
+| **1.2** | 30/11/2026 | Pullano Gabriele | Aggiornamento delle convenzioni di codifica con il profilo Formatter di Eclipse, integrazione di JDepend per l'analisi statica delle dipendenze e correzione minore in Sez. 1.8.1. |
 
 ## 1.1 Introduzione
 
@@ -63,7 +64,7 @@ Per garantire uniformità e ordine durante l'intero ciclo di sviluppo, il team s
 * **Italiano:** lingua designata per la documentazione formale di progetto, per le comunicazioni interne sulle piattaforme di gestione e per i messaggi di commit.
 
 ### 1.4.2 Standard di codifica e ambiente di sviluppo
-Lo sviluppo del codice Java rispetterà le *Java Code Conventions* definite da Oracle. L'ambiente di sviluppo integrato (IDE) standardizzato per tutti i membri del team è Eclipse, integrato con Maven per la gestione strutturata e condivisa delle dipendenze esterne.
+Lo sviluppo del codice Java rispetterà le *Java Code Conventions* definite da Oracle, supportate operativamente dall'adozione di un profilo personalizzato del Formatter integrato di Eclipse (configurato con indentazione a 4 spazi e lunghezza massima di riga a 120 caratteri) per garantire uniformità stilistica tra tutti i membri del team. L'ambiente di sviluppo integrato (IDE) standardizzato per tutti i membri del team è Eclipse, integrato con Maven per la gestione strutturata e condivisa delle dipendenze esterne.
 
 ### 1.4.3 Procedure di versionamento e collaborazione
 Per la gestione del repository GitHub il team adotta l'approccio *Feature Branch Workflow*. L'intero flusso collaborativo è regolamentato e documentato nel file interno [CONTRIBUTING.md](https://github.com/RichardBoy05/Kranki/blob/main/CONTRIBUTING.md), che funge da riferimento per gli sviluppatori.
@@ -161,7 +162,7 @@ Tuttavia, al solo fine di ottimizzare il coordinamento tecnico, vengono individu
 Questa sezione descrive le metodologie che il team adotterà durante le diverse fasi del ciclo di vita del software.
 
 ### 1.8.1 Ingegneria dei Requisiti
-Per definire le funzionalità del sistema, il team adotterà quattro tecniche principali:
+Per definire le funzionalità del sistema, il team adotterà tre tecniche principali:
 * **Brainstorming:** i requisiti emersi verranno discussi dal team e classificati rigorosamente utilizzando il metodo **MoSCoW** (*Must, Should, Could, Won't have*), in modo da definire un perimetro di sviluppo chiaro e compatibile con le tempistiche del corso.
 * **Etnografia:** l'etnografia prevede l'osservazione diretta degli utenti nel loro ambiente naturale al fine di far emergere abitudini consolidate e requisiti taciti difficilmente individuabili tramite altre tecniche. Nel nostro caso, tale analisi verrà applicata sotto forma di auto-osservazione, essendo i membri del team utilizzatori quotidiani di questi strumenti nel contesto universitario.
 * **Derivazione da un sistema esistente:** verranno analizzati i software di *spaced repetition* esistenti (in particolare soluzioni consolidate come Anki) per derivare i requisiti base e identificare le aree di miglioramento.
@@ -175,6 +176,8 @@ Per assicurare che il software sviluppato rispetti elevati standard di affidabil
 
 ### 1.9.1 Analisi statica del codice
 Il controllo preventivo della qualità del codice sorgente sarà gestito attraverso la piattaforma ***SonarCloud***, integrata direttamente nel flusso di lavoro tramite Maven e supportata in locale dal plugin *SonarLint* per l'IDE Eclipse. Questo strumento fungerà da primo livello di controllo, rilevando in tempo reale *Code Smells*, bug potenziali e vulnerabilità di sicurezza. L'analisi statica provvederà inoltre a calcolare le principali metriche del software, ponendo per esempio attenzione alla misurazione della *Complessità Ciclomatica*, al fine di mantenere l'architettura del codice chiara e facilmente testabile.
+
+Per l'analisi strutturale delle dipendenze e il calcolo delle metriche architetturali a livello di package (le metriche di *Robert C. Martin*: *Afferent Coupling*, *Efferent Coupling*, *Instability*, *Abstractness* e *Distance*), verrà inoltre utilizzato **JDepend** tramite plugin Maven (`jdepend-maven-plugin`), verificando l'assenza di dipendenze cicliche tra i package (superando le incompatibilità riscontrate con *Stan4J* sui JDK recenti).
 
 ### 1.9.2 Analisi dinamica e copertura 
 La validazione funzionale del comportamento del software avverrà tramite la stesura di *Unit Test* utilizzando il framework ***JUnit***. Adottando un approccio di sviluppo tradizionale, la scrittura dei casi di test verrà effettuata a valle o contestualmente all'implementazione delle singole funzionalità. 
@@ -228,6 +231,11 @@ Rispetto alla versione `1.0` approvata del *Project Plan*, nella revisione `1.1`
 * **Introduzione del modulo `kranki-app` e stratificazione rigida (Sez. 1.10):** per mantenere il pieno disaccoppiamento tra UI e persistenza anche con salvataggi locali frequenti, `kranki-ui` dipende ora esclusivamente da `kranki-core`, mentre il collegamento iniziale tra i moduli del sistema è demandato al modulo di avvio `kranki-app`.
 * **Aggiornamento della strategia di fallback sui conflitti (Sez. 1.6.2):** adeguata la mitigazione all'integrazione di Firebase su Java Desktop, sostituendo il riferimento al comportamento predefinito di Firebase con una politica di sovrascrittura esplicita (es. *Last-Write-Wins*).
 * **Integrazione delle risorse software (Sez. 1.11.2):** esplicitata l'adozione di JavaFX e SceneBuilder per la realizzazione dell'interfaccia grafica.
+
+Nella successiva revisione `1.2` sono state inoltre apportate le seguenti integrazioni:
+
+* **Standard di codifica e formattazione condivisa (Sez. 1.4.2):** introdotto un profilo personalizzato del *Formatter* integrato di Eclipse (indentazione a 4 spazi, lunghezza massima di riga a 120 caratteri) per garantire uniformità stilistica in tutto il team.
+* **Integrazione di JDepend per le metriche strutturali (Sez. 1.9.1):** affiancato **JDepend** (`jdepend-maven-plugin`) a *SonarCloud*/*SonarLint* per il calcolo delle metriche architetturali di package (*Robert C. Martin*) e la verifica dell'assenza di dipendenze cicliche, superando le incompatibilità riscontrate con *Stan4J* sui JDK recenti.
 
 ## 1.14 Consegna
 
