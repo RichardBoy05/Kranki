@@ -5,3 +5,8 @@ Rispetto alla versione `1.0` approvata del *Project Plan*, nella revisione `1.1`
 * **Introduzione del modulo `kranki-app` e stratificazione rigida (Sez. 1.10):** per mantenere il pieno disaccoppiamento tra UI e persistenza anche con salvataggi locali frequenti, `kranki-ui` dipende ora esclusivamente da `kranki-core`, mentre il collegamento iniziale tra i moduli del sistema è demandato al modulo di avvio `kranki-app`.
 * **Aggiornamento della strategia di fallback sui conflitti (Sez. 1.6.2):** adeguata la mitigazione all'integrazione di Firebase su Java Desktop, sostituendo il riferimento al comportamento predefinito di Firebase con una politica di sovrascrittura esplicita (es. *Last-Write-Wins*).
 * **Integrazione delle risorse software (Sez. 1.11.2):** esplicitata l'adozione di JavaFX e SceneBuilder per la realizzazione dell'interfaccia grafica.
+
+Nella successiva revisione `1.2` sono state inoltre apportate le seguenti integrazioni:
+
+* **Standard di codifica e formattazione condivisa (Sez. 1.4.2):** introdotto un profilo personalizzato del *Formatter* integrato di Eclipse (indentazione a 4 spazi, lunghezza massima di riga a 120 caratteri) per garantire uniformità stilistica in tutto il team.
+* **Integrazione di JDepend per le metriche strutturali (Sez. 1.9.1):** affiancato **JDepend** (`jdepend-maven-plugin`) a *SonarCloud*/*SonarLint* per il calcolo delle metriche architetturali di package (*Robert C. Martin*) e la verifica dell'assenza di dipendenze cicliche, superando le incompatibilità riscontrate con *Stan4J* sui JDK recenti.

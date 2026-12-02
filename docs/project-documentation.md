@@ -15,6 +15,7 @@
 | :--- | :--- | :--- | :--- |
 | **1.0** | 21/10/2026 | Berardi Francesco, Meoli Richard, Pullano Gabriele, Rapetti Giorgio | Redazione della prima versione completa del *Project Plan*. |
 | **1.1** | 17/11/2026 | Meoli Richard, Rapetti Giorgio | Introduzione del modulo `kranki-app` per stratificazione rigida, aggiornamento della mitigazione sui conflitti di sincronizzazione e integrazione delle risorse GUI (JavaFX/SceneBuilder). |
+| **1.2** | 30/11/2026 | Pullano Gabriele | Aggiornamento delle convenzioni di codifica con il profilo Formatter di Eclipse, integrazione di JDepend per l'analisi statica delle dipendenze e correzione minore in Sez. 1.8.1. |
 
 ## 1.1 Introduzione
 
@@ -70,7 +71,7 @@ Per garantire uniformità e ordine durante l'intero ciclo di sviluppo, il team s
 * **Italiano:** lingua designata per la documentazione formale di progetto, per le comunicazioni interne sulle piattaforme di gestione e per i messaggi di commit.
 
 ### 1.4.2 Standard di codifica e ambiente di sviluppo
-Lo sviluppo del codice Java rispetterà le *Java Code Conventions* definite da Oracle. L'ambiente di sviluppo integrato (IDE) standardizzato per tutti i membri del team è Eclipse, integrato con Maven per la gestione strutturata e condivisa delle dipendenze esterne.
+Lo sviluppo del codice Java rispetterà le *Java Code Conventions* definite da Oracle, supportate operativamente dall'adozione di un profilo personalizzato del Formatter integrato di Eclipse (configurato con indentazione a 4 spazi e lunghezza massima di riga a 120 caratteri) per garantire uniformità stilistica tra tutti i membri del team. L'ambiente di sviluppo integrato (IDE) standardizzato per tutti i membri del team è Eclipse, integrato con Maven per la gestione strutturata e condivisa delle dipendenze esterne.
 
 ### 1.4.3 Procedure di versionamento e collaborazione
 Per la gestione del repository GitHub il team adotta l'approccio *Feature Branch Workflow*. L'intero flusso collaborativo è regolamentato e documentato nel file interno [CONTRIBUTING.md](https://github.com/RichardBoy05/Kranki/blob/main/CONTRIBUTING.md), che funge da riferimento per gli sviluppatori.
@@ -168,7 +169,7 @@ Tuttavia, al solo fine di ottimizzare il coordinamento tecnico, vengono individu
 Questa sezione descrive le metodologie che il team adotterà durante le diverse fasi del ciclo di vita del software.
 
 ### 1.8.1 Ingegneria dei Requisiti
-Per definire le funzionalità del sistema, il team adotterà quattro tecniche principali:
+Per definire le funzionalità del sistema, il team adotterà tre tecniche principali:
 * **Brainstorming:** i requisiti emersi verranno discussi dal team e classificati rigorosamente utilizzando il metodo **MoSCoW** (*Must, Should, Could, Won't have*), in modo da definire un perimetro di sviluppo chiaro e compatibile con le tempistiche del corso.
 * **Etnografia:** l'etnografia prevede l'osservazione diretta degli utenti nel loro ambiente naturale al fine di far emergere abitudini consolidate e requisiti taciti difficilmente individuabili tramite altre tecniche. Nel nostro caso, tale analisi verrà applicata sotto forma di auto-osservazione, essendo i membri del team utilizzatori quotidiani di questi strumenti nel contesto universitario.
 * **Derivazione da un sistema esistente:** verranno analizzati i software di *spaced repetition* esistenti (in particolare soluzioni consolidate come Anki) per derivare i requisiti base e identificare le aree di miglioramento.
@@ -182,6 +183,8 @@ Per assicurare che il software sviluppato rispetti elevati standard di affidabil
 
 ### 1.9.1 Analisi statica del codice
 Il controllo preventivo della qualità del codice sorgente sarà gestito attraverso la piattaforma ***SonarCloud***, integrata direttamente nel flusso di lavoro tramite Maven e supportata in locale dal plugin *SonarLint* per l'IDE Eclipse. Questo strumento fungerà da primo livello di controllo, rilevando in tempo reale *Code Smells*, bug potenziali e vulnerabilità di sicurezza. L'analisi statica provvederà inoltre a calcolare le principali metriche del software, ponendo per esempio attenzione alla misurazione della *Complessità Ciclomatica*, al fine di mantenere l'architettura del codice chiara e facilmente testabile.
+
+Per l'analisi strutturale delle dipendenze e il calcolo delle metriche architetturali a livello di package (le metriche di *Robert C. Martin*: *Afferent Coupling*, *Efferent Coupling*, *Instability*, *Abstractness* e *Distance*), verrà inoltre utilizzato **JDepend** tramite plugin Maven (`jdepend-maven-plugin`), verificando l'assenza di dipendenze cicliche tra i package (superando le incompatibilità riscontrate con *Stan4J* sui JDK recenti).
 
 ### 1.9.2 Analisi dinamica e copertura 
 La validazione funzionale del comportamento del software avverrà tramite la stesura di *Unit Test* utilizzando il framework ***JUnit***. Adottando un approccio di sviluppo tradizionale, la scrittura dei casi di test verrà effettuata a valle o contestualmente all'implementazione delle singole funzionalità. 
@@ -236,6 +239,11 @@ Rispetto alla versione `1.0` approvata del *Project Plan*, nella revisione `1.1`
 * **Aggiornamento della strategia di fallback sui conflitti (Sez. 1.6.2):** adeguata la mitigazione all'integrazione di Firebase su Java Desktop, sostituendo il riferimento al comportamento predefinito di Firebase con una politica di sovrascrittura esplicita (es. *Last-Write-Wins*).
 * **Integrazione delle risorse software (Sez. 1.11.2):** esplicitata l'adozione di JavaFX e SceneBuilder per la realizzazione dell'interfaccia grafica.
 
+Nella successiva revisione `1.2` sono state inoltre apportate le seguenti integrazioni:
+
+* **Standard di codifica e formattazione condivisa (Sez. 1.4.2):** introdotto un profilo personalizzato del *Formatter* integrato di Eclipse (indentazione a 4 spazi, lunghezza massima di riga a 120 caratteri) per garantire uniformità stilistica in tutto il team.
+* **Integrazione di JDepend per le metriche strutturali (Sez. 1.9.1):** affiancato **JDepend** (`jdepend-maven-plugin`) a *SonarCloud*/*SonarLint* per il calcolo delle metriche architetturali di package (*Robert C. Martin*) e la verifica dell'assenza di dipendenze cicliche, superando le incompatibilità riscontrate con *Stan4J* sui JDK recenti.
+
 ## 1.14 Consegna
 
 Le procedure di rilascio e consegna del progetto al committente seguiranno rigorosamente le linee guida definite per la valutazione accademica. La consegna non prevederà l'invio di archivi compressi fisici, ma coinciderà in modo trasparente con lo stato finale della repository GitHub al termine della fase di consolidamento definitivo del codice.
@@ -250,6 +258,7 @@ Le procedure di rilascio e consegna del progetto al committente seguiranno rigor
 | :--- | :--- | :--- | :--- |
 | **1.0** | 04/11/2026 | Pullano Gabriele | Redazione della prima versione completa del documento *Gestione del progetto*. |
 | **1.1** | 29/11/2026 | Rapetti Giorgio | Aggiunta della prima versione del diagramma delle classi, utilizzata per l'applicazione dell'approccio MDA. |
+| **1.2** | 30/11/2026 | Pullano Gabriele | Descrizione dell'obiettivo dello _Sprint 1_, ridefinizione dello scope di applicazione dell'approccio MDA. |
 
 ## 2.1 Ciclo di vita del software
 
@@ -261,7 +270,7 @@ La fase di stesura del codice è vincolata all'interno di *Sprint* di durata fis
 
 | Iterazione   | Data Inizio      | Data Fine        | Obiettivo Principale |
 | :----------- | :--------------- | :--------------- | :------------------- |
-| **Sprint 1** | 19 Novembre 2026 | 03 Dicembre 2026 | TODO - da definire   |
+| **Sprint 1** | 19 Novembre 2026 | 03 Dicembre 2026 | Entità di dominio, algoritmo di scheduling, autenticazione, UI e documentazione.   |
 | **Sprint 2** | 03 Dicembre 2026 | 17 Dicembre 2026 | TODO - da definire   |
 | **Sprint 3** | 17 Dicembre 2026 | 31 Dicembre 2026 | TODO - da definire   |
 | **Sprint 4** | 31 Dicembre 2026 | 14 Gennaio 2027  | TODO - da definire   |
@@ -269,7 +278,9 @@ La fase di stesura del codice è vincolata all'interno di *Sprint* di durata fis
 *(Nota: gli obiettivi dei singoli Sprint sono puramente indicativi e si adattano dinamicamente in base alle priorità del Product Backlog).*
 
 ### 2.1.3 Approccio MDA
-Durante la fase di *Elaboration*, il team adotta tecniche proprie del paradigma MDA limitandone l'applicazione allo sviluppo di parte del modulo centrale (`kranki-core`). Utilizzando il software di modellazione **StarUML**, viene disegnato il *Class Diagram* relativo al dominio applicativo. In seguito, sfruttando la funzionalità di generazione del codice integrata nel tool, una porzione del diagramma viene tradotta automaticamente nello scheletro Java delle entità fondamentali del sistema (es. `Deck`, `Flashcard`,...). Questo perimetro di applicazione mirato evita la generazione di codice *boilerplate* inutile nei moduli UI e DB, limitando l'intervento manuale degli sviluppatori alla sola implementazione della logica di business all'interno degli *Sprint*.
+Durante la fase di *Elaboration*, il team adotta tecniche proprie del paradigma MDA limitandone l'applicazione a un ristretto sottoinsieme del modulo `kranki-core`. Utilizzando il software di modellazione **StarUML**, viene disegnato il *Class Diagram* relativo al dominio applicativo. In seguito, sfruttando la funzionalità di generazione del codice integrata nel tool, tale nucleo limitato di classi viene tradotto automaticamente nello scheletro Java corrispondente. Questo perimetro di applicazione mirato evita la generazione di codice *boilerplate* inutile nei moduli UI, DB e nella restante porzione del Core, la cui codifica viene completata e rifinita manualmente durante gli *Sprint*.
+
+* Diagramma delle classi coinvolte: [link immagine](https://github.com/RichardBoy05/Kranki/blob/main/docs/02-project-management/resources/mda_class_diagram.jpg), [link file](https://github.com/RichardBoy05/Kranki/blob/main/docs/02-project-management/resources/mda_class_diagram.mdj)
 
 ### 2.1.4 Formalizzazione della gestione delle *Change Request* / *Issue*
 TODO - si può fare un *activity diagram*
