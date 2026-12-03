@@ -1,0 +1,217 @@
+package it.unibg.kranki.ui.helper;
+
+import java.util.Map;
+import java.util.Objects;
+import java.util.WeakHashMap;
+
+import javafx.animation.FadeTransition;
+import javafx.animation.Interpolator;
+import javafx.animation.KeyFrame;
+import javafx.animation.KeyValue;
+import javafx.animation.ParallelTransition;
+import javafx.animation.PauseTransition;
+import javafx.animation.SequentialTransition;
+import javafx.animation.Timeline;
+import javafx.animation.TranslateTransition;
+import javafx.scene.Node;
+import javafx.scene.Scene;
+import javafx.scene.layout.Region;
+import javafx.scene.shape.Rectangle;
+import javafx.stage.Window;
+import javafx.util.Duration;
+
+/**
+ * Stateless utility providing reusable JavaFX transitions for view entrances,
+ * fade-in reveals, and smooth accordion expand/collapse animations.
+ */
+public final class AnimationHelper {
+
+    private static final String ENTRANCE_PLAYED_KEY = "kranki.animation.entrancePlayed";
+
+    private static final double ENTRANCE_OFFSET_Y = 14.0;
+    private static final Duration ENTRANCE_SETTLE_DELAY = Duration.millis(60);
+    private static final Duration ENTRANCE_DURATION = Duration.millis(320);
+    private static final Duration FADE_REVEAL_DURATION = Duration.millis(150);
+    private static final Duration EXPAND_DURATION = Duration.millis(220);
+
+    private static final Map<Region, Timeline> ACTIVE_TIMELINES = new WeakHashMap<>();
+
+    private AnimationHelper() {
+        // utility class
+    }
+
+    /**
+     * Plays a subtle entrance fade-and-slide animation on {@code target} as soon as
+     * the window hosting {@code triggerRoot} becomes visible.
+     *
+     * @param triggerRoot root node whose scene/window visibility triggers the
+     *                    animation
+     * @param target      node to animate into view
+     */
+    public static void playEntrance(Node triggerRoot, Node target) {
+        Objects.requireNonNull(triggerRoot, "Trigger root must not be null");
+        Objects.requireNonNull(target, "Target node must not be null");
+
+        target.setOpacity(0.0);
+        target.setTranslateY(ENTRANCE_OFFSET_Y);
+
+        if (isWindowShowing(triggerRoot)) {
+            triggerEntranceOnce(triggerRoot, target);
+            return;
+        }
+
+        triggerRoot.sceneProperty().flatMap(Scene::windowProperty).flatMap(Window::showingProperty)
+                .addListener((_, _, showing) -> {
+                    if (Boolean.TRUE.equals(showing)) {
+                        triggerEntranceOnce(triggerRoot, target);
+                    }
+                });
+    }
+
+    /**
+     * Reveals a node with a short fade-in transition when it is not already
+     * visible. Leaves {@code managedProperty} untouched so callers may bind it.
+     *
+     * @param node target node to reveal
+     */
+    public static void showWithFade(Node node) {
+        Objects.requireNonNull(node, "Node must not be null");
+
+        boolean wasVisible = node.isVisible();
+        node.setVisible(true);
+        if (!wasVisible) {
+            FadeTransition fade = new FadeTransition(FADE_REVEAL_DURATION, node);
+            fade.setFromValue(0.0);
+            fade.setToValue(1.0);
+            fade.play();
+        }
+    }
+
+    /**
+     * Smoothly expands or collapses a collapsible region by animating its height
+     * and opacity while clipping overflow during the transition.
+     *
+     * @param container collapsible region (must not have a bound
+     *                  {@code managedProperty})
+     * @param expand    {@code true} to expand, {@code false} to collapse
+     */
+    public static void setExpanded(Region container, boolean expand) {
+        Objects.requireNonNull(container, "Container region must not be null");
+
+        Timeline active = ACTIVE_TIMELINES.remove(container);
+        if (active != null) {
+            active.stop();
+        }
+        if (!expand && !container.isVisible()) {
+            container.setManaged(false);
+            container.setClip(null);
+            return;
+        }
+
+        boolean wasVisible = container.isVisible();
+        double startHeight = wasVisible ? container.getHeight() : 0.0;
+        double startOpacity = wasVisible ? container.getOpacity() : 0.0;
+        double targetHeight = expand ? measureNaturalHeight(container) : 0.0;
+        double targetOpacity = expand ? 1.0 : 0.0;
+
+        Rectangle clip = new Rectangle();
+        clip.widthProperty().bind(container.widthProperty());
+        clip.heightProperty().bind(container.heightProperty());
+
+        container.setVisible(true);
+        container.setManaged(true);
+        container.setMinHeight(0.0);
+        container.setPrefHeight(startHeight);
+        container.setMaxHeight(startHeight);
+        container.setOpacity(startOpacity);
+        container.setClip(clip);
+
+        Timeline timeline = new Timeline(
+                new KeyFrame(Duration.ZERO, new KeyValue(container.prefHeightProperty(), startHeight),
+                        new KeyValue(container.maxHeightProperty(), startHeight),
+                        new KeyValue(container.opacityProperty(), startOpacity)),
+                new KeyFrame(EXPAND_DURATION,
+                        new KeyValue(container.prefHeightProperty(), targetHeight, Interpolator.EASE_BOTH),
+                        new KeyValue(container.maxHeightProperty(), targetHeight, Interpolator.EASE_BOTH),
+                        new KeyValue(container.opacityProperty(), targetOpacity, Interpolator.EASE_BOTH)));
+        timeline.setOnFinished(_ -> finishExpansion(container, expand));
+        ACTIVE_TIMELINES.put(container, timeline);
+        timeline.play();
+    }
+
+    /**
+     * Checks whether the node is currently attached to a showing window.
+     *
+     * @param node node to inspect
+     * @return {@code true} if the enclosing window is currently showing
+     */
+    private static boolean isWindowShowing(Node node) {
+        Scene scene = node.getScene();
+        Window window = scene == null ? null : scene.getWindow();
+        return window != null && window.isShowing();
+    }
+
+    /**
+     * Ensures the entrance animation is started at most once per trigger root.
+     *
+     * @param triggerRoot node tracking entrance execution state
+     * @param target      node to animate
+     */
+    private static void triggerEntranceOnce(Node triggerRoot, Node target) {
+        if (Boolean.TRUE.equals(triggerRoot.getProperties().get(ENTRANCE_PLAYED_KEY))) {
+            return;
+        }
+        triggerRoot.getProperties().put(ENTRANCE_PLAYED_KEY, Boolean.TRUE);
+
+        PauseTransition settleDelay = new PauseTransition(ENTRANCE_SETTLE_DELAY);
+        FadeTransition fade = new FadeTransition(ENTRANCE_DURATION, target);
+        fade.setFromValue(0.0);
+        fade.setToValue(1.0);
+
+        TranslateTransition slide = new TranslateTransition(ENTRANCE_DURATION, target);
+        slide.setFromY(ENTRANCE_OFFSET_Y);
+        slide.setToY(0.0);
+        slide.setInterpolator(Interpolator.EASE_OUT);
+
+        new SequentialTransition(settleDelay, new ParallelTransition(fade, slide)).play();
+    }
+
+    /**
+     * Measures the natural preferred height of a region after applying active CSS.
+     *
+     * @param region region to measure
+     * @return computed preferred height in pixels
+     */
+    private static double measureNaturalHeight(Region region) {
+        region.setVisible(true);
+        region.setManaged(true);
+        region.setMinHeight(Region.USE_COMPUTED_SIZE);
+        region.setPrefHeight(Region.USE_COMPUTED_SIZE);
+        region.setMaxHeight(Region.USE_PREF_SIZE);
+        region.applyCss();
+
+        double parentWidth = region.getParent() != null ? region.getParent().getLayoutBounds().getWidth() : 0.0;
+        double widthHint = region.getWidth() > 0.0 ? region.getWidth() : parentWidth;
+        return region.prefHeight(widthHint > 0.0 ? widthHint : -1.0);
+    }
+
+    /**
+     * Restores standard layout constraints on {@code container} once the expand or
+     * collapse animation completes.
+     *
+     * @param container animated region
+     * @param expanded  {@code true} if expanded, {@code false} if collapsed
+     */
+    private static void finishExpansion(Region container, boolean expanded) {
+        ACTIVE_TIMELINES.remove(container);
+        if (!expanded) {
+            container.setVisible(false);
+            container.setManaged(false);
+        }
+        container.setMinHeight(Region.USE_COMPUTED_SIZE);
+        container.setPrefHeight(Region.USE_COMPUTED_SIZE);
+        container.setMaxHeight(Region.USE_PREF_SIZE);
+        container.setOpacity(1.0);
+        container.setClip(null);
+    }
+}

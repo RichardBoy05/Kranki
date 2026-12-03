@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<ScrollPane fx:id="root" fitToHeight="true" fitToWidth="true" hbarPolicy="NEVER"
+            prefHeight="590.0" prefWidth="480.0" styleClass="app-scroll" vbarPolicy="AS_NEEDED"
+	xmlns="http://javafx.com/javafx"
+	xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="it.unibg.kranki.ui.controller.LoginController">
+	<content>
+		<StackPane styleClass="app-root">
+			<padding>
+				<Insets bottom="10.0" left="24.0" right="24.0" top="14.0" />
+			</padding>
+			<children>
+				<StackPane fx:id="cardBox" maxHeight="-Infinity" maxWidth="420.0" minWidth="280.0"
+                           prefWidth="400.0" styleClass="card-surface">
+					<children>
+						<ImageView fitHeight="392.0" fitWidth="350.0" mouseTransparent="true"
+                                   preserveRatio="true" smooth="true" styleClass="card-watermark"
+                                   StackPane.alignment="CENTER">
+							<image>
+								<Image url="@../images/kranki-logo.png" />
+							</image>
+						</ImageView>
+						<VBox spacing="10.0">
+							<padding>
+								<Insets bottom="20.0" left="28.0" right="28.0" top="20.0" />
+							</padding>
+							<children>
+								<VBox alignment="CENTER" spacing="4.0">
+									<children>
+										<Label styleClass="app-title" text="%app.title" />
+										<Label fx:id="subtitleLabel" alignment="CENTER" styleClass="app-subtitle"
+                                               text="%login.subtitle.signin" textAlignment="CENTER" wrapText="true" />
+									</children>
+								</VBox>
+								<Separator styleClass="accent-divider" />
+								<HBox spacing="4.0" styleClass="mode-switch">
+									<children>
+										<ToggleButton fx:id="signInToggle" maxWidth="Infinity" selected="true"
+                                                      styleClass="mode-tab" text="%login.mode.signin" HBox.hgrow="ALWAYS">
+											<toggleGroup>
+												<ToggleGroup fx:id="modeToggleGroup" />
+											</toggleGroup>
+										</ToggleButton>
+										<ToggleButton fx:id="registerToggle" maxWidth="Infinity" styleClass="mode-tab"
+                                                      text="%login.mode.register" toggleGroup="$modeToggleGroup"
+                                                      HBox.hgrow="ALWAYS" />
+									</children>
+								</HBox>
+								<HBox fx:id="errorBanner" alignment="CENTER_LEFT" managed="false"
+                                      styleClass="error-banner" visible="false">
+									<children>
+										<Label fx:id="errorMessageLabel" maxWidth="Infinity"
+                                               styleClass="error-banner-text" wrapText="true" HBox.hgrow="ALWAYS" />
+									</children>
+								</HBox>
+								<VBox spacing="8.0">
+									<children>
+										<VBox spacing="4.0">
+											<children>
+												<Label styleClass="field-label" text="%login.field.email" />
+												<TextField fx:id="emailField" promptText="%login.prompt.email" />
+											</children>
+										</VBox>
+										<VBox fx:id="passwordGroup" spacing="4.0">
+											<children>
+												<Label styleClass="field-label" text="%login.field.password" />
+												<VBox fx:id="registerFieldsBox" managed="false" spacing="8.0" visible="false">
+													<children>
+														<Label styleClass="field-hint" text="%login.hint.password" wrapText="true" />
+														<VBox fx:id="confirmPasswordGroup" spacing="4.0">
+															<children>
+																<Label styleClass="field-label" text="%login.field.confirm_password" />
+															</children>
+														</VBox>
+													</children>
+												</VBox>
+											</children>
+										</VBox>
+									</children>
+								</VBox>
+								<VBox spacing="10.0">
+									<children>
+										<Button fx:id="submitButton" defaultButton="true" maxWidth="Infinity"
+                                                onAction="#handleSubmit" styleClass="accent, primary-cta"
+                                                text="%login.action.signin" />
+										<HBox fx:id="loadingBox" alignment="CENTER" managed="false" spacing="10.0"
+                                              visible="false">
+											<children>
+												<ProgressIndicator styleClass="loading-spinner" />
+												<Label fx:id="loadingLabel" styleClass="loading-label"
+                                                       text="%login.status.signin" />
+											</children>
+										</HBox>
+									</children>
+								</VBox>
+							</children>
+						</VBox>
+					</children>
+				</StackPane>
+			</children>
+		</StackPane>
+	</content>
+</ScrollPane>
