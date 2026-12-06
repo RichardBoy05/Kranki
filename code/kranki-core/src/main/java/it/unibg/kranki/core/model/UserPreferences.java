@@ -138,6 +138,12 @@ public final class UserPreferences {
     }
 
     @Override
+    public String toString() {
+        return "UserPreferences[rolloverTime=" + rolloverTime + ", language=" + language + ", autoBuryNewCards="
+                + autoBuryNewCards + "]";
+    }
+
+    @Override
     public int hashCode() {
         return Objects.hash(rolloverTime, language, autoBuryNewCards);
     }
