@@ -22,6 +22,9 @@ public enum ErrorCode {
     /** Flashcard front text is null or blank. */
     CARD_FRONT_EMPTY,
 
+    /** Flashcard back text is null or blank for a reversed card. */
+    CARD_REVERSED_BACK_EMPTY,
+
     /** Requested flashcard identifier does not exist in the deck. */
     CARD_NOT_FOUND,
 
