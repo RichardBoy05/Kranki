@@ -19,6 +19,9 @@ public enum ErrorCode {
     /** Requested deck identifier does not exist in the workspace. */
     DECK_NOT_FOUND,
 
+    /** Exam deadline is null or not strictly after the current logical date. */
+    DECK_INVALID_EXAM_DEADLINE,
+
     /** Flashcard front text is null or blank. */
     CARD_FRONT_EMPTY,
 
