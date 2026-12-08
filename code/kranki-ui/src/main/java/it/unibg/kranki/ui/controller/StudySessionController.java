@@ -5,12 +5,10 @@ import java.util.Objects;
 import it.unibg.kranki.core.service.StudyService;
 import it.unibg.kranki.core.service.WorkspaceService;
 import it.unibg.kranki.ui.navigation.Navigator;
+import it.unibg.kranki.ui.navigation.Screen;
 import javafx.fxml.FXML;
 import javafx.scene.Parent;
 
-/**
- * Controller for executing an active spaced-repetition study session.
- */
 public class StudySessionController {
 
     private final StudyService studyService;
@@ -28,6 +26,11 @@ public class StudySessionController {
 
     @FXML
     private void initialize() {
-        // View setup will be added during StudySession implementation
+        // Test stub
+    }
+
+    @FXML
+    private void handleBack() {
+        navigator.goTo(Screen.MAIN);
     }
 }

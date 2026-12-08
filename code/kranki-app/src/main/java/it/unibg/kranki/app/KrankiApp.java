@@ -5,6 +5,7 @@ import java.util.Optional;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import it.unibg.kranki.core.observer.WorkspaceNotifier;
 import it.unibg.kranki.core.port.AuthGateway;
 import it.unibg.kranki.core.service.AuthService;
 import it.unibg.kranki.core.service.DeckService;
@@ -44,11 +45,12 @@ public class KrankiApp extends Application {
         FirebaseRestClient firebaseRestClient = new FirebaseRestClient(firebaseConfig);
         AuthGateway authGateway = new FirebaseAuthGateway(firebaseRestClient, localConfig);
 
+        WorkspaceNotifier workspaceNotifier = new WorkspaceNotifier();
         AuthService authService = new AuthService(authGateway);
-        WorkspaceService workspaceService = new WorkspaceService();
-        DeckService deckService = new DeckService();
+        WorkspaceService workspaceService = new WorkspaceService(workspaceNotifier);
+        DeckService deckService = new DeckService(workspaceNotifier);
         StudyService studyService = new StudyService();
-        SyncService syncService = new SyncService();
+        SyncService syncService = new SyncService(workspaceNotifier);
 
         I18nManager i18nManager = new I18nManager();
         JavaFxNavigator navigator = new JavaFxNavigator(primaryStage, i18nManager);

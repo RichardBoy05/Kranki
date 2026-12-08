@@ -7,9 +7,6 @@ import it.unibg.kranki.ui.navigation.Navigator;
 import javafx.fxml.FXML;
 import javafx.scene.Parent;
 
-/**
- * Controller for browsing and importing shared decks from the public catalog.
- */
 public class PublicCatalogController {
 
     private final SyncService syncService;
@@ -25,6 +22,11 @@ public class PublicCatalogController {
 
     @FXML
     private void initialize() {
-        // View setup will be added during PublicCatalog implementation
+        // Test stub
+    }
+
+    @FXML
+    private void handleClose() {
+        navigator.closeModal();
     }
 }

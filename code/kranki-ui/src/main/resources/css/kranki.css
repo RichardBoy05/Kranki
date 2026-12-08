@@ -71,6 +71,15 @@
     -kranki-tier-4-bg: rgba(56, 189, 248, 0.18);
     -kranki-tier-5-fg: #FBBF24;
     -kranki-tier-5-bg: rgba(251, 191, 36, 0.18);
+	/* --- streak flame states --- */
+	-kranki-flame-active-outer: #F97316;
+	-kranki-flame-active-inner: #FEF08A;
+	-kranki-flame-active-bg: rgba(249, 115, 22, 0.16);
+	-kranki-flame-active-border: rgba(249, 115, 22, 0.44);
+	-kranki-flame-waiting-outer: #D97706;
+	-kranki-flame-waiting-inner: #FDE68A;
+	-kranki-flame-waiting-bg: rgba(217, 119, 6, 0.12);
+	-kranki-flame-waiting-border: rgba(217, 119, 6, 0.30);
 }
 
 /* ==========================================================================
@@ -308,6 +317,48 @@
     -fx-padding: 8px 10px;
 }
 
+/* --- About dialog layout --- */
+
+.dialog-about-box {
+    -fx-padding: 14px 16px 6px 16px;
+}
+
+.dialog-about-title {
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-emphasis;
+}
+
+.dialog-about-subtitle {
+    -fx-font-size: 13.5px;
+    -fx-text-fill: -color-fg-default;
+}
+
+.dialog-about-meta {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.dialog-copy-row {
+    -fx-background-color: -color-bg-inset;
+    -fx-border-color: -color-border-muted;
+    -fx-border-width: 1px;
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+    -fx-padding: 6px 8px 6px 10px;
+}
+
+.dialog-copy-value {
+    -fx-font-size: 13px;
+    -fx-text-fill: -color-accent-fg;
+}
+
+.dialog-copy-feedback {
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-success-fg;
+}
+
 /* ==========================================================================
  * Main workspace view (header, gamification strip, deck list, footer)
  * ========================================================================== */
@@ -427,33 +478,54 @@
     -fx-text-fill: -color-fg-default;
 }
 
-.streak-badge-icon,
-.milestone-badge {
-    -fx-min-width: 38px;
-    -fx-min-height: 38px;
-    -fx-pref-width: 38px;
-    -fx-pref-height: 38px;
-    -fx-background-radius: 10px;
-    -fx-border-radius: 10px;
+.streak-badge-icon {
+    -fx-min-width: 56px;
+    -fx-min-height: 56px;
+    -fx-pref-width: 56px;
+    -fx-pref-height: 56px;
+    -fx-max-width: 56px;
+    -fx-max-height: 56px;
+    -fx-background-radius: 12px;
+    -fx-border-radius: 12px;
     -fx-border-width: 1px;
 }
 
 .streak-badge-active {
-    -fx-background-color: -kranki-teal-subtle;
-    -fx-border-color: -kranki-teal-muted;
+    -fx-background-color: -kranki-flame-active-bg;
+    -fx-border-color: -kranki-flame-active-border;
 }
 
-.streak-badge-active .streak-svg {
-    -fx-fill: -kranki-teal;
+.streak-badge-active .streak-flame-outer {
+    -fx-fill: -kranki-flame-active-outer;
+}
+
+.streak-badge-active .streak-flame-inner {
+    -fx-fill: -kranki-flame-active-inner;
 }
 
 .streak-badge-waiting {
-    -fx-background-color: -color-neutral-subtle;
-    -fx-border-color: -color-border-default;
+    -fx-background-color: -kranki-flame-waiting-bg;
+    -fx-border-color: -kranki-flame-waiting-border;
 }
 
-.streak-badge-waiting .streak-svg {
-    -fx-fill: -color-fg-muted;
+.streak-badge-waiting .streak-flame-outer {
+    -fx-fill: -kranki-flame-waiting-outer;
+}
+
+.streak-badge-waiting .streak-flame-inner {
+    -fx-fill: -kranki-flame-waiting-inner;
+}
+
+.milestone-badge {
+    -fx-min-width: 56px;
+    -fx-min-height: 56px;
+    -fx-pref-width: 56px;
+    -fx-pref-height: 56px;
+    -fx-max-width: 56px;
+    -fx-max-height: 56px;
+    -fx-background-radius: 12px;
+    -fx-border-radius: 12px;
+    -fx-border-width: 1px;
 }
 
 .milestone-badge-custom {

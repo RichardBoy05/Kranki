@@ -5,12 +5,11 @@ import java.util.Objects;
 import it.unibg.kranki.core.service.DeckService;
 import it.unibg.kranki.core.service.WorkspaceService;
 import it.unibg.kranki.ui.navigation.Navigator;
+import it.unibg.kranki.ui.navigation.Screen;
 import javafx.fxml.FXML;
 import javafx.scene.Parent;
+import javafx.scene.control.Label;
 
-/**
- * Controller for the flashcard browser, search, filter, and management view.
- */
 public class BrowserController {
 
     private final DeckService deckService;
@@ -20,6 +19,9 @@ public class BrowserController {
     @FXML
     private Parent root;
 
+    @FXML
+    private Label scopeLabel;
+
     BrowserController(DeckService deckService, WorkspaceService workspaceService, Navigator navigator) {
         this.deckService = Objects.requireNonNull(deckService, "Deck service must not be null");
         this.workspaceService = Objects.requireNonNull(workspaceService, "Workspace service must not be null");
@@ -28,7 +30,16 @@ public class BrowserController {
 
     @FXML
     private void initialize() {
-        // View setup and observer registration will be added during Browser
-        // implementation
+        scopeLabel.setText("Global Browser (no deck filter)");
+    }
+
+    public void loadDeck(String deckId) {
+        Objects.requireNonNull(deckId, "Deck id must not be null");
+        scopeLabel.setText("Consumer deckId: " + deckId);
+    }
+
+    @FXML
+    private void handleBack() {
+        navigator.goTo(Screen.MAIN);
     }
 }

@@ -7,10 +7,8 @@ import it.unibg.kranki.core.service.WorkspaceService;
 import it.unibg.kranki.ui.navigation.Navigator;
 import javafx.fxml.FXML;
 import javafx.scene.Parent;
+import javafx.scene.control.Label;
 
-/**
- * Controller for creating and editing flashcards.
- */
 public class CardEditorController {
 
     private final DeckService deckService;
@@ -20,6 +18,9 @@ public class CardEditorController {
     @FXML
     private Parent root;
 
+    @FXML
+    private Label targetDeckLabel;
+
     CardEditorController(DeckService deckService, WorkspaceService workspaceService, Navigator navigator) {
         this.deckService = Objects.requireNonNull(deckService, "Deck service must not be null");
         this.workspaceService = Objects.requireNonNull(workspaceService, "Workspace service must not be null");
@@ -28,6 +29,16 @@ public class CardEditorController {
 
     @FXML
     private void initialize() {
-        // View setup will be added during CardEditor implementation
+        targetDeckLabel.setText("No deckId received");
+    }
+
+    public void loadForNewCard(String deckId) {
+        Objects.requireNonNull(deckId, "Deck id must not be null");
+        targetDeckLabel.setText("Consumer new card in deckId: " + deckId);
+    }
+
+    @FXML
+    private void handleClose() {
+        navigator.closeModal();
     }
 }
