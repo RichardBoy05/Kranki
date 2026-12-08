@@ -8,12 +8,8 @@ import it.unibg.kranki.ui.helper.I18nManager;
 import it.unibg.kranki.ui.navigation.Navigator;
 import javafx.fxml.FXML;
 import javafx.scene.Parent;
-import javafx.scene.control.ToggleButton;
-import javafx.scene.control.ToggleGroup;
+import javafx.scene.control.ComboBox;
 
-/**
- * Controller for global application preferences and live language selection.
- */
 public class SettingsController {
 
     private final WorkspaceService workspaceService;
@@ -24,13 +20,7 @@ public class SettingsController {
     private Parent root;
 
     @FXML
-    private ToggleGroup languageToggleGroup;
-
-    @FXML
-    private ToggleButton itToggle;
-
-    @FXML
-    private ToggleButton enToggle;
+    private ComboBox<AppLanguage> languageComboBox;
 
     SettingsController(WorkspaceService workspaceService, Navigator navigator, I18nManager i18nManager) {
         this.workspaceService = Objects.requireNonNull(workspaceService, "Workspace service must not be null");
@@ -40,20 +30,11 @@ public class SettingsController {
 
     @FXML
     private void initialize() {
-        AppLanguage currentLanguage = i18nManager.getCurrentLanguage();
-        itToggle.setSelected(currentLanguage == AppLanguage.IT);
-        enToggle.setSelected(currentLanguage == AppLanguage.EN);
-
-        languageToggleGroup.selectedToggleProperty().addListener((_, oldToggle, newToggle) -> {
-            if (newToggle == null) {
-                if (oldToggle != null) {
-                    oldToggle.setSelected(true);
-                }
-                return;
-            }
-            AppLanguage selectedLanguage = enToggle.equals(newToggle) ? AppLanguage.EN : AppLanguage.IT;
-            if (selectedLanguage != i18nManager.getCurrentLanguage()) {
-                i18nManager.setLanguage(selectedLanguage);
+        languageComboBox.getItems().setAll(AppLanguage.values());
+        languageComboBox.setValue(i18nManager.getCurrentLanguage());
+        languageComboBox.valueProperty().addListener((_, _, selected) -> {
+            if (selected != null && selected != i18nManager.getCurrentLanguage()) {
+                i18nManager.setLanguage(selected);
                 navigator.reloadCurrentView();
             }
         });

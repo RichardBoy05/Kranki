@@ -1,5 +1,6 @@
 package it.unibg.kranki.ui.helper;
 
+import java.io.File;
 import java.nio.file.Path;
 import java.text.MessageFormat;
 import java.time.LocalDate;
@@ -12,24 +13,33 @@ import org.apache.logging.log4j.Logger;
 
 import it.unibg.kranki.core.exception.KrankiException;
 import javafx.application.Platform;
+import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Alert.AlertType;
+import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar.ButtonData;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.DialogPane;
 import javafx.scene.control.Label;
+import javafx.scene.control.OverrunStyle;
+import javafx.scene.control.Separator;
 import javafx.scene.control.TextField;
+import javafx.scene.input.Clipboard;
+import javafx.scene.input.ClipboardContent;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.stage.FileChooser;
 import javafx.stage.Window;
 
 /**
  * Stateless utility providing themed, localized JavaFX dialogs for standard
  * user interactions (errors, alerts, confirmations, text prompts, date picking,
- * and file selection).
+ * file selection, and application information).
  */
 public final class DialogHelper {
 
@@ -46,6 +56,9 @@ public final class DialogHelper {
     private static final String OK_BUTTON_KEY = "dialog.button.ok";
     private static final String CONFIRM_BUTTON_KEY = "dialog.button.confirm";
     private static final String CANCEL_BUTTON_KEY = "dialog.button.cancel";
+
+    private static final String GITHUB_URL = "https://github.com/RichardBoy05/Kranki";
+    private static final String SUPPORT_EMAIL = "kranki.support@gmail.com";
 
     private DialogHelper() {
         // utility class
@@ -212,6 +225,49 @@ public final class DialogHelper {
     }
 
     /**
+     * Displays a modal dialog showing project context, authors, and copyable
+     * repository and support contact references.
+     *
+     * @param ownerRoot root node of the calling view
+     * @param bundle    active resource bundle
+     */
+    public static void showAbout(Parent ownerRoot, ResourceBundle bundle) {
+        Objects.requireNonNull(ownerRoot, NULL_OWNER_MSG);
+        Objects.requireNonNull(bundle, NULL_BUNDLE_MSG);
+
+        Dialog<Void> dialog = new Dialog<>();
+        dialog.setTitle(resolveText(bundle, "dialog.about.title"));
+        dialog.setHeaderText(null);
+
+        Label titleLabel = new Label(resolveText(bundle, "app.title"));
+        titleLabel.getStyleClass().add("dialog-about-title");
+
+        Label contextLabel = new Label(resolveText(bundle, "dialog.about.context"));
+        contextLabel.setWrapText(true);
+        contextLabel.getStyleClass().add("dialog-about-subtitle");
+
+        Label authorsLabel = new Label(resolveText(bundle, "dialog.about.authors"));
+        authorsLabel.setWrapText(true);
+        authorsLabel.getStyleClass().add("dialog-about-meta");
+
+        Label feedbackLabel = new Label(" ");
+        feedbackLabel.setVisible(false);
+        feedbackLabel.getStyleClass().add("dialog-copy-feedback");
+
+        VBox content = new VBox(10.0, titleLabel, contextLabel, authorsLabel, new Separator(),
+                createCopyRow(bundle, "dialog.about.github", GITHUB_URL, feedbackLabel),
+                createCopyRow(bundle, "dialog.about.email", SUPPORT_EMAIL, feedbackLabel), feedbackLabel);
+        content.getStyleClass().add("dialog-about-box");
+
+        DialogPane pane = dialog.getDialogPane();
+        pane.setContent(content);
+        pane.getButtonTypes().setAll(createOkButton(bundle));
+
+        prepareDialog(dialog, ownerRoot);
+        dialog.showAndWait();
+    }
+
+    /**
      * Displays a modal date-selection dialog.
      *
      * @param ownerRoot   root node of the calling view
@@ -239,7 +295,13 @@ public final class DialogHelper {
      */
     public static Optional<Path> chooseOpenFile(Parent ownerRoot, ResourceBundle bundle, String titleKey,
             String filterDescriptionKey, String... extensions) {
-        throw new UnsupportedOperationException("Open file chooser is not implemented yet");
+        Objects.requireNonNull(ownerRoot, NULL_OWNER_MSG);
+        Objects.requireNonNull(bundle, NULL_BUNDLE_MSG);
+        Objects.requireNonNull(titleKey, NULL_TITLE_KEY_MSG);
+
+        FileChooser chooser = createFileChooser(bundle, titleKey, filterDescriptionKey, extensions);
+        File chosen = chooser.showOpenDialog(resolveOwnerWindow(ownerRoot));
+        return Optional.ofNullable(chosen).map(File::toPath);
     }
 
     /**
@@ -256,7 +318,76 @@ public final class DialogHelper {
      */
     public static Optional<Path> chooseSaveFile(Parent ownerRoot, ResourceBundle bundle, String titleKey,
             String initialFileName, String filterDescriptionKey, String... extensions) {
-        throw new UnsupportedOperationException("Save file chooser is not implemented yet");
+        Objects.requireNonNull(ownerRoot, NULL_OWNER_MSG);
+        Objects.requireNonNull(bundle, NULL_BUNDLE_MSG);
+        Objects.requireNonNull(titleKey, NULL_TITLE_KEY_MSG);
+
+        FileChooser chooser = createFileChooser(bundle, titleKey, filterDescriptionKey, extensions);
+        if (initialFileName != null && !initialFileName.isBlank()) {
+            chooser.setInitialFileName(initialFileName);
+        }
+        File chosen = chooser.showSaveDialog(resolveOwnerWindow(ownerRoot));
+        return Optional.ofNullable(chosen).map(File::toPath);
+    }
+
+    /**
+     * Creates a labeled copyable row with a button that copies {@code value} to the
+     * system clipboard and shows confirmation on {@code feedbackLabel}.
+     *
+     * @param bundle        active resource bundle
+     * @param labelKey      i18n key for the row heading
+     * @param value         literal string value to display and copy
+     * @param feedbackLabel label updated upon copy
+     * @return configured container for the row
+     */
+    private static VBox createCopyRow(ResourceBundle bundle, String labelKey, String value, Label feedbackLabel) {
+        Label fieldLabel = new Label(resolveText(bundle, labelKey));
+        fieldLabel.getStyleClass().add("field-label");
+
+        Label valueLabel = new Label(value);
+        valueLabel.setMaxWidth(Double.MAX_VALUE);
+        valueLabel.setTextOverrun(OverrunStyle.ELLIPSIS);
+        valueLabel.getStyleClass().add("dialog-copy-value");
+        HBox.setHgrow(valueLabel, Priority.ALWAYS);
+
+        Button copyButton = new Button(resolveText(bundle, "dialog.about.copy"));
+        copyButton.setMnemonicParsing(false);
+        copyButton.setMinWidth(Region.USE_PREF_SIZE);
+        copyButton.getStyleClass().add("button-outlined");
+        copyButton.setOnAction(_ -> {
+            ClipboardContent clipboardContent = new ClipboardContent();
+            clipboardContent.putString(value);
+            Clipboard.getSystemClipboard().setContent(clipboardContent);
+            feedbackLabel.setVisible(false);
+            feedbackLabel.setText(resolveText(bundle, "dialog.about.copied"));
+            AnimationHelper.showWithFade(feedbackLabel);
+        });
+
+        HBox row = new HBox(10.0, valueLabel, copyButton);
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.getStyleClass().add("dialog-copy-row");
+        return new VBox(4.0, fieldLabel, row);
+    }
+
+    /**
+     * Configures a {@link FileChooser} with a localized title and optional
+     * extension filter.
+     *
+     * @param bundle               active resource bundle
+     * @param titleKey             i18n key of the dialog title
+     * @param filterDescriptionKey optional i18n key of the extension filter label
+     * @param extensions           optional extension patterns
+     * @return configured file chooser
+     */
+    private static FileChooser createFileChooser(ResourceBundle bundle, String titleKey, String filterDescriptionKey,
+            String... extensions) {
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle(resolveText(bundle, titleKey));
+        if (filterDescriptionKey != null && extensions != null && extensions.length > 0) {
+            chooser.getExtensionFilters()
+                    .add(new FileChooser.ExtensionFilter(resolveText(bundle, filterDescriptionKey), extensions));
+        }
+        return chooser;
     }
 
     /**
@@ -318,11 +449,23 @@ public final class DialogHelper {
         if (ownerScene == null) {
             return;
         }
-        Window ownerWindow = ownerScene.getWindow();
+        Window ownerWindow = resolveOwnerWindow(ownerRoot);
         if (ownerWindow != null) {
             dialog.initOwner(ownerWindow);
         }
         dialog.getDialogPane().getStylesheets().setAll(ownerScene.getStylesheets());
+    }
+
+    /**
+     * Resolves the enclosing window for the given root node, or {@code null} if
+     * detached.
+     *
+     * @param ownerRoot root node of the calling view
+     * @return enclosing {@link Window} or {@code null}
+     */
+    private static Window resolveOwnerWindow(Parent ownerRoot) {
+        Scene ownerScene = ownerRoot.getScene();
+        return ownerScene == null ? null : ownerScene.getWindow();
     }
 
     /**

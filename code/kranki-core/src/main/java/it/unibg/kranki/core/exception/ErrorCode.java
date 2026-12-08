@@ -19,6 +19,9 @@ public enum ErrorCode {
     /** Requested deck identifier does not exist in the workspace. */
     DECK_NOT_FOUND,
 
+    /** Target deck contains no cards. */
+    DECK_EMPTY,
+
     /** Flashcard front text is null or blank. */
     CARD_FRONT_EMPTY,
 
@@ -34,6 +37,9 @@ public enum ErrorCode {
     /** Email address format is invalid. */
     AUTH_INVALID_EMAIL,
 
+    /** An account with the given email address is already registered. */
+    AUTH_EMAIL_ALREADY_EXISTS,
+
     /** Password provided for authentication is null or blank. */
     AUTH_PASSWORD_EMPTY,
 
@@ -42,9 +48,6 @@ public enum ErrorCode {
 
     /** Provided email or password is incorrect. */
     AUTH_INVALID_CREDENTIALS,
-
-    /** An account with the given email address is already registered. */
-    AUTH_EMAIL_ALREADY_EXISTS,
 
     /** The target user account has been disabled. */
     AUTH_USER_DISABLED,
@@ -68,5 +71,14 @@ public enum ErrorCode {
     STORAGE_READ_FAILED,
 
     /** Failed to write persisted data to local storage. */
-    STORAGE_WRITE_FAILED
+    STORAGE_WRITE_FAILED,
+
+    /** Selected import file is corrupted or uses an unsupported format. */
+    IMPORT_INVALID_FILE,
+
+    /** Failed to read deck data from the selected local file. */
+    IMPORT_FAILED,
+
+    /** Failed to write exported deck data to the selected local file. */
+    EXPORT_FAILED
 }

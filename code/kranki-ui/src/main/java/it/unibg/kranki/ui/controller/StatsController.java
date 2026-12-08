@@ -5,12 +5,10 @@ import java.util.Objects;
 import it.unibg.kranki.core.service.StudyService;
 import it.unibg.kranki.core.service.WorkspaceService;
 import it.unibg.kranki.ui.navigation.Navigator;
+import it.unibg.kranki.ui.navigation.Screen;
 import javafx.fxml.FXML;
 import javafx.scene.Parent;
 
-/**
- * Controller for the study statistics, streaks, and milestones dashboard.
- */
 public class StatsController {
 
     private final StudyService studyService;
@@ -28,7 +26,11 @@ public class StatsController {
 
     @FXML
     private void initialize() {
-        // View setup and observer registration will be added during Stats
-        // implementation
+        // Test stub
+    }
+
+    @FXML
+    private void handleBack() {
+        navigator.goTo(Screen.MAIN);
     }
 }

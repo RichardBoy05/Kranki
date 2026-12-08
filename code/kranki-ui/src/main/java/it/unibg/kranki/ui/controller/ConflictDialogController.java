@@ -7,10 +7,6 @@ import it.unibg.kranki.ui.navigation.Navigator;
 import javafx.fxml.FXML;
 import javafx.scene.Parent;
 
-/**
- * Controller for resolving synchronization conflicts between local and remote
- * decks.
- */
 public class ConflictDialogController {
 
     private final SyncService syncService;
@@ -26,6 +22,11 @@ public class ConflictDialogController {
 
     @FXML
     private void initialize() {
-        // View setup will be added during ConflictDialog implementation
+        // Test stub
+    }
+
+    @FXML
+    private void handleClose() {
+        navigator.closeModal();
     }
 }
