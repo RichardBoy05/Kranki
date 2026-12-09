@@ -262,13 +262,19 @@ public final class Flashcard {
      * @param front new question text (must not be {@code null} or blank)
      * @param back  new answer text (must not be {@code null} or blank if
      *              {@link CardType#REVERSED})
+     * @return {@code true} if the normalized content changed, {@code false}
+     *         otherwise
      * @throws ValidationException if content violates card type constraints
      */
-    void updateContent(String front, String back) throws ValidationException {
+    boolean updateContent(String front, String back) throws ValidationException {
         String normalizedFront = validateAndNormalizeFront(front);
         String normalizedBack = validateAndNormalizeBack(back, type);
+        if (this.front.equals(normalizedFront) && this.back.equals(normalizedBack)) {
+            return false;
+        }
         this.front = normalizedFront;
         this.back = normalizedBack;
+        return true;
     }
 
     /**
