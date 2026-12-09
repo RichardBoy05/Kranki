@@ -114,8 +114,15 @@ public final class UserPreferences {
     }
 
     /**
-     * Computes the logical study date for the given zoned moment. Times strictly
-     * before {@code rolloverTime} belong to the previous calendar day.
+     * Computes the logical study date for the given zoned moment based on
+     * wall-clock local time. Times strictly before {@code rolloverTime} belong to
+     * the previous calendar day.
+     *
+     * <p>
+     * Note: if {@code rolloverTime} is configured inside a DST fall-back window
+     * (typically 01:00-03:00), repeated local wall-clock times may temporarily move
+     * the computed logical date backward by one day.
+     * </p>
      *
      * @param moment zoned date-time to evaluate (must not be {@code null})
      * @return the logical {@link LocalDate}
