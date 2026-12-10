@@ -421,8 +421,6 @@ public final class Flashcard {
         throw new UnsupportedOperationException(REQ_17_NOT_IMPLEMENTED);
     }
 
-    @Override
-
     private static LocalDate validateBuriedDateConsistency(CardStatus candidateStatus, LocalDate candidateBuriedDate) {
         if (candidateStatus == CardStatus.BURIED && candidateBuriedDate == null) {
             throw new IllegalArgumentException("A buried flashcard must have a buriedLogicalDate");
