@@ -5,13 +5,18 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import it.unibg.kranki.core.dto.CardSummary;
 import it.unibg.kranki.core.dto.DeckSummary;
 import it.unibg.kranki.core.exception.ErrorCode;
 import it.unibg.kranki.core.exception.ImportExportException;
@@ -19,6 +24,7 @@ import it.unibg.kranki.core.exception.StorageException;
 import it.unibg.kranki.core.exception.ValidationException;
 import it.unibg.kranki.core.observer.WorkspaceEventType;
 import it.unibg.kranki.core.observer.WorkspaceNotifier;
+import it.unibg.kranki.core.types.CardType;
 
 /**
  * Application service facade managing decks, flashcards, and local deck
@@ -30,6 +36,7 @@ public class DeckService {
 
     private final WorkspaceNotifier notifier;
     private final List<DeckSummary> testDecks = new ArrayList<>();
+    private final Map<String, List<CardSummary>> testCardsByDeck = new HashMap<>();
 
     /**
      * Creates a deck service publishing deck mutations through the shared notifier.
@@ -39,6 +46,7 @@ public class DeckService {
     public DeckService(WorkspaceNotifier notifier) {
         this.notifier = Objects.requireNonNull(notifier, "Workspace notifier must not be null");
         seedTestDecks();
+        seedTestCards();
     }
 
     /**
@@ -133,9 +141,104 @@ public class DeckService {
         synchronized (this) {
             int index = findDeckIndex(deckId);
             testDecks.remove(index);
+            testCardsByDeck.remove(deckId);
         }
         LOG.info("Deleted deck {}", deckId);
         notifier.notifyObservers(WorkspaceEventType.DECKS_CHANGED, deckId);
+    }
+
+    /**
+     * Returns an immutable projection of the requested flashcard within the
+     * specified deck.
+     *
+     * @param deckId identifier of the owning deck
+     * @param cardId identifier of the flashcard to retrieve
+     * @return immutable {@link CardSummary} projection
+     * @throws ValidationException if the deck or flashcard identifier does not
+     *                             exist
+     * @throws StorageException    if reading local storage fails
+     */
+    public synchronized CardSummary getCard(String deckId, String cardId) throws ValidationException, StorageException {
+        requireNonBlankValue(deckId, "Deck id");
+        requireNonBlankValue(cardId, "Card id");
+        findDeckIndex(deckId);
+        List<CardSummary> deckCards = testCardsByDeck.getOrDefault(deckId, List.of());
+        return deckCards.get(findCardIndex(deckCards, cardId));
+    }
+
+    /**
+     * Creates a new flashcard inside the specified deck and notifies workspace
+     * observers.
+     *
+     * @param deckId identifier of the owning deck
+     * @param type   card model ({@link CardType#BASIC} or
+     *               {@link CardType#REVERSED})
+     * @param front  front Markdown/LaTeX content (must not be blank)
+     * @param back   back Markdown/LaTeX content (must not be blank when
+     *               {@code type} is {@link CardType#REVERSED})
+     * @param tags   optional list of tag tokens
+     * @throws ValidationException if the deck does not exist or card content
+     *                             violates domain validation rules
+     * @throws StorageException    if persisting the updated workspace fails
+     */
+    public void createCard(String deckId, CardType type, String front, String back, List<String> tags)
+            throws ValidationException, StorageException {
+        requireNonBlankValue(deckId, "Deck id");
+        Objects.requireNonNull(type, "Card type must not be null");
+        String validFront = validateCardFront(front);
+        String validBack = validateCardBack(type, back);
+        List<String> normalizedTags = normalizeTags(tags);
+
+        String createdCardId;
+        synchronized (this) {
+            int deckIndex = findDeckIndex(deckId);
+            createdCardId = UUID.randomUUID().toString();
+            CardSummary card = new CardSummary(createdCardId, deckId, type, validFront, validBack, normalizedTags);
+            testCardsByDeck.computeIfAbsent(deckId, _ -> new ArrayList<>()).add(card);
+
+            DeckSummary current = testDecks.get(deckIndex);
+            testDecks.set(deckIndex, new DeckSummary(current.id(), current.name(), current.newCount() + 1,
+                    current.dueCount(), current.totalCount() + 1, current.examDeadline(), current.archived()));
+        }
+        LOG.info("Created {} card {} in deck {}", type, createdCardId, deckId);
+        notifier.notifyObservers(WorkspaceEventType.CARDS_CHANGED, deckId);
+    }
+
+    /**
+     * Updates the content and tags of an existing flashcard while preserving its
+     * {@link CardType}, then notifies workspace observers.
+     *
+     * @param deckId identifier of the owning deck
+     * @param cardId identifier of the flashcard to update
+     * @param front  updated front Markdown/LaTeX content (must not be blank)
+     * @param back   updated back Markdown/LaTeX content (must not be blank when the
+     *               card type is {@link CardType#REVERSED})
+     * @param tags   updated list of tag tokens
+     * @throws ValidationException if the deck or card does not exist, or content
+     *                             violates validation rules
+     * @throws StorageException    if persisting the updated workspace fails
+     */
+    public void updateCard(String deckId, String cardId, String front, String back, List<String> tags)
+            throws ValidationException, StorageException {
+        requireNonBlankValue(deckId, "Deck id");
+        requireNonBlankValue(cardId, "Card id");
+        String validFront = validateCardFront(front);
+        List<String> normalizedTags = normalizeTags(tags);
+
+        synchronized (this) {
+            findDeckIndex(deckId);
+            List<CardSummary> deckCards = testCardsByDeck.get(deckId);
+            if (deckCards == null) {
+                throw new ValidationException(ErrorCode.CARD_NOT_FOUND, "Card not found: " + cardId);
+            }
+            int cardIndex = findCardIndex(deckCards, cardId);
+            CardSummary current = deckCards.get(cardIndex);
+            String validBack = validateCardBack(current.type(), back);
+            deckCards.set(cardIndex,
+                    new CardSummary(current.id(), deckId, current.type(), validFront, validBack, normalizedTags));
+        }
+        LOG.info("Updated card {} in deck {}", cardId, deckId);
+        notifier.notifyObservers(WorkspaceEventType.CARDS_CHANGED, deckId);
     }
 
     /**
@@ -237,5 +340,66 @@ public class DeckService {
                 throw new ValidationException(ErrorCode.DECK_NAME_DUPLICATE, "Duplicate deck name: " + candidateName);
             }
         }
+    }
+
+    private void seedTestCards() {
+        testCardsByDeck.put("deck-algoritmi", new ArrayList<>(List.of(
+                new CardSummary("card-algo-1", "deck-algoritmi", CardType.BASIC,
+                        "Qual e' la complessita' nel caso medio di **QuickSort**?", "$O(n \\log n)$",
+                        List.of("complessita", "sorting")),
+                new CardSummary("card-algo-2", "deck-algoritmi", CardType.REVERSED, "Invariante di un **Min-Heap**",
+                        "Ogni nodo ha chiave $\\le$ di quelle dei suoi figli", List.of("heap", "alberi")))));
+        testCardsByDeck.put("deck-ingegneria",
+                new ArrayList<>(List.of(new CardSummary("card-ing-1", "deck-ingegneria", CardType.BASIC,
+                        "Che cos'e' la **Legge di Demetra**?",
+                        "Un modulo dovrebbe comunicare solo con i suoi collaboratori diretti.",
+                        List.of("design", "coupling")))));
+    }
+
+    private static void requireNonBlankValue(String value, String fieldName) {
+        Objects.requireNonNull(value, fieldName + " must not be null");
+        if (value.isBlank()) {
+            throw new IllegalArgumentException(fieldName + " must not be blank");
+        }
+    }
+
+    private static String validateCardFront(String front) throws ValidationException {
+        if (front == null || front.isBlank()) {
+            throw new ValidationException(ErrorCode.CARD_FRONT_EMPTY, "Flashcard front must not be empty");
+        }
+        return front.trim();
+    }
+
+    private static String validateCardBack(CardType type, String back) throws ValidationException {
+        if (back == null || back.isBlank()) {
+            if (type == CardType.REVERSED) {
+                throw new ValidationException(ErrorCode.REVERSED_CARD_BACK_EMPTY,
+                        "Flashcard back must not be empty for reversed cards");
+            }
+            return "";
+        }
+        return back.trim();
+    }
+
+    private static List<String> normalizeTags(List<String> tags) {
+        if (tags == null || tags.isEmpty()) {
+            return List.of();
+        }
+        Set<String> unique = new LinkedHashSet<>();
+        for (String tag : tags) {
+            if (tag != null && !tag.isBlank()) {
+                unique.add(tag.trim());
+            }
+        }
+        return List.copyOf(unique);
+    }
+
+    private static int findCardIndex(List<CardSummary> cards, String cardId) throws ValidationException {
+        for (int i = 0; i < cards.size(); i++) {
+            if (cards.get(i).id().equals(cardId)) {
+                return i;
+            }
+        }
+        throw new ValidationException(ErrorCode.CARD_NOT_FOUND, "Card not found: " + cardId);
     }
 }

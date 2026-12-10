@@ -51,7 +51,7 @@ public class ControllerFactory implements Callback<Class<?>, Object> {
                 syncService, navigator));
         map.put(DeckSettingsController.class, () -> new DeckSettingsController(deckService, navigator));
         map.put(BrowserController.class, () -> new BrowserController(deckService, workspaceService, navigator));
-        map.put(CardEditorController.class, () -> new CardEditorController(deckService, workspaceService, navigator));
+        map.put(CardEditorController.class, () -> new CardEditorController(deckService, navigator));
         map.put(StudySessionController.class,
                 () -> new StudySessionController(studyService, workspaceService, navigator));
         map.put(StatsController.class, () -> new StatsController(studyService, workspaceService, navigator));

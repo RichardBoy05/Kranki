@@ -1,15 +1,238 @@
 <?xml version="1.0" encoding="UTF-8"?>
-
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.control.Tooltip?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
-
-<VBox fx:id="root" alignment="CENTER" prefHeight="320.0" prefWidth="520.0" spacing="16.0" styleClass="app-root"
-      xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="it.unibg.kranki.ui.controller.CardEditorController">
-    <children>
-        <Label styleClass="app-title" text="%screen.card_editor.title" />
-        <Label fx:id="targetDeckLabel" styleClass="app-subtitle" text="-" />
-        <Button mnemonicParsing="false" onAction="#handleClose" styleClass="accent" text="%dialog.button.ok" />
-    </children>
-</VBox>
+<?import javafx.scene.shape.SVGPath?>
+<?import javafx.scene.web.WebView?>
+<BorderPane fx:id="root" minHeight="0.0" minWidth="0.0" prefHeight="620.0" prefWidth="820.0" styleClass="app-root"
+	xmlns="http://javafx.com/javafx"
+	xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="it.unibg.kranki.ui.controller.CardEditorController">
+	<top>
+		<VBox BorderPane.alignment="CENTER">
+			<children>
+				<HBox alignment="CENTER_LEFT" spacing="12.0" styleClass="header-bar">
+					<padding>
+						<Insets bottom="12.0" left="20.0" right="20.0" top="14.0" />
+					</padding>
+					<children>
+						<VBox spacing="2.0" HBox.hgrow="ALWAYS">
+							<children>
+								<Label fx:id="titleLabel" styleClass="section-title" text="%card_editor.title.create" />
+								<Label fx:id="deckSubtitleLabel" styleClass="app-subtitle" text="%screen.card_editor.title" />
+							</children>
+						</VBox>
+						<HBox alignment="CENTER_RIGHT" spacing="12.0">
+							<children>
+								<HBox alignment="CENTER_LEFT" spacing="8.0">
+									<children>
+										<Label styleClass="field-hint" text="%card_editor.type.label" />
+										<ComboBox fx:id="cardTypeCombo" styleClass="card-type-combo" />
+									</children>
+								</HBox>
+								<HBox alignment="CENTER" spacing="4.0" styleClass="mode-switch">
+									<children>
+										<ToggleButton fx:id="editModeButton" mnemonicParsing="false" selected="true"
+                                                      styleClass="mode-tab" text="%card_editor.mode.edit">
+											<toggleGroup>
+												<ToggleGroup fx:id="viewModeGroup" />
+											</toggleGroup>
+										</ToggleButton>
+										<ToggleButton fx:id="previewModeButton" mnemonicParsing="false"
+                                                      styleClass="mode-tab" text="%card_editor.mode.preview"
+                                                      toggleGroup="$viewModeGroup" />
+									</children>
+								</HBox>
+							</children>
+						</HBox>
+					</children>
+				</HBox>
+				<VBox fx:id="errorBannerContainer" visible="false">
+					<padding>
+						<Insets left="20.0" right="20.0" top="10.0" />
+					</padding>
+					<children>
+						<HBox alignment="CENTER_LEFT" styleClass="error-banner">
+							<children>
+								<Label fx:id="errorBannerLabel" styleClass="error-banner-text" wrapText="true" />
+							</children>
+						</HBox>
+					</children>
+				</VBox>
+			</children>
+		</VBox>
+	</top>
+	<center>
+		<StackPane minHeight="0.0" BorderPane.alignment="CENTER">
+			<padding>
+				<Insets bottom="14.0" left="20.0" right="12.0" top="14.0" />
+			</padding>
+			<children>
+				<ScrollPane fx:id="editScrollPane" fitToHeight="true" fitToWidth="true" hbarPolicy="NEVER"
+                            minHeight="0.0" styleClass="app-scroll">
+					<content>
+						<VBox fx:id="editPane" spacing="13.0">
+							<padding>
+								<Insets right="8.0" />
+							</padding>
+							<children>
+								<FlowPane alignment="CENTER_LEFT" hgap="3.0" prefWrapLength="740.0"
+                                          styleClass="editor-toolbar" vgap="3.0">
+									<children>
+										<Button fx:id="boldButton" focusTraversable="false" mnemonicParsing="false"
+                                                onAction="#handleBold" styleClass="toolbar-btn"
+                                                text="%card_editor.toolbar.bold" />
+										<Button fx:id="italicButton" focusTraversable="false" mnemonicParsing="false"
+                                                onAction="#handleItalic" styleClass="toolbar-btn, toolbar-btn-italic"
+                                                text="%card_editor.toolbar.italic" />
+										<Button fx:id="strikeButton" focusTraversable="false" mnemonicParsing="false"
+                                                onAction="#handleStrikethrough"
+                                                styleClass="toolbar-btn, toolbar-btn-strike"
+                                                text="%card_editor.toolbar.strikethrough" />
+										<Separator maxHeight="18.0" orientation="VERTICAL" prefHeight="18.0"
+                                                   styleClass="toolbar-separator" />
+										<Button focusTraversable="false" mnemonicParsing="false"
+                                                onAction="#handleBulletList" styleClass="toolbar-btn">
+											<graphic>
+												<SVGPath content="M2,3 H4 V5 H2 Z M6,3.2 H14 V4.8 H6 Z M2,7 H4 V9 H2 Z M6,7.2 H14 V8.8 H6 Z M2,11 H4 V13 H2 Z M6,11.2 H14 V12.8 H6 Z"
+                                                         styleClass="toolbar-icon" />
+											</graphic>
+											<tooltip>
+												<Tooltip text="%card_editor.toolbar.bullet_list.tooltip" />
+											</tooltip>
+										</Button>
+										<Button focusTraversable="false" mnemonicParsing="false"
+                                                onAction="#handleNumberedList" styleClass="toolbar-btn">
+											<graphic>
+												<SVGPath content="M2.3,2.5 H3.7 V5.8 H2.3 Z M1.8,2.5 H3.2 V3.4 H1.8 Z M6,3.3 H14 V4.9 H6 Z M1.8,6.8 H4.2 V8.5 H2.7 V8.9 H4.2 V9.7 H1.8 V7.9 H3.3 V7.6 H1.8 Z M6,7.4 H14 V9.0 H6 Z M1.8,11.0 H4.2 V13.9 H1.8 V13.1 H3.3 V12.8 H2.2 V12.1 H3.3 V11.8 H1.8 Z M6,11.6 H14 V13.2 H6 Z"
+                                                         styleClass="toolbar-icon" />
+											</graphic>
+											<tooltip>
+												<Tooltip text="%card_editor.toolbar.numbered_list.tooltip" />
+											</tooltip>
+										</Button>
+										<Separator maxHeight="18.0" orientation="VERTICAL" prefHeight="18.0"
+                                                   styleClass="toolbar-separator" />
+										<Button fx:id="codeInlineButton" focusTraversable="false"
+                                                mnemonicParsing="false" onAction="#handleCodeInline"
+                                                styleClass="toolbar-btn">
+											<graphic>
+												<SVGPath content="M5.5,4.0 L1.5,8.0 L5.5,12.0 L6.6,10.9 L3.7,8.0 L6.6,5.1 Z M10.5,4.0 L14.5,8.0 L10.5,12.0 L9.4,10.9 L12.3,8.0 L9.4,5.1 Z M8.8,3.2 L10.1,3.5 L7.2,12.8 L5.9,12.5 Z"
+                                                         styleClass="toolbar-icon" />
+											</graphic>
+										</Button>
+										<Button fx:id="codeBlockButton" focusTraversable="false" mnemonicParsing="false"
+                                                onAction="#handleCodeBlock" styleClass="toolbar-btn">
+											<graphic>
+												<SVGPath content="M1.5,2.5 H14.5 V13.5 H1.5 Z M3.0,5.5 H13.0 V12.0 H3.0 Z M4.6,7.0 L6.8,8.7 L4.6,10.4 L5.5,11.2 L8.3,8.7 L5.5,6.2 Z M8.6,10.2 H11.6 V11.2 H8.6 Z"
+                                                         fillRule="EVEN_ODD" styleClass="toolbar-icon" />
+											</graphic>
+										</Button>
+										<Separator maxHeight="18.0" orientation="VERTICAL" prefHeight="18.0"
+                                                   styleClass="toolbar-separator" />
+										<Button fx:id="mathInlineButton" focusTraversable="false" mnemonicParsing="false"
+                                                onAction="#handleMathInline" styleClass="toolbar-btn"
+                                                text="%card_editor.toolbar.math_inline" />
+										<Button fx:id="mathBlockButton" focusTraversable="false" mnemonicParsing="false"
+                                                onAction="#handleMathBlock" styleClass="toolbar-btn"
+                                                text="%card_editor.toolbar.math_block" />
+									</children>
+								</FlowPane>
+								<VBox spacing="4.0" VBox.vgrow="ALWAYS">
+									<children>
+										<Label styleClass="field-label"
+                                               text="%card_editor.field.front.required" />
+										<TextArea fx:id="frontArea" minHeight="56.0" prefHeight="130.0"
+                                                  promptText="%card_editor.field.front.prompt"
+                                                  styleClass="editor-textarea" wrapText="true" VBox.vgrow="ALWAYS" />
+									</children>
+								</VBox>
+								<VBox spacing="4.0" VBox.vgrow="ALWAYS">
+									<children>
+										<HBox alignment="CENTER_LEFT" spacing="8.0">
+											<children>
+												<Label fx:id="backFieldLabel" styleClass="field-label"
+                                                       text="%card_editor.field.back.optional" />
+												<Label fx:id="backFieldHint" styleClass="field-hint"
+                                                       text="%card_editor.field.reversed_hint" visible="false" />
+											</children>
+										</HBox>
+										<TextArea fx:id="backArea" minHeight="56.0" prefHeight="130.0"
+                                                  promptText="%card_editor.field.back.prompt"
+                                                  styleClass="editor-textarea" wrapText="true" VBox.vgrow="ALWAYS" />
+									</children>
+								</VBox>
+								<VBox spacing="6.0">
+									<VBox.margin>
+										<Insets top="2.0" />
+									</VBox.margin>
+									<children>
+										<HBox alignment="CENTER_LEFT" spacing="8.0">
+											<children>
+												<Label styleClass="field-label" text="%card_editor.tags.label" />
+												<TextField fx:id="tagInputField" onAction="#handleAddTag"
+                                                           promptText="%card_editor.tags.prompt"
+                                                           HBox.hgrow="ALWAYS" />
+											</children>
+										</HBox>
+										<StackPane alignment="CENTER_LEFT" styleClass="tags-box">
+											<children>
+												<ScrollPane fx:id="tagsScrollPane" fitToHeight="true"
+                                                            hbarPolicy="AS_NEEDED" maxHeight="38.0" minHeight="38.0"
+                                                            prefHeight="38.0" styleClass="tags-scroll"
+                                                            vbarPolicy="NEVER" visible="false">
+													<content>
+														<HBox fx:id="tagsContainer" alignment="CENTER_LEFT"
+                                                              spacing="6.0" styleClass="tags-container" />
+													</content>
+												</ScrollPane>
+												<Label fx:id="emptyTagsLabel" styleClass="field-hint"
+                                                       text="%card_editor.tags.empty" />
+											</children>
+										</StackPane>
+									</children>
+								</VBox>
+							</children>
+						</VBox>
+					</content>
+				</ScrollPane>
+				<VBox fx:id="previewPane" minHeight="0.0" styleClass="preview-surface" visible="false">
+					<StackPane.margin>
+						<Insets right="8.0" />
+					</StackPane.margin>
+					<children>
+						<WebView fx:id="previewWebView" VBox.vgrow="ALWAYS" />
+					</children>
+				</VBox>
+			</children>
+		</StackPane>
+	</center>
+	<bottom>
+		<HBox alignment="CENTER_RIGHT" spacing="10.0" styleClass="footer-bar" BorderPane.alignment="CENTER">
+			<padding>
+				<Insets bottom="14.0" left="20.0" right="20.0" top="12.0" />
+			</padding>
+			<children>
+				<Label fx:id="footerStatusLabel" maxWidth="1.7976931348623157E308" styleClass="shortcut-hint-label"
+                       HBox.hgrow="ALWAYS" />
+				<Button fx:id="closeButton" mnemonicParsing="false" onAction="#handleClose"
+                        styleClass="button-outlined" text="%card_editor.action.close" />
+				<Button fx:id="saveButton" mnemonicParsing="false" onAction="#handleSave"
+                        styleClass="accent, primary-cta" text="%card_editor.action.add" />
+			</children>
+		</HBox>
+	</bottom>
+</BorderPane>

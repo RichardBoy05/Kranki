@@ -37,6 +37,22 @@ public final class ShortcutRegistry {
     /** Applies inline code Markdown formatting to the active editor field. */
     public static final KeyCombination FORMAT_CODE = new KeyCodeCombination(KeyCode.E, KeyCombination.SHORTCUT_DOWN);
 
+    /** Applies strikethrough Markdown formatting to the active editor field. */
+    public static final KeyCombination FORMAT_STRIKETHROUGH = new KeyCodeCombination(KeyCode.X,
+            KeyCombination.SHORTCUT_DOWN, KeyCombination.SHIFT_DOWN);
+
+    /** Applies fenced code block Markdown formatting to the active editor field. */
+    public static final KeyCombination FORMAT_CODE_BLOCK = new KeyCodeCombination(KeyCode.E,
+            KeyCombination.SHORTCUT_DOWN, KeyCombination.SHIFT_DOWN);
+
+    /** Applies inline LaTeX math formatting to the active editor field. */
+    public static final KeyCombination FORMAT_MATH_INLINE = new KeyCodeCombination(KeyCode.L,
+            KeyCombination.SHORTCUT_DOWN);
+
+    /** Applies display LaTeX math formatting to the active editor field. */
+    public static final KeyCombination FORMAT_MATH_BLOCK = new KeyCodeCombination(KeyCode.L,
+            KeyCombination.SHORTCUT_DOWN, KeyCombination.SHIFT_DOWN);
+
     private ShortcutRegistry() {
         // utility class
     }
