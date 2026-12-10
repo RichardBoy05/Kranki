@@ -168,11 +168,6 @@ public final class ReviewProgress {
         return Objects.hash(repetitions, intervalDays, easeFactor, dueDate, lapses);
     }
 
-    @Override
-    public String toString() {
-        return "ReviewProgress[repetitions=" + repetitions + ", intervalDays=" + intervalDays + ", easeFactor="
-                + easeFactor + ", dueDate=" + dueDate + ", lapses=" + lapses + "]";
-    }
 
     private static int requireNonNegative(int value, String fieldName) {
         if (value < 0) {
