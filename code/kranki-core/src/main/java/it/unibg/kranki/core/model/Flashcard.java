@@ -422,11 +422,6 @@ public final class Flashcard {
     }
 
     @Override
-    public String toString() {
-        return "Flashcard[id=" + id + ", type=" + type + ", status=" + status + ", buriedLogicalDate="
-                + buriedLogicalDate + ", flag=" + flag + ", linkedCardId=" + linkedCardId + ", tags=" + tags
-                + ", progress=" + progress + "]";
-    }
 
     private static LocalDate validateBuriedDateConsistency(CardStatus candidateStatus, LocalDate candidateBuriedDate) {
         if (candidateStatus == CardStatus.BURIED && candidateBuriedDate == null) {
