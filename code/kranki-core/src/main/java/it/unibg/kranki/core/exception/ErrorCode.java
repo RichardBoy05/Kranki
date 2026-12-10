@@ -7,6 +7,7 @@ package it.unibg.kranki.core.exception;
  * <p>
  * Constants represent pure error semantics without presentation details,
  * leaving user-facing localization to the UI layer.
+ * </p>
  */
 public enum ErrorCode {
 
@@ -19,11 +20,17 @@ public enum ErrorCode {
     /** Requested deck identifier does not exist in the workspace. */
     DECK_NOT_FOUND,
 
+    /** Exam deadline is not strictly after the current logical date. */
+    DECK_INVALID_EXAM_DEADLINE,
+
     /** Target deck contains no cards. */
     DECK_EMPTY,
 
     /** Flashcard front text is null or blank. */
     CARD_FRONT_EMPTY,
+
+    /** Flashcard back text is null or blank for a reversed card. */
+    REVERSED_CARD_BACK_EMPTY,
 
     /** Requested flashcard identifier does not exist in the deck. */
     CARD_NOT_FOUND,
