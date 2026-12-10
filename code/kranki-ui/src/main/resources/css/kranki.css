@@ -842,14 +842,12 @@
 /* --- TextArea validation state integration --- */
 
 .text-area.field-error,
-.text-area.field-error:focused {
+.text-area.field-error:focused,
+.editor-textarea.field-error,
+.editor-textarea.field-error:focused {
     -fx-border-color: -color-danger-emphasis;
     -fx-border-width: 1.5px;
-}
-
-.text-area.field-error .content,
-.text-area.field-error:focused .content {
-    -fx-background-color: -color-danger-subtle;
+    -fx-background-color: -color-bg-inset;
 }
 
 /* ==========================================================================

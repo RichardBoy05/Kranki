@@ -44,6 +44,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.scene.web.WebView;
 import javafx.stage.Window;
+import javafx.util.Duration;
 import javafx.util.StringConverter;
 
 /**
@@ -56,6 +57,7 @@ public class CardEditorController {
     private static final String FIELD_ERROR_CLASS = "field-error";
     private static final String SHORTCUT_HINT_CLASS = "shortcut-hint-label";
     private static final String SAVE_FEEDBACK_CLASS = "save-feedback-label";
+    private static final Duration SAVE_FEEDBACK_HOLD = Duration.seconds(2.5);
 
     private final DeckService deckService;
     private final Navigator navigator;
@@ -931,9 +933,20 @@ public class CardEditorController {
     }
 
     /**
-     * Displays the subtle shortcut hint in the footer status label.
+     * Cancels any active temporary feedback animation and displays the subtle
+     * shortcut hint in the footer status label.
      */
     private void showShortcutFooterHint() {
+        AnimationHelper.cancelTemporaryFeedback(footerStatusLabel);
+        applyShortcutHintAppearance();
+        footerStatusLabel.setVisible(true);
+    }
+
+    /**
+     * Applies the resting shortcut hint style and localized text to the footer
+     * status label.
+     */
+    private void applyShortcutHintAppearance() {
         footerStatusLabel.getStyleClass().remove(SAVE_FEEDBACK_CLASS);
         if (!footerStatusLabel.getStyleClass().contains(SHORTCUT_HINT_CLASS)) {
             footerStatusLabel.getStyleClass().add(SHORTCUT_HINT_CLASS);
@@ -941,23 +954,22 @@ public class CardEditorController {
         footerStatusLabel.setText(MessageFormat.format(resources.getString("card_editor.hint.shortcuts"),
                 ShortcutRegistry.EDITOR_SAVE.getDisplayText(),
                 ShortcutRegistry.EDITOR_TOGGLE_PREVIEW.getDisplayText()));
-        footerStatusLabel.setVisible(true);
     }
 
     /**
-     * Displays the animated green confirmation feedback after creating a card in
-     * serial creation mode.
+     * Displays a temporary animated green confirmation after creating a card in
+     * serial creation mode, then fades back to the shortcut hint.
      */
     private void showSavedFeedback() {
-        footerStatusLabel.getStyleClass().remove(SHORTCUT_HINT_CLASS);
-        if (!footerStatusLabel.getStyleClass().contains(SAVE_FEEDBACK_CLASS)) {
-            footerStatusLabel.getStyleClass().add(SAVE_FEEDBACK_CLASS);
-        }
         String text = createdInSessionCount == 1 ? resources.getString("card_editor.status.added_one")
                 : MessageFormat.format(resources.getString("card_editor.status.added_many"), createdInSessionCount);
-        footerStatusLabel.setVisible(false);
-        footerStatusLabel.setText(text);
-        AnimationHelper.showWithFade(footerStatusLabel);
+        AnimationHelper.showTemporaryFeedback(footerStatusLabel, SAVE_FEEDBACK_HOLD, () -> {
+            footerStatusLabel.getStyleClass().remove(SHORTCUT_HINT_CLASS);
+            if (!footerStatusLabel.getStyleClass().contains(SAVE_FEEDBACK_CLASS)) {
+                footerStatusLabel.getStyleClass().add(SAVE_FEEDBACK_CLASS);
+            }
+            footerStatusLabel.setText(text);
+        }, this::applyShortcutHintAppearance);
     }
 
     /**
