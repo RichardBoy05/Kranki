@@ -425,7 +425,7 @@ public final class Deck {
      * @throws NullPointerException if {@code now} is {@code null}
      */
     public void updateCardContent(String cardId, String front, String back, Instant now) throws ValidationException {
-        Objects.requireNonNull(now, "now");
+        Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
         Flashcard card = getCardOrThrow(cardId);
         Optional<Flashcard> twin = card.getLinkedCardId().flatMap(this::findCard);
 
@@ -587,7 +587,7 @@ public final class Deck {
      */
     void rename(String newName, Instant now) throws ValidationException {
         String normalizedName = validateAndNormalizeName(newName);
-        Objects.requireNonNull(now, "now");
+        Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
         if (this.name.equals(normalizedName)) {
             return;
         }
