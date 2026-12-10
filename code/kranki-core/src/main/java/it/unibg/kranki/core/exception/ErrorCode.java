@@ -7,6 +7,7 @@ package it.unibg.kranki.core.exception;
  * <p>
  * Constants represent pure error semantics without presentation details,
  * leaving user-facing localization to the UI layer.
+ * </p>
  */
 public enum ErrorCode {
 
@@ -19,14 +20,17 @@ public enum ErrorCode {
     /** Requested deck identifier does not exist in the workspace. */
     DECK_NOT_FOUND,
 
-    /** Exam deadline is null or not strictly after the current logical date. */
+    /** Exam deadline is not strictly after the current logical date. */
     DECK_INVALID_EXAM_DEADLINE,
+
+    /** Target deck contains no cards. */
+    DECK_EMPTY,
 
     /** Flashcard front text is null or blank. */
     CARD_FRONT_EMPTY,
 
     /** Flashcard back text is null or blank for a reversed card. */
-    CARD_REVERSED_BACK_EMPTY,
+    REVERSED_CARD_BACK_EMPTY,
 
     /** Requested flashcard identifier does not exist in the deck. */
     CARD_NOT_FOUND,
@@ -40,6 +44,9 @@ public enum ErrorCode {
     /** Email address format is invalid. */
     AUTH_INVALID_EMAIL,
 
+    /** An account with the given email address is already registered. */
+    AUTH_EMAIL_ALREADY_EXISTS,
+
     /** Password provided for authentication is null or blank. */
     AUTH_PASSWORD_EMPTY,
 
@@ -48,9 +55,6 @@ public enum ErrorCode {
 
     /** Provided email or password is incorrect. */
     AUTH_INVALID_CREDENTIALS,
-
-    /** An account with the given email address is already registered. */
-    AUTH_EMAIL_ALREADY_EXISTS,
 
     /** The target user account has been disabled. */
     AUTH_USER_DISABLED,
@@ -74,5 +78,14 @@ public enum ErrorCode {
     STORAGE_READ_FAILED,
 
     /** Failed to write persisted data to local storage. */
-    STORAGE_WRITE_FAILED
+    STORAGE_WRITE_FAILED,
+
+    /** Selected import file is corrupted or uses an unsupported format. */
+    IMPORT_INVALID_FILE,
+
+    /** Failed to read deck data from the selected local file. */
+    IMPORT_FAILED,
+
+    /** Failed to write exported deck data to the selected local file. */
+    EXPORT_FAILED
 }

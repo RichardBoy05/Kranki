@@ -4,6 +4,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.WeakHashMap;
 
+import javafx.animation.Animation;
 import javafx.animation.FadeTransition;
 import javafx.animation.Interpolator;
 import javafx.animation.KeyFrame;
@@ -140,6 +141,51 @@ public final class AnimationHelper {
     }
 
     /**
+     * Attaches a subtle idle-safe flame flicker animation triggered only while
+     * {@code hoverTarget} is hovered, resetting transforms cleanly on exit.
+     *
+     * @param hoverTarget node receiving mouse hover events
+     * @param outerFlame  outer flame vector node
+     * @param innerFlame  inner core flame vector node
+     */
+    public static void attachFlameHover(Node hoverTarget, Node outerFlame, Node innerFlame) {
+        Objects.requireNonNull(hoverTarget, "Hover target must not be null");
+        Objects.requireNonNull(outerFlame, "Outer flame node must not be null");
+        Objects.requireNonNull(innerFlame, "Inner flame node must not be null");
+
+        Timeline flicker = new Timeline(new KeyFrame(Duration.ZERO, new KeyValue(outerFlame.scaleXProperty(), 1.0),
+                new KeyValue(outerFlame.scaleYProperty(), 1.0), new KeyValue(outerFlame.translateYProperty(), 0.0),
+                new KeyValue(innerFlame.scaleXProperty(), 1.0), new KeyValue(innerFlame.scaleYProperty(), 1.0),
+                new KeyValue(innerFlame.translateYProperty(), 0.0)),
+                new KeyFrame(Duration.millis(150),
+                        new KeyValue(outerFlame.scaleXProperty(), 0.96, Interpolator.EASE_BOTH),
+                        new KeyValue(outerFlame.scaleYProperty(), 1.08, Interpolator.EASE_BOTH),
+                        new KeyValue(outerFlame.translateYProperty(), -1.2, Interpolator.EASE_BOTH),
+                        new KeyValue(innerFlame.scaleXProperty(), 1.05, Interpolator.EASE_BOTH),
+                        new KeyValue(innerFlame.scaleYProperty(), 1.12, Interpolator.EASE_BOTH),
+                        new KeyValue(innerFlame.translateYProperty(), -0.6, Interpolator.EASE_BOTH)),
+                new KeyFrame(Duration.millis(300),
+                        new KeyValue(outerFlame.scaleXProperty(), 1.03, Interpolator.EASE_BOTH),
+                        new KeyValue(outerFlame.scaleYProperty(), 0.97, Interpolator.EASE_BOTH),
+                        new KeyValue(outerFlame.translateYProperty(), 0.3, Interpolator.EASE_BOTH),
+                        new KeyValue(innerFlame.scaleXProperty(), 0.94, Interpolator.EASE_BOTH),
+                        new KeyValue(innerFlame.scaleYProperty(), 1.04, Interpolator.EASE_BOTH),
+                        new KeyValue(innerFlame.translateYProperty(), -1.0, Interpolator.EASE_BOTH)));
+        flicker.setAutoReverse(true);
+        flicker.setCycleCount(Animation.INDEFINITE);
+
+        hoverTarget.hoverProperty().addListener((_, _, hovering) -> {
+            if (Boolean.TRUE.equals(hovering)) {
+                flicker.playFromStart();
+            } else {
+                flicker.stop();
+                resetFlameNode(outerFlame);
+                resetFlameNode(innerFlame);
+            }
+        });
+    }
+
+    /**
      * Checks whether the node is currently attached to a showing window.
      *
      * @param node node to inspect
@@ -213,5 +259,17 @@ public final class AnimationHelper {
         container.setMaxHeight(Region.USE_PREF_SIZE);
         container.setOpacity(1.0);
         container.setClip(null);
+    }
+
+    /**
+     * Resets scale and vertical translation on a flame vector node to its resting
+     * state.
+     *
+     * @param flameNode node to reset
+     */
+    private static void resetFlameNode(Node flameNode) {
+        flameNode.setScaleX(1.0);
+        flameNode.setScaleY(1.0);
+        flameNode.setTranslateY(0.0);
     }
 }

@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox fx:id="root" alignment="CENTER" prefHeight="360.0" prefWidth="480.0" spacing="12.0"
+<VBox fx:id="root" alignment="CENTER" prefHeight="280.0" prefWidth="440.0" spacing="16.0" styleClass="app-root"
       xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="it.unibg.kranki.ui.controller.DeckSettingsController">
     <children>
-        <Label text="%screen.deck_settings.title" />
+        <Label styleClass="app-title" text="%screen.deck_settings.title" />
+        <Label fx:id="deckInfoLabel" styleClass="app-subtitle" text="-" />
+        <Button mnemonicParsing="false" onAction="#handleClose" styleClass="accent" text="%dialog.button.ok" />
     </children>
 </VBox>
