@@ -458,7 +458,7 @@ public final class Flashcard {
     private static String validateAndNormalizeBack(String candidateBack, CardType cardType) throws ValidationException {
         String normalized = candidateBack == null ? "" : candidateBack.strip();
         if (cardType == CardType.REVERSED && normalized.isEmpty()) {
-            throw new ValidationException(ErrorCode.CARD_REVERSED_BACK_EMPTY,
+            throw new ValidationException(ErrorCode.REVERSED_CARD_BACK_EMPTY,
                     "Flashcard back must not be null or blank for a reversed card");
         }
         return normalized;
