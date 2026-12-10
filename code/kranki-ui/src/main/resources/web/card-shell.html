@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Kranki Card</title>
+<link rel="stylesheet" href="katex/katex.min.css" />
+<style>
+:root {
+    color-scheme: dark;
+}
+* {
+    box-sizing: border-box;
+}
+html, body {
+    margin: 0;
+    padding: 0;
+    background-color: #101D33;
+    color: #E6F1FF;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 15px;
+    line-height: 1.62;
+    overflow-wrap: break-word;
+}
+main#card-root {
+    padding: 20px 24px 24px 24px;
+}
+.section-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+.section-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #8CA6C9;
+}
+.card-badge {
+    font-size: 11px;
+    font-weight: 700;
+    color: #38BDF8;
+    background-color: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.42);
+    border-radius: 999px;
+    padding: 1px 8px;
+}
+.section-divider {
+    border: 0;
+    height: 2px;
+    margin: 20px 0;
+    background: linear-gradient(to right, transparent 0%, rgba(45, 212, 191, 0.36) 12%, rgba(45, 212, 191, 0.36) 88%, transparent 100%);
+}
+.empty-preview, .empty-section {
+    color: #8CA6C9;
+    font-style: italic;
+    font-size: 14px;
+    margin: 4px 0;
+}
+.empty-preview {
+    text-align: center;
+    padding: 40px 16px;
+}
+.markdown-body > *:first-child {
+    margin-top: 0;
+}
+.markdown-body > *:last-child {
+    margin-bottom: 0;
+}
+h1, h2, h3, h4, h5, h6 {
+    color: #FFFFFF;
+    line-height: 1.3;
+    margin: 16px 0 8px 0;
+}
+h1, h2 {
+    border-bottom: 1px solid #172A47;
+    padding-bottom: 5px;
+}
+p, ul, ol, blockquote, table, pre {
+    margin: 0 0 12px 0;
+}
+ul, ol {
+    padding-left: 22px;
+}
+li + li {
+    margin-top: 4px;
+}
+a {
+    color: #38BDF8;
+    text-decoration: underline;
+    cursor: default;
+}
+code {
+    font-family: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+    font-size: 0.9em;
+    background-color: #0C1628;
+    border: 1px solid #172A47;
+    border-radius: 5px;
+    padding: 1px 5px;
+    color: #E6F1FF;
+}
+pre {
+    background-color: #0C1628;
+    border: 1px solid #1F365C;
+    border-radius: 8px;
+    padding: 12px 14px;
+    overflow-x: auto;
+}
+pre code {
+    border: none;
+    background: transparent;
+    padding: 0;
+    font-size: 0.88em;
+}
+blockquote {
+    border-left: 3px solid #2DD4BF;
+    background-color: rgba(12, 22, 40, 0.72);
+    border-radius: 0 6px 6px 0;
+    padding: 8px 14px;
+    color: #8CA6C9;
+}
+blockquote > *:last-child {
+    margin-bottom: 0;
+}
+table {
+    border-collapse: collapse;
+    width: 100%;
+    display: block;
+    overflow-x: auto;
+}
+th, td {
+    border: 1px solid #1F365C;
+    padding: 7px 12px;
+    text-align: left;
+}
+th {
+    background-color: #152540;
+    color: #FFFFFF;
+    font-weight: 700;
+}
+tr:nth-child(even) td {
+    background-color: #0C1628;
+}
+img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    display: block;
+    margin: 8px 0;
+}
+.img-fallback {
+    display: inline-block;
+    font-size: 12.5px;
+    color: #8CA6C9;
+    background-color: #0C1628;
+    border: 1px dashed #1F365C;
+    border-radius: 6px;
+    padding: 3px 9px;
+}
+.markdown-alert {
+    border-left: 3px solid #38BDF8;
+    background-color: #0C1628;
+    border-radius: 0 8px 8px 0;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+}
+.markdown-alert-title {
+    font-weight: 700;
+    font-size: 13px;
+    margin-bottom: 6px;
+    color: #38BDF8;
+}
+.markdown-alert-tip {
+    border-left-color: #10B981;
+}
+.markdown-alert-tip .markdown-alert-title {
+    color: #6EE7B7;
+}
+.markdown-alert-important {
+    border-left-color: #2DD4BF;
+}
+.markdown-alert-important .markdown-alert-title {
+    color: #2DD4BF;
+}
+.markdown-alert-warning {
+    border-left-color: #F59E0B;
+}
+.markdown-alert-warning .markdown-alert-title {
+    color: #FCD34D;
+}
+.markdown-alert-caution {
+    border-left-color: #EF4444;
+}
+.markdown-alert-caution .markdown-alert-title {
+    color: #FCA5A5;
+}
+.markdown-alert > *:last-child {
+    margin-bottom: 0;
+}
+.footnotes {
+    border-top: 1px solid #172A47;
+    margin-top: 18px;
+    padding-top: 10px;
+    font-size: 13px;
+    color: #8CA6C9;
+}
+.katex-display {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 4px 0;
+}
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+::-webkit-scrollbar-track {
+    background: #0C1628;
+}
+::-webkit-scrollbar-thumb {
+    background: #1F365C;
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #2A4570;
+}
+</style>
+</head>
+<body>
+<main id="card-root"></main>
+<script src="katex/katex.min.js"></script>
+<script src="katex/contrib/mhchem.min.js"></script>
+<script src="katex/contrib/auto-render.min.js"></script>
+<script src="katex/contrib/copy-tex.min.js"></script>
+<script>
+document.addEventListener('click', function (event) {
+    if (event.target && event.target.closest('a')) {
+        event.preventDefault();
+    }
+});
+document.addEventListener('auxclick', function (event) {
+    if (event.target && event.target.closest('a')) {
+        event.preventDefault();
+    }
+});
+window.krankiRenderContent = function (html, scrollTargetId) {
+    var root = document.getElementById('card-root');
+    root.innerHTML = html;
+    root.querySelectorAll('img').forEach(function (img) {
+        var replaceBroken = function () {
+            var fallback = document.createElement('span');
+            fallback.className = 'img-fallback';
+            var alt = img.getAttribute('alt');
+            fallback.textContent = alt ? '[' + alt + ']' : '[image]';
+            if (img.parentNode) {
+                img.parentNode.replaceChild(fallback, img);
+            }
+        };
+        if (img.complete && img.naturalWidth === 0) {
+            replaceBroken();
+        } else {
+            img.addEventListener('error', replaceBroken, { once: true });
+        }
+    });
+    if (typeof renderMathInElement === 'function') {
+        renderMathInElement(root, {
+            delimiters: [
+                { left: '$$', right: '$$', display: true },
+                { left: '$', right: '$', display: false }
+            ],
+            throwOnError: false
+        });
+    }
+    if (scrollTargetId) {
+        var target = document.getElementById(scrollTargetId);
+        if (target) {
+            target.scrollIntoView({ block: 'start' });
+            return;
+        }
+    }
+    window.scrollTo(0, 0);
+};
+</script>
+</body>
+</html>

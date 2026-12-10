@@ -36,6 +36,7 @@ public final class AnimationHelper {
     private static final Duration EXPAND_DURATION = Duration.millis(220);
 
     private static final Map<Region, Timeline> ACTIVE_TIMELINES = new WeakHashMap<>();
+    private static final Map<Node, Animation> ACTIVE_FEEDBACK = new WeakHashMap<>();
 
     private AnimationHelper() {
         // utility class
@@ -183,6 +184,65 @@ public final class AnimationHelper {
                 resetFlameNode(innerFlame);
             }
         });
+    }
+
+    /**
+     * Reveals a temporary feedback state on {@code target} with a fade-in, holds it
+     * for {@code holdDuration}, and then cross-fades smoothly back to the resting
+     * state. Any previous temporary feedback animation on {@code target} is
+     * cancelled automatically.
+     *
+     * @param target              node displaying the temporary feedback
+     * @param holdDuration        time to keep the temporary state visible before
+     *                            restoring
+     * @param applyTemporaryState callback applying the temporary text and styles
+     * @param applyRestState      callback restoring the resting text and styles
+     */
+    public static void showTemporaryFeedback(Node target, Duration holdDuration, Runnable applyTemporaryState,
+            Runnable applyRestState) {
+        Objects.requireNonNull(target, "Target node must not be null");
+        Objects.requireNonNull(holdDuration, "Hold duration must not be null");
+        Objects.requireNonNull(applyTemporaryState, "Temporary state action must not be null");
+        Objects.requireNonNull(applyRestState, "Rest state action must not be null");
+
+        cancelTemporaryFeedback(target);
+        applyTemporaryState.run();
+        target.setVisible(true);
+
+        FadeTransition fadeIn = new FadeTransition(FADE_REVEAL_DURATION, target);
+        fadeIn.setFromValue(0.0);
+        fadeIn.setToValue(1.0);
+
+        PauseTransition hold = new PauseTransition(holdDuration);
+
+        FadeTransition fadeOut = new FadeTransition(FADE_REVEAL_DURATION, target);
+        fadeOut.setFromValue(1.0);
+        fadeOut.setToValue(0.0);
+        fadeOut.setOnFinished(_ -> applyRestState.run());
+
+        FadeTransition fadeBackIn = new FadeTransition(FADE_REVEAL_DURATION, target);
+        fadeBackIn.setFromValue(0.0);
+        fadeBackIn.setToValue(1.0);
+
+        SequentialTransition sequence = new SequentialTransition(fadeIn, hold, fadeOut, fadeBackIn);
+        sequence.setOnFinished(_ -> ACTIVE_FEEDBACK.remove(target, sequence));
+        ACTIVE_FEEDBACK.put(target, sequence);
+        sequence.play();
+    }
+
+    /**
+     * Cancels any active temporary feedback transition on {@code target} and
+     * restores full opacity.
+     *
+     * @param target target node
+     */
+    public static void cancelTemporaryFeedback(Node target) {
+        Objects.requireNonNull(target, "Target node must not be null");
+        Animation active = ACTIVE_FEEDBACK.remove(target);
+        if (active != null) {
+            active.stop();
+        }
+        target.setOpacity(1.0);
     }
 
     /**

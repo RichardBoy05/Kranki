@@ -9,18 +9,13 @@ import it.unibg.kranki.core.exception.AuthException;
 import it.unibg.kranki.core.exception.ErrorCode;
 import it.unibg.kranki.core.exception.StorageException;
 import it.unibg.kranki.core.exception.SyncException;
-import it.unibg.kranki.core.exception.ValidationException;
 import it.unibg.kranki.core.observer.WorkspaceEventType;
 import it.unibg.kranki.core.observer.WorkspaceNotifier;
 import it.unibg.kranki.core.types.SyncStatus;
 
 /**
- * Application service facade managing remote synchronization, conflict
- * resolution, and public deck catalog sharing.
- *
- * <p>
- * Network-bound methods ({@link #synchronize()}, {@link #publishDeck(String)})
- * are blocking and should be invoked from a background thread by UI callers.
+ * Application service facade managing remote synchronization and conflict
+ * resolution-
  */
 public class SyncService {
 
@@ -68,28 +63,6 @@ public class SyncService {
         LOG.info("Simulated remote synchronization completed");
         notifier.notifyObservers(WorkspaceEventType.WORKSPACE_SYNCED);
         return currentStatus;
-    }
-
-    /**
-     * Publishes a snapshot of the specified deck to the public shared catalog and
-     * notifies workspace observers.
-     *
-     * @param deckId identifier of the non-empty deck to publish
-     * @throws ValidationException if the deck does not exist or contains no
-     *                             flashcards ({@link ErrorCode#DECK_EMPTY})
-     * @throws SyncException       if network connectivity is unavailable or remote
-     *                             upload fails
-     * @throws AuthException       if the current user session is expired or invalid
-     * @throws StorageException    if reading local deck data fails
-     */
-    public void publishDeck(String deckId) throws ValidationException, SyncException, AuthException, StorageException {
-        Objects.requireNonNull(deckId, "Deck id must not be null");
-        if (deckId.isBlank()) {
-            throw new IllegalArgumentException("Deck id must not be blank");
-        }
-        simulateNetworkLatency();
-        LOG.info("Simulated publishing deck {} to public catalog", deckId);
-        notifier.notifyObservers(WorkspaceEventType.DECKS_CHANGED, deckId);
     }
 
     private void simulateNetworkLatency() throws SyncException {

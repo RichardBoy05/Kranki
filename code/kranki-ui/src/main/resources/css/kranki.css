@@ -71,6 +71,7 @@
     -kranki-tier-4-bg: rgba(56, 189, 248, 0.18);
     -kranki-tier-5-fg: #FBBF24;
     -kranki-tier-5-bg: rgba(251, 191, 36, 0.18);
+	
 	/* --- streak flame states --- */
 	-kranki-flame-active-outer: #F97316;
 	-kranki-flame-active-inner: #FEF08A;
@@ -80,6 +81,11 @@
 	-kranki-flame-waiting-inner: #FDE68A;
 	-kranki-flame-waiting-bg: rgba(217, 119, 6, 0.12);
 	-kranki-flame-waiting-border: rgba(217, 119, 6, 0.30);
+	
+	/* --- tag chip hover feedback --- */
+	-kranki-tag-remove-bg: rgba(244, 114, 130, 0.05);
+	-kranki-tag-remove-border: rgba(244, 143, 154, 0.22);
+	-kranki-tag-remove-fg: #D8B4BA;
 }
 
 /* ==========================================================================
@@ -221,7 +227,13 @@
 .text-input.field-error:focused {
     -fx-border-color: -color-danger-emphasis;
     -fx-border-width: 1.5px;
-    -fx-background-color: -color-danger-subtle;
+    -fx-background-color: -color-bg-default;
+    -fx-background-insets: 0;
+}
+
+.text-field.field-error,
+.text-field.field-error:focused {
+    -fx-border-radius: 6px;
 }
 
 .error-banner {
@@ -831,4 +843,195 @@
 
 .footer-btn:hover .footer-icon {
     -fx-fill: -color-fg-default;
+}
+
+/* --- TextArea validation state integration --- */
+
+.text-area.field-error,
+.text-area.field-error:focused,
+.editor-textarea.field-error,
+.editor-textarea.field-error:focused {
+    -fx-border-color: -color-danger-emphasis;
+    -fx-border-width: 1.5px;
+    -fx-border-radius: 10px;
+    -fx-background-color: -color-bg-inset;
+}
+
+/* ==========================================================================
+ * Card Editor view (header controls, formatting toolbar, fields, tags, preview)
+ * ========================================================================== */
+
+.card-type-combo {
+    -fx-font-size: 12.5px;
+}
+
+.editor-toolbar {
+    -fx-background-color: -color-bg-overlay;
+    -fx-border-color: -color-border-muted;
+    -fx-border-width: 1px;
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+    -fx-padding: 3px 6px;
+}
+
+.toolbar-btn {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-background-radius: 6px;
+    -fx-text-fill: -color-fg-muted;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+    -fx-min-width: 28px;
+    -fx-min-height: 24px;
+    -fx-pref-height: 24px;
+    -fx-padding: 3px 7px;
+    -fx-cursor: hand;
+}
+
+.toolbar-btn:hover {
+    -fx-background-color: -color-neutral-subtle;
+    -fx-text-fill: -color-fg-default;
+}
+
+.toolbar-btn:pressed {
+    -fx-background-color: -color-neutral-muted;
+}
+
+.toolbar-btn .toolbar-icon {
+    -fx-fill: -color-fg-muted;
+}
+
+.toolbar-btn:hover .toolbar-icon {
+    -fx-fill: -color-fg-default;
+}
+
+.toolbar-btn-italic > .text {
+    -fx-font-style: italic;
+}
+
+.toolbar-btn-strike > .text {
+    -fx-strikethrough: true;
+}
+
+.tooltip {
+    -fx-font-style: normal;
+}
+
+.tooltip .text {
+    -fx-strikethrough: false;
+}
+
+.toolbar-separator > .line {
+    -fx-border-width: 0 1px 0 0;
+    -fx-border-color: -color-border-muted;
+}
+
+.editor-textarea {
+    -fx-font-size: 13.5px;
+    -fx-background-color: -color-bg-inset;
+    -fx-border-color: -color-border-default;
+    -fx-border-width: 1px;
+    -fx-background-radius: 10px;
+    -fx-border-radius: 10px;
+}
+
+.editor-textarea:focused {
+    -fx-border-color: -color-accent-fg;
+}
+
+.editor-textarea .content {
+    -fx-background-color: -color-bg-inset;
+    -fx-padding: 8px 10px;
+}
+
+.editor-textarea .scroll-pane,
+.editor-textarea .scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+
+.tags-box {
+    -fx-background-color: -color-bg-inset;
+    -fx-border-color: -color-border-muted;
+    -fx-border-width: 1px;
+    -fx-background-radius: 10px;
+    -fx-border-radius: 10px;
+    -fx-padding: 6px 10px;
+    -fx-min-height: 50px;
+    -fx-pref-height: 50px;
+    -fx-max-height: 50px;
+}
+
+.tags-scroll,
+.tags-scroll:focused {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.tags-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.tags-scroll .scroll-bar:horizontal {
+    -fx-pref-height: 5px;
+    -fx-min-height: 5px;
+    -fx-max-height: 5px;
+    -fx-padding: 0;
+}
+
+.tags-scroll .scroll-bar:horizontal > .track,
+.tags-scroll .scroll-bar:horizontal > .thumb {
+    -fx-background-insets: 0;
+    -fx-background-radius: 999px;
+}
+
+.tags-container {
+    -fx-padding: 2px 0 4px 0;
+}
+
+.tag-chip {
+    -fx-background-color: -color-accent-subtle;
+    -fx-border-color: -color-accent-muted;
+    -fx-border-width: 1px;
+    -fx-background-radius: 999px;
+    -fx-border-radius: 999px;
+    -fx-text-fill: -color-accent-fg;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 3px 11px;
+    -fx-min-height: 24px;
+    -fx-pref-height: 24px;
+    -fx-cursor: hand;
+}
+
+.tag-chip:hover {
+    -fx-background-color: -kranki-tag-remove-bg;
+    -fx-border-color: -kranki-tag-remove-border;
+    -fx-text-fill: -kranki-tag-remove-fg;
+}
+
+.tag-chip:pressed {
+    -fx-background-color: -color-danger-subtle;
+}
+
+.preview-surface {
+    -fx-background-color: -color-bg-overlay;
+    -fx-border-color: -color-border-default;
+    -fx-border-width: 1px;
+    -fx-background-radius: 12px;
+    -fx-border-radius: 12px;
+    -fx-padding: 2px;
+}
+
+.save-feedback-label {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-success-fg;
+}
+
+.shortcut-hint-label {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-fg-subtle;
 }

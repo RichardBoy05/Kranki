@@ -126,6 +126,7 @@ public class LoginController {
 
     @FXML
     private void initialize() {
+        root.setFocusTraversable(false);
         errorBanner.managedProperty().bind(errorBanner.visibleProperty());
         loadingBox.managedProperty().bind(loadingBox.visibleProperty());
 
@@ -144,13 +145,21 @@ public class LoginController {
             }
         });
 
-        emailField.textProperty().addListener(_ -> setFieldError(emailField, false));
+        emailField.textProperty().addListener((_, oldText, newText) -> {
+            if (!Objects.equals(oldText, newText)) {
+                setFieldError(emailField, false);
+            }
+        });
 
         AnimationHelper.playEntrance(root, cardBox);
+        Platform.runLater(emailField::requestFocus);
     }
 
     @FXML
     private void handleSubmit() {
+        if (submitButton.isDisable()) {
+            return;
+        }
         clearErrorState();
         String email = Objects.requireNonNullElse(emailField.getText(), "");
         String password = Objects.requireNonNullElse(passwordField.getPassword(), "");
@@ -159,6 +168,7 @@ public class LoginController {
         if (registerMode && !password.equals(confirmPassword)) {
             setFieldError(confirmPasswordField, true);
             showErrorBanner(resources.getString("login.error.password_mismatch"));
+            focusFieldAtEnd(confirmPasswordField);
             return;
         }
 
@@ -186,12 +196,20 @@ public class LoginController {
         passwordField.setPromptText(resources.getString("login.prompt.password"));
         passwordField.setRight(togglePasswordButton);
         passwordField.revealPasswordProperty().bind(togglePasswordButton.selectedProperty());
-        passwordField.textProperty().addListener(_ -> setFieldError(passwordField, false));
+        passwordField.passwordProperty().addListener((_, oldPassword, newPassword) -> {
+            if (!Objects.equals(oldPassword, newPassword)) {
+                setFieldError(passwordField, false);
+            }
+        });
         passwordGroup.getChildren().add(1, passwordField);
 
         confirmPasswordField.setPromptText(resources.getString("login.prompt.confirm_password"));
         confirmPasswordField.revealPasswordProperty().bind(togglePasswordButton.selectedProperty());
-        confirmPasswordField.textProperty().addListener(_ -> setFieldError(confirmPasswordField, false));
+        confirmPasswordField.passwordProperty().addListener((_, oldPassword, newPassword) -> {
+            if (!Objects.equals(oldPassword, newPassword)) {
+                setFieldError(confirmPasswordField, false);
+            }
+        });
         confirmPasswordGroup.getChildren().add(1, confirmPasswordField);
 
         togglePasswordButton.selectedProperty().addListener((_, _, revealed) -> togglePasswordIcon
@@ -215,6 +233,11 @@ public class LoginController {
         togglePasswordButton.setSelected(false);
         clearErrorState();
         AnimationHelper.setExpanded(registerFieldsBox, register);
+
+        if (!register && confirmPasswordField.isFocused()) {
+            Platform.runLater(passwordField::requestFocus);
+        }
+
     }
 
     /**
@@ -263,36 +286,59 @@ public class LoginController {
     }
 
     /**
-     * Displays a recoverable validation or authentication error inline and marks
-     * the related input fields.
+     * Displays a recoverable validation or authentication error inline, marks the
+     * related input fields, and focuses the target field at the end of its text.
      *
      * @param exception domain or authentication failure carrying an
      *                  {@link ErrorCode}
      */
     private void handleInlineAuthError(KrankiException exception) {
         setLoading(false);
-        highlightFieldsForError(exception.getErrorCode());
+        TextField fieldToFocus = highlightFieldsForError(exception.getErrorCode());
         showErrorBanner(ErrorMessageResolver.resolve(exception, resources));
+        if (fieldToFocus != null) {
+            focusFieldAtEnd(fieldToFocus);
+        }
     }
 
     /**
      * Applies error highlighting to the input controls associated with the given
-     * error code.
+     * error code and returns the primary field that should receive focus.
      *
      * @param errorCode typed failure reason
+     * @return target {@link TextField} to focus, or {@code null} for non-field
+     *         errors
      */
-    private void highlightFieldsForError(ErrorCode errorCode) {
-        switch (errorCode) {
-        case AUTH_EMAIL_EMPTY, AUTH_INVALID_EMAIL, AUTH_EMAIL_ALREADY_EXISTS -> setFieldError(emailField, true);
-        case AUTH_PASSWORD_EMPTY, AUTH_WEAK_PASSWORD -> setFieldError(passwordField, true);
+    private TextField highlightFieldsForError(ErrorCode errorCode) {
+        return switch (errorCode) {
+        case AUTH_EMAIL_EMPTY, AUTH_INVALID_EMAIL, AUTH_EMAIL_ALREADY_EXISTS -> {
+            setFieldError(emailField, true);
+            yield emailField;
+        }
+        case AUTH_PASSWORD_EMPTY, AUTH_WEAK_PASSWORD -> {
+            setFieldError(passwordField, true);
+            yield passwordField;
+        }
         case AUTH_INVALID_CREDENTIALS -> {
             setFieldError(emailField, true);
             setFieldError(passwordField, true);
+            yield passwordField;
         }
-        default -> {
-            // Non-field errors (e.g., network or account lock) are shown in the banner only
-        }
-        }
+        default -> null;
+        };
+    }
+
+    /**
+     * Moves keyboard focus to {@code field} and places the caret at the end of its
+     * current text.
+     *
+     * @param field target text input control
+     */
+    private void focusFieldAtEnd(TextField field) {
+        Platform.runLater(() -> {
+            field.requestFocus();
+            field.end();
+        });
     }
 
     /**
