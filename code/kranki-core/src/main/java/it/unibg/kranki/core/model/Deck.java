@@ -425,23 +425,13 @@ public final class Deck {
      * @throws NullPointerException if {@code now} is {@code null}
      */
     public void updateCardContent(String cardId, String front, String back, Instant now) throws ValidationException {
-        Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
+        Objects.requireNonNull(now, "now");
         Flashcard card = getCardOrThrow(cardId);
         Optional<Flashcard> twin = card.getLinkedCardId().flatMap(this::findCard);
-        String previousFront = card.getFront();
-        String previousBack = card.getBack();
-        String previousTwinFront = twin.map(Flashcard::getFront).orElse(null);
-        String previousTwinBack = twin.map(Flashcard::getBack).orElse(null);
 
-        card.updateContent(front, back);
-        if (twin.isPresent()) {
-            twin.get().updateContent(card.getBack(), card.getFront());
-        }
+        boolean primaryChanged = card.updateContent(front, back);
+        boolean twinChanged = twin.isPresent() && twin.get().updateContent(card.getBack(), card.getFront());
 
-        boolean primaryChanged = !Objects.equals(previousFront, card.getFront())
-                || !Objects.equals(previousBack, card.getBack());
-        boolean twinChanged = twin.isPresent() && (!Objects.equals(previousTwinFront, twin.get().getFront())
-                || !Objects.equals(previousTwinBack, twin.get().getBack()));
         if (primaryChanged || twinChanged) {
             touch(now);
         }
@@ -597,12 +587,12 @@ public final class Deck {
      */
     void rename(String newName, Instant now) throws ValidationException {
         String normalizedName = validateAndNormalizeName(newName);
-        Instant validatedNow = Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
+        Objects.requireNonNull(now, "now");
         if (this.name.equals(normalizedName)) {
             return;
         }
         this.name = normalizedName;
-        touch(validatedNow);
+        this.updatedAt = now;
     }
 
     private void touch(Instant now) {
