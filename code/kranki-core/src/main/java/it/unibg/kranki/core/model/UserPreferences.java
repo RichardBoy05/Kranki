@@ -144,11 +144,6 @@ public final class UserPreferences {
                 && language == other.language;
     }
 
-    @Override
-    public String toString() {
-        return "UserPreferences[rolloverTime=" + rolloverTime + ", language=" + language + ", autoBuryNewCards="
-                + autoBuryNewCards + "]";
-    }
 
     @Override
     public int hashCode() {
