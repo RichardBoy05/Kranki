@@ -13,8 +13,8 @@ import it.unibg.kranki.core.types.ReviewRating;
  * <p>
  * This scheduler operates exclusively at day-level granularity relative to the
  * supplied logical study date, ignores overdue delays, and always produces a
- * new immutable {@link ReviewProgress} instance with {@code newCard} set to
- * {@code false}.
+ * new immutable scheduled {@link ReviewProgress} instance (whose
+ * {@link ReviewProgress#isNew()} method returns {@code false}).
  * </p>
  *
  * <p>
@@ -42,7 +42,6 @@ import it.unibg.kranki.core.types.ReviewRating;
  * capping intervals at {@code 36,500} days.</li>
  * </ul>
  */
-
 public final class Sm2Scheduler implements SchedulingStrategy {
 
     private static final double MIN_EASE_FACTOR = 1.3;
@@ -135,6 +134,6 @@ public final class Sm2Scheduler implements SchedulingStrategy {
     private static ReviewProgress buildProgress(int repetitions, int intervalDays, double easeFactor, int lapses,
             LocalDate logicalToday) {
         LocalDate nextDueDate = logicalToday.plusDays(intervalDays);
-        return new ReviewProgress(repetitions, intervalDays, easeFactor, nextDueDate, lapses, false);
+        return new ReviewProgress(repetitions, intervalDays, easeFactor, nextDueDate, lapses);
     }
 }

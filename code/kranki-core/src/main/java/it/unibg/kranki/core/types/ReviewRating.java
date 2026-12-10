@@ -12,4 +12,5 @@ public enum ReviewRating {
     GOOD,
     /** Recalled effortlessly and immediately. */
     EASY
+
 }
