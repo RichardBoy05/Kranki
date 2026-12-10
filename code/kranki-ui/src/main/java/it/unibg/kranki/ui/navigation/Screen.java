@@ -6,16 +6,14 @@ package it.unibg.kranki.ui.navigation;
  */
 public enum Screen {
 
-    LOGIN("/fxml/login.fxml", "screen.login.title", false), 
-    MAIN("/fxml/main.fxml", "screen.main.title", true),
+    LOGIN("/fxml/login.fxml", "screen.login.title", false), MAIN("/fxml/main.fxml", "screen.main.title", true),
     DECK_SETTINGS("/fxml/deck_settings.fxml", "screen.deck_settings.title", false),
     BROWSER("/fxml/browser.fxml", "screen.browser.title", true),
     CARD_EDITOR("/fxml/card_editor.fxml", "screen.card_editor.title", false),
     STUDY_SESSION("/fxml/study_session.fxml", "screen.study_session.title", true),
     STATS("/fxml/stats.fxml", "screen.stats.title", true),
     SETTINGS("/fxml/settings.fxml", "screen.settings.title", false),
-    CONFLICT_DIALOG("/fxml/conflict_dialog.fxml", "screen.conflict_dialog.title", false),
-    PUBLIC_CATALOG("/fxml/public_catalog.fxml", "screen.public_catalog.title", false);
+    CONFLICT_DIALOG("/fxml/conflict_dialog.fxml", "screen.conflict_dialog.title", false);
 
     private final String fxmlPath;
     private final String titleKey;

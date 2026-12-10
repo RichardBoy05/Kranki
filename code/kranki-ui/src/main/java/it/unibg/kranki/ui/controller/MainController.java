@@ -10,6 +10,7 @@ import java.time.format.FormatStyle;
 import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.ResourceBundle;
@@ -37,6 +38,7 @@ import it.unibg.kranki.core.service.WorkspaceService;
 import it.unibg.kranki.core.types.SyncStatus;
 import it.unibg.kranki.ui.helper.AnimationHelper;
 import it.unibg.kranki.ui.helper.DialogHelper;
+import it.unibg.kranki.ui.helper.ShortcutRegistry;
 import it.unibg.kranki.ui.navigation.Navigator;
 import it.unibg.kranki.ui.navigation.Screen;
 import javafx.application.Platform;
@@ -98,6 +100,7 @@ public class MainController implements WorkspaceObserver {
     private final StudyService studyService;
     private final SyncService syncService;
     private final Navigator navigator;
+    private boolean workspaceBusy;
 
     @FXML
     private ResourceBundle resources;
@@ -113,9 +116,6 @@ public class MainController implements WorkspaceObserver {
 
     @FXML
     private Button statsNavButton;
-
-    @FXML
-    private Button catalogNavButton;
 
     @FXML
     private Button syncButton;
@@ -238,6 +238,8 @@ public class MainController implements WorkspaceObserver {
         AnimationHelper.attachFlameHover(streakCard, streakFlameOuter, streakFlameInner);
         registerObserverLifecycle();
         bindStaticActions();
+        setupTooltips();
+        setupShortcuts();
         userEmailLabel.setText(authService.getCurrentUserEmail().orElse(""));
         setWorkspaceBusy(false);
         refreshWorkspaceData();
@@ -274,7 +276,6 @@ public class MainController implements WorkspaceObserver {
     private void bindStaticActions() {
         browserNavButton.setOnAction(_ -> navigator.goTo(Screen.BROWSER));
         statsNavButton.setOnAction(_ -> navigator.goTo(Screen.STATS));
-        catalogNavButton.setOnAction(_ -> navigator.openModal(Screen.PUBLIC_CATALOG));
         syncButton.setOnAction(_ -> handleSync());
         settingsButton.setOnAction(_ -> navigator.openModal(Screen.SETTINGS));
         logoutButton.setOnAction(_ -> handleLogout());
@@ -282,6 +283,46 @@ public class MainController implements WorkspaceObserver {
         createDeckButton.setOnAction(_ -> handleCreateDeck());
         aboutButton.setOnAction(_ -> DialogHelper.showAbout(root, resources));
         showArchivedCheckBox.selectedProperty().addListener((_, _, _) -> refreshDeckList());
+    }
+
+    /**
+     * Attaches localized tooltips with platform-native shortcut hints to
+     * shortcut-enabled workspace buttons.
+     */
+    private void setupTooltips() {
+        browserNavButton.setTooltip(new Tooltip(ShortcutRegistry
+                .withShortcut(resources.getString("main.nav.browser.tooltip"), ShortcutRegistry.MAIN_OPEN_BROWSER)));
+        syncButton.setTooltip(new Tooltip(ShortcutRegistry.withShortcut(resources.getString("main.action.sync.tooltip"),
+                ShortcutRegistry.MAIN_SYNC)));
+        settingsButton.setTooltip(new Tooltip(ShortcutRegistry
+                .withShortcut(resources.getString("main.action.settings.tooltip"), ShortcutRegistry.MAIN_SETTINGS)));
+        importDeckButton.setTooltip(new Tooltip(ShortcutRegistry.MAIN_IMPORT_DECK.getDisplayText()));
+        createDeckButton.setTooltip(new Tooltip(ShortcutRegistry.MAIN_NEW_DECK.getDisplayText()));
+    }
+
+    /**
+     * Registers workspace-scoped keyboard shortcuts guarded against concurrent
+     * background network tasks.
+     */
+    private void setupShortcuts() {
+        ShortcutRegistry.register(root,
+                Map.of(ShortcutRegistry.MAIN_NEW_DECK, () -> runWhenIdle(this::handleCreateDeck),
+                        ShortcutRegistry.MAIN_IMPORT_DECK, () -> runWhenIdle(this::handleImportDeck),
+                        ShortcutRegistry.MAIN_OPEN_BROWSER, () -> runWhenIdle(() -> navigator.goTo(Screen.BROWSER)),
+                        ShortcutRegistry.MAIN_SYNC, () -> runWhenIdle(this::handleSync), ShortcutRegistry.MAIN_SETTINGS,
+                        () -> runWhenIdle(() -> navigator.openModal(Screen.SETTINGS))));
+    }
+
+    /**
+     * Executes a shortcut action only when no blocking background synchronization
+     * or publication task is active.
+     *
+     * @param action action to execute
+     */
+    private void runWhenIdle(Runnable action) {
+        if (!workspaceBusy) {
+            action.run();
+        }
     }
 
     /**
@@ -495,6 +536,7 @@ public class MainController implements WorkspaceObserver {
      * @param busy {@code true} while a background network task is active
      */
     private void setWorkspaceBusy(boolean busy) {
+        this.workspaceBusy = busy;
         syncButton.setDisable(busy);
         syncIcon.setVisible(!busy);
         syncIcon.setManaged(!busy);
@@ -503,7 +545,6 @@ public class MainController implements WorkspaceObserver {
 
         browserNavButton.setDisable(busy);
         statsNavButton.setDisable(busy);
-        catalogNavButton.setDisable(busy);
         settingsButton.setDisable(busy);
         logoutButton.setDisable(busy);
         showArchivedCheckBox.setDisable(busy);
@@ -682,42 +723,6 @@ public class MainController implements WorkspaceObserver {
         });
         syncTask.setOnFailed(_ -> handleUnexpectedTaskFailure("workspace synchronization", syncTask.getException()));
         startDaemonTask(syncTask, "kranki-sync-worker");
-    }
-
-    /**
-     * Confirms publication and uploads a snapshot of the deck to the public catalog
-     * on a background task.
-     *
-     * @param deck non-empty deck to publish
-     */
-    private void handlePublishDeck(DeckSummary deck) {
-        if (!DialogHelper.confirm(root, resources, "main.dialog.publish.title", "main.dialog.publish.message",
-                deck.name())) {
-            return;
-        }
-
-        setWorkspaceBusy(true);
-        Task<Boolean> publishTask = new Task<>() {
-            @Override
-            protected Boolean call() {
-                try {
-                    syncService.publishDeck(deck.id());
-                    return Boolean.TRUE;
-                } catch (ValidationException | SyncException | AuthException | StorageException e) {
-                    Platform.runLater(() -> handleRemoteTaskError(e));
-                    return Boolean.FALSE;
-                }
-            }
-        };
-        publishTask.setOnSucceeded(_ -> {
-            setWorkspaceBusy(false);
-            if (Boolean.TRUE.equals(publishTask.getValue())) {
-                DialogHelper.showInfo(root, resources, "main.dialog.publish.success_title",
-                        "main.dialog.publish.success_message", deck.name());
-            }
-        });
-        publishTask.setOnFailed(_ -> handleUnexpectedTaskFailure("deck publication", publishTask.getException()));
-        startDaemonTask(publishTask, "kranki-publish-worker");
     }
 
     /**
@@ -951,10 +956,6 @@ public class MainController implements WorkspaceObserver {
         MenuItem exportItem = new MenuItem(resources.getString("main.deck.action.export"));
         exportItem.setOnAction(_ -> handleExportDeck(deck));
 
-        MenuItem publishItem = new MenuItem(resources.getString("main.deck.action.publish"));
-        publishItem.setDisable(deck.totalCount() == 0);
-        publishItem.setOnAction(_ -> handlePublishDeck(deck));
-
         MenuItem archiveToggleItem = new MenuItem(
                 resources.getString(deck.archived() ? "main.deck.action.restore" : "main.deck.action.archive"));
         archiveToggleItem.setOnAction(_ -> handleToggleArchive(deck));
@@ -968,8 +969,7 @@ public class MainController implements WorkspaceObserver {
         menuButton.setGraphic(icon);
         menuButton.getStyleClass().addAll("deck-icon-btn", "deck-more-btn");
         menuButton.setTooltip(new Tooltip(resources.getString("main.deck.action.more")));
-        menuButton.getItems().addAll(renameItem, exportItem, publishItem, archiveToggleItem, new SeparatorMenuItem(),
-                deleteItem);
+        menuButton.getItems().addAll(renameItem, exportItem, archiveToggleItem, new SeparatorMenuItem(), deleteItem);
         return menuButton;
     }
 

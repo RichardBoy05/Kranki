@@ -227,7 +227,13 @@
 .text-input.field-error:focused {
     -fx-border-color: -color-danger-emphasis;
     -fx-border-width: 1.5px;
-    -fx-background-color: -color-danger-subtle;
+    -fx-background-color: -color-bg-default;
+    -fx-background-insets: 0;
+}
+
+.text-field.field-error,
+.text-field.field-error:focused {
+    -fx-border-radius: 6px;
 }
 
 .error-banner {
@@ -847,6 +853,7 @@
 .editor-textarea.field-error:focused {
     -fx-border-color: -color-danger-emphasis;
     -fx-border-width: 1.5px;
+    -fx-border-radius: 10px;
     -fx-background-color: -color-bg-inset;
 }
 

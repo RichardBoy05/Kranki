@@ -53,6 +53,24 @@ public final class ShortcutRegistry {
     public static final KeyCombination FORMAT_MATH_BLOCK = new KeyCodeCombination(KeyCode.L,
             KeyCombination.SHORTCUT_DOWN, KeyCombination.SHIFT_DOWN);
 
+    /** Opens the dialog to create a new deck from the main workspace. */
+    public static final KeyCombination MAIN_NEW_DECK = new KeyCodeCombination(KeyCode.N, KeyCombination.SHORTCUT_DOWN);
+
+    /** Opens the file chooser to import a deck into the main workspace. */
+    public static final KeyCombination MAIN_IMPORT_DECK = new KeyCodeCombination(KeyCode.I,
+            KeyCombination.SHORTCUT_DOWN);
+
+    /** Opens the global flashcard browser from the main workspace. */
+    public static final KeyCombination MAIN_OPEN_BROWSER = new KeyCodeCombination(KeyCode.B,
+            KeyCombination.SHORTCUT_DOWN);
+
+    /** Triggers remote synchronization from the main workspace. */
+    public static final KeyCombination MAIN_SYNC = new KeyCodeCombination(KeyCode.S, KeyCombination.SHORTCUT_DOWN);
+
+    /** Opens global preferences from the main workspace. */
+    public static final KeyCombination MAIN_SETTINGS = new KeyCodeCombination(KeyCode.COMMA,
+            KeyCombination.SHORTCUT_DOWN);
+
     private ShortcutRegistry() {
         // utility class
     }

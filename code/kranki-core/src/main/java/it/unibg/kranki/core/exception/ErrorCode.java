@@ -23,9 +23,6 @@ public enum ErrorCode {
     /** Exam deadline is not strictly after the current logical date. */
     DECK_INVALID_EXAM_DEADLINE,
 
-    /** Target deck contains no cards. */
-    DECK_EMPTY,
-
     /** Flashcard front text is null or blank. */
     CARD_FRONT_EMPTY,
 

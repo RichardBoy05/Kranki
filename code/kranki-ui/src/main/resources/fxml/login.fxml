@@ -49,15 +49,16 @@
 								<Separator styleClass="accent-divider" />
 								<HBox spacing="4.0" styleClass="mode-switch">
 									<children>
-										<ToggleButton fx:id="signInToggle" maxWidth="Infinity" selected="true"
-                                                      styleClass="mode-tab" text="%login.mode.signin" HBox.hgrow="ALWAYS">
+										<ToggleButton fx:id="signInToggle" focusTraversable="false" maxWidth="Infinity"
+                                                      selected="true" styleClass="mode-tab" text="%login.mode.signin"
+                                                      HBox.hgrow="ALWAYS">
 											<toggleGroup>
 												<ToggleGroup fx:id="modeToggleGroup" />
 											</toggleGroup>
 										</ToggleButton>
-										<ToggleButton fx:id="registerToggle" maxWidth="Infinity" styleClass="mode-tab"
-                                                      text="%login.mode.register" toggleGroup="$modeToggleGroup"
-                                                      HBox.hgrow="ALWAYS" />
+										<ToggleButton fx:id="registerToggle" focusTraversable="false" maxWidth="Infinity"
+                                                      styleClass="mode-tab" text="%login.mode.register"
+                                                      toggleGroup="$modeToggleGroup" HBox.hgrow="ALWAYS" />
 									</children>
 								</HBox>
 								<HBox fx:id="errorBanner" alignment="CENTER_LEFT" managed="false"
