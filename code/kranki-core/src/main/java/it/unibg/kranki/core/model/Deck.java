@@ -25,7 +25,8 @@ import it.unibg.kranki.core.types.CardType;
 
 /**
  * Domain entity representing a logical collection of {@link Flashcard}s,
- * including optional exam-mode deadline and remote synchronization metadata.
+ * including optional exam-mode deadline, daily new-card study limit, archive
+ * status, and remote synchronization metadata.
  *
  * <p>
  * Initially generated from the StarUML class diagram and manually refined.
@@ -43,13 +44,17 @@ public final class Deck {
     private Instant updatedAt;
     private Instant lastSyncedAt;
     private LocalDate examDeadline;
+    private boolean archived;
+    private Integer dailyNewCardsLimit;
+    private int newCardsStudiedToday;
+    private LocalDate newCardsCounterDate;
 
     private final Map<String, Flashcard> cards = new LinkedHashMap<>();
 
     /**
-     * Creates a new empty deck with a generated UUID and validated name.
-     * Package-private so deck creation always passes through {@link Workspace} to
-     * enforce workspace-wide name uniqueness.
+     * Creates a new empty, unarchived deck with a generated UUID, validated name,
+     * and unlimited daily new cards. Package-private so deck creation always passes
+     * through {@link Workspace} to enforce workspace-wide name uniqueness.
      *
      * @param name deck name (must not be {@code null} or blank)
      * @param now  creation timestamp (must not be {@code null})
@@ -57,10 +62,11 @@ public final class Deck {
      * @throws NullPointerException if {@code now} is {@code null}
      */
     Deck(String name, Instant now) throws ValidationException {
-        this(UUID.randomUUID().toString(), name, now, null, null);
+        this(UUID.randomUUID().toString(), name, now, null, null, false, null, 0, null);
     }
 
-    private Deck(String id, String name, Instant updatedAt, Instant lastSyncedAt, LocalDate examDeadline)
+    private Deck(String id, String name, Instant updatedAt, Instant lastSyncedAt, LocalDate examDeadline,
+            boolean archived, Integer dailyNewCardsLimit, int newCardsStudiedToday, LocalDate newCardsCounterDate)
             throws ValidationException {
         if (id == null || id.isBlank()) {
             throw new IllegalArgumentException("Deck id must not be null or blank");
@@ -70,11 +76,16 @@ public final class Deck {
         this.updatedAt = Objects.requireNonNull(updatedAt, "updatedAt must not be null");
         this.lastSyncedAt = lastSyncedAt;
         this.examDeadline = examDeadline;
+        this.archived = archived;
+        this.dailyNewCardsLimit = validateDailyNewCardsLimit(dailyNewCardsLimit);
+        this.newCardsStudiedToday = validateNewCardsStudiedToday(newCardsStudiedToday, newCardsCounterDate);
+        this.newCardsCounterDate = newCardsCounterDate;
     }
 
     /**
-     * Reconstructs a persisted {@link Deck} from storage preserving its identifier,
-     * cards, timestamps, and optional exam deadline.
+     * Reconstructs a persisted {@link Deck} from legacy storage metadata using
+     * default REQ-19 settings (unarchived, unlimited daily new cards, zero new
+     * cards studied today).
      *
      * @param id           persisted deck UUID (must not be {@code null} or blank)
      * @param name         persisted deck name (must not be {@code null} or blank)
@@ -96,7 +107,49 @@ public final class Deck {
      */
     public static Deck restore(String id, String name, Collection<Flashcard> cards, Instant updatedAt,
             Instant lastSyncedAt, LocalDate examDeadline) throws ValidationException {
-        Deck deck = new Deck(id, name, updatedAt, lastSyncedAt, examDeadline);
+        return restore(id, name, cards, updatedAt, lastSyncedAt, examDeadline, false, null, 0, null);
+    }
+
+    /**
+     * Reconstructs a persisted {@link Deck} from storage preserving its identifier,
+     * cards, timestamps, optional exam deadline, archive state, and daily new-card
+     * limit metadata.
+     *
+     * @param id                   persisted deck UUID (must not be {@code null} or
+     *                             blank)
+     * @param name                 persisted deck name (must not be {@code null} or
+     *                             blank)
+     * @param cards                persisted flashcards belonging to this deck (may
+     *                             be {@code null} or empty)
+     * @param updatedAt            persisted last-modification timestamp (must not
+     *                             be {@code null})
+     * @param lastSyncedAt         persisted last remote-sync timestamp (may be
+     *                             {@code null})
+     * @param examDeadline         persisted exam-mode deadline (may be
+     *                             {@code null}, and may be in the past if already
+     *                             elapsed since last save)
+     * @param archived             whether the deck is archived
+     * @param dailyNewCardsLimit   persisted daily limit of new cards ({@code null}
+     *                             for unlimited, otherwise {@code >= 0})
+     * @param newCardsStudiedToday persisted count of new cards studied on
+     *                             {@code newCardsCounterDate} ({@code >= 0})
+     * @param newCardsCounterDate  logical date associated with
+     *                             {@code newCardsStudiedToday} (required if
+     *                             {@code newCardsStudiedToday > 0})
+     * @return the restored {@link Deck}
+     * @throws ValidationException      if {@code name} is invalid
+     * @throws IllegalArgumentException if {@code id} is blank, duplicate card IDs
+     *                                  are present, numeric settings are negative,
+     *                                  or counter date consistency is violated
+     * @throws NullPointerException     if {@code updatedAt} is {@code null} or
+     *                                  {@code cards} contains {@code null} or a
+     *                                  card has {@code null} id
+     */
+    public static Deck restore(String id, String name, Collection<Flashcard> cards, Instant updatedAt,
+            Instant lastSyncedAt, LocalDate examDeadline, boolean archived, Integer dailyNewCardsLimit,
+            int newCardsStudiedToday, LocalDate newCardsCounterDate) throws ValidationException {
+        Deck deck = new Deck(id, name, updatedAt, lastSyncedAt, examDeadline, archived, dailyNewCardsLimit,
+                newCardsStudiedToday, newCardsCounterDate);
         if (cards != null) {
             for (Flashcard card : cards) {
                 Objects.requireNonNull(card, "card must not be null");
@@ -203,6 +256,79 @@ public final class Deck {
     }
 
     /**
+     * Returns whether this deck is currently archived. Archived decks expose no due
+     * or new cards for study until unarchived.
+     *
+     * @return {@code true} if archived, {@code false} otherwise
+     */
+    public boolean isArchived() {
+        return archived;
+    }
+
+    /**
+     * Returns the configured daily maximum number of new cards for this deck, or
+     * empty if unlimited.
+     *
+     * @return an {@link Optional} containing the non-negative daily new-card limit
+     */
+    public Optional<Integer> getDailyNewCardsLimit() {
+        return Optional.ofNullable(dailyNewCardsLimit);
+    }
+
+    /**
+     * Returns how many new cards have been studied in this deck on
+     * {@code logicalToday}. This operation is strictly read-only and returns
+     * {@code 0} if the persisted counter belongs to another logical date.
+     *
+     * @param logicalToday current logical study date (must not be {@code null})
+     * @return number of new cards already studied on {@code logicalToday}
+     * @throws NullPointerException if {@code logicalToday} is {@code null}
+     */
+    public int getNewCardsStudiedToday(LocalDate logicalToday) {
+        Objects.requireNonNull(logicalToday, LOGICAL_TODAY_NOT_NULL_MSG);
+        return logicalToday.equals(newCardsCounterDate) ? newCardsStudiedToday : 0;
+    }
+
+    /**
+     * Returns the remaining daily quota of new cards for {@code logicalToday}, or
+     * empty if no daily limit is configured.
+     *
+     * @param logicalToday current logical study date (must not be {@code null})
+     * @return an {@link Optional} containing the remaining quota ({@code >= 0}), or
+     *         empty if unlimited
+     * @throws NullPointerException if {@code logicalToday} is {@code null}
+     */
+    public Optional<Integer> getRemainingNewCardsLimit(LocalDate logicalToday) {
+        Objects.requireNonNull(logicalToday, LOGICAL_TODAY_NOT_NULL_MSG);
+        if (dailyNewCardsLimit == null) {
+            return Optional.empty();
+        }
+        return Optional.of(Math.max(0, dailyNewCardsLimit - getNewCardsStudiedToday(logicalToday)));
+    }
+
+    /**
+     * Returns the raw persisted count of new cards studied on
+     * {@link #getNewCardsCounterDate()}, intended for storage serialization.
+     *
+     * @return raw persisted daily new-card counter ({@code >= 0})
+     */
+    public int getPersistedNewCardsStudiedToday() {
+        return newCardsStudiedToday;
+    }
+
+    /**
+     * Returns the logical date associated with
+     * {@link #getPersistedNewCardsStudiedToday()}, intended for storage
+     * serialization.
+     *
+     * @return an {@link Optional} containing the persisted counter
+     *         {@link LocalDate}
+     */
+    public Optional<LocalDate> getNewCardsCounterDate() {
+        return Optional.ofNullable(newCardsCounterDate);
+    }
+
+    /**
      * Returns the total number of flashcards currently in this deck.
      *
      * @return total flashcard count
@@ -213,34 +339,47 @@ public final class Deck {
 
     /**
      * Counts flashcards that are available for study and due for review on
-     * {@code logicalToday}. This operation is strictly read-only.
+     * {@code logicalToday}. Returns {@code 0} if this deck is archived. This
+     * operation is strictly read-only.
      *
      * @param logicalToday current logical study date (must not be {@code null})
-     * @return number of due review flashcards (excluding new cards)
+     * @return number of due review flashcards (excluding new cards), or {@code 0}
+     *         when archived
      * @throws NullPointerException if {@code logicalToday} is {@code null}
      */
     public int countDueCards(LocalDate logicalToday) {
         Objects.requireNonNull(logicalToday, LOGICAL_TODAY_NOT_NULL_MSG);
+        if (archived) {
+            return 0;
+        }
         return (int) cards.values().stream().filter(card -> card.isDue(logicalToday)).count();
     }
 
     /**
-     * Counts new (never-studied) flashcards that are available for study on
-     * {@code logicalToday}. This operation is strictly read-only.
+     * Counts new (never-studied) flashcards eligible for study on
+     * {@code logicalToday}, capped by any remaining daily new-card limit. Returns
+     * {@code 0} if this deck is archived. This operation is strictly read-only.
      *
      * @param logicalToday current logical study date (must not be {@code null})
-     * @return number of available new flashcards
+     * @return number of studyable new flashcards for {@code logicalToday}
      * @throws NullPointerException if {@code logicalToday} is {@code null}
      */
     public int countNewCards(LocalDate logicalToday) {
         Objects.requireNonNull(logicalToday, LOGICAL_TODAY_NOT_NULL_MSG);
-        return (int) cards.values().stream().filter(card -> card.isAvailableForStudy(logicalToday) && card.isNew())
-                .count();
+        if (archived) {
+            return 0;
+        }
+        int availableNew = (int) cards.values().stream()
+                .filter(card -> card.isAvailableForStudy(logicalToday) && card.isNew()).count();
+        return getRemainingNewCardsLimit(logicalToday).map(remaining -> Math.min(availableNew, remaining))
+                .orElse(availableNew);
     }
 
     /**
      * Selects flashcards eligible for a study session on {@code logicalToday},
-     * ordering due review cards before new cards without mutating card states.
+     * ordering due review cards before new cards and respecting the remaining daily
+     * new-card limit without mutating card states. Returns an empty list if this
+     * deck is archived.
      *
      * @param logicalToday current logical study date (must not be {@code null})
      * @return unmodifiable ordered list of flashcards to study
@@ -248,6 +387,10 @@ public final class Deck {
      */
     public List<Flashcard> selectCardsForStudy(LocalDate logicalToday) {
         Objects.requireNonNull(logicalToday, LOGICAL_TODAY_NOT_NULL_MSG);
+        if (archived) {
+            return List.of();
+        }
+        int remainingNewAllowance = getRemainingNewCardsLimit(logicalToday).orElse(Integer.MAX_VALUE);
         List<Flashcard> dueCards = new ArrayList<>();
         List<Flashcard> newCards = new ArrayList<>();
         for (Flashcard card : cards.values()) {
@@ -255,7 +398,9 @@ public final class Deck {
                 continue;
             }
             if (card.isNew()) {
-                newCards.add(card);
+                if (newCards.size() < remainingNewAllowance) {
+                    newCards.add(card);
+                }
             } else if (card.isDue(logicalToday)) {
                 dueCards.add(card);
             }
@@ -303,6 +448,73 @@ public final class Deck {
     }
 
     /**
+     * Archives this deck so it no longer exposes due or new cards for study,
+     * updating its modification timestamp if its state changed.
+     *
+     * @param now modification timestamp (must not be {@code null})
+     * @throws NullPointerException if {@code now} is {@code null}
+     */
+    public void archive(Instant now) {
+        Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
+        if (this.archived) {
+            return;
+        }
+        this.archived = true;
+        touch(now);
+    }
+
+    /**
+     * Restores an archived deck to active status, updating its modification
+     * timestamp if its state changed.
+     *
+     * @param now modification timestamp (must not be {@code null})
+     * @throws NullPointerException if {@code now} is {@code null}
+     */
+    public void unarchive(Instant now) {
+        Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
+        if (!this.archived) {
+            return;
+        }
+        this.archived = false;
+        touch(now);
+    }
+
+    /**
+     * Sets the maximum number of new flashcards allowed per logical day for this
+     * deck.
+     *
+     * @param limit non-negative daily new-card limit
+     * @param now   modification timestamp (must not be {@code null})
+     * @throws IllegalArgumentException if {@code limit} is negative
+     * @throws NullPointerException     if {@code now} is {@code null}
+     */
+    public void setDailyNewCardsLimit(int limit, Instant now) {
+        Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
+        Integer validatedLimit = validateDailyNewCardsLimit(limit);
+        if (validatedLimit.equals(this.dailyNewCardsLimit)) {
+            return;
+        }
+        this.dailyNewCardsLimit = validatedLimit;
+        touch(now);
+    }
+
+    /**
+     * Removes the daily new-card limit from this deck, allowing unlimited new cards
+     * per day.
+     *
+     * @param now modification timestamp (must not be {@code null})
+     * @throws NullPointerException if {@code now} is {@code null}
+     */
+    public void clearDailyNewCardsLimit(Instant now) {
+        Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
+        if (this.dailyNewCardsLimit == null) {
+            return;
+        }
+        this.dailyNewCardsLimit = null;
+        touch(now);
+    }
+
+    /**
      * Sets or updates the exam-mode deadline for this deck. The deadline must be
      * strictly after {@code logicalToday} (at least tomorrow).
      *
@@ -347,8 +559,9 @@ public final class Deck {
     }
 
     /**
-     * Applies a new scheduling progress to a flashcard belonging to this deck and
-     * updates the deck's modification timestamp atomically.
+     * Applies a new scheduling progress to a flashcard belonging to this deck,
+     * updates the daily counter if the card was previously unstudied, and updates
+     * the deck's modification timestamp atomically.
      *
      * @param cardId       identifier of the reviewed flashcard
      * @param newProgress  updated scheduling state produced by the scheduler (must
@@ -359,8 +572,9 @@ public final class Deck {
      *                                  in this deck
      * @throws IllegalArgumentException if {@code newProgress} represents an
      *                                  unstudied card
-     * @throws IllegalStateException    if the flashcard is not available for study
-     *                                  on {@code logicalToday}
+     * @throws IllegalStateException    if this deck is archived or the flashcard is
+     *                                  not available for study on
+     *                                  {@code logicalToday}
      * @throws NullPointerException     if {@code newProgress},
      *                                  {@code logicalToday}, or {@code now} is
      *                                  {@code null}
@@ -370,8 +584,20 @@ public final class Deck {
         Objects.requireNonNull(newProgress, "newProgress must not be null");
         Objects.requireNonNull(logicalToday, LOGICAL_TODAY_NOT_NULL_MSG);
         Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
+        if (archived) {
+            throw new IllegalStateException("Cannot record a review on an archived deck: " + id);
+        }
         Flashcard card = getCardOrThrow(cardId);
+        boolean wasNew = card.isNew();
         card.applyProgress(newProgress, logicalToday);
+
+        if (!logicalToday.equals(this.newCardsCounterDate)) {
+            this.newCardsStudiedToday = 0;
+            this.newCardsCounterDate = logicalToday;
+        }
+        if (wasNew) {
+            this.newCardsStudiedToday++;
+        }
         touch(now);
     }
 
@@ -604,5 +830,22 @@ public final class Deck {
             throw new ValidationException(ErrorCode.DECK_NAME_EMPTY, "Deck name must not be null or blank");
         }
         return name.strip();
+    }
+
+    private static Integer validateDailyNewCardsLimit(Integer limit) {
+        if (limit != null && limit < 0) {
+            throw new IllegalArgumentException("dailyNewCardsLimit must not be negative, got: " + limit);
+        }
+        return limit;
+    }
+
+    private static int validateNewCardsStudiedToday(int studiedToday, LocalDate counterDate) {
+        if (studiedToday < 0) {
+            throw new IllegalArgumentException("newCardsStudiedToday must not be negative, got: " + studiedToday);
+        }
+        if (studiedToday > 0 && counterDate == null) {
+            throw new IllegalArgumentException("newCardsCounterDate must not be null when newCardsStudiedToday > 0");
+        }
+        return studiedToday;
     }
 }
