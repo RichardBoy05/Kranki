@@ -42,4 +42,39 @@ public final class StudyTimer {
         long headroom = Math.max(0L, MAX_CARD_MILLIS - accumulatedMillis);
         return accumulatedMillis + Math.min(delta, headroom);
     }
+
+    public void pause() {
+        if (!active || paused) {
+            return;
+        } else {
+            accumulatedMillis = computeTotalElapsedMillis();
+            paused = true;
+        }
+    }
+
+    public void resume() {
+        if (!active || !paused) {
+            return;
+        } else {
+            segmentStartMillis = clock.millis();
+            paused = false;
+        }
+    }
+
+    public long getcomputeTotalElapsedMillis() {
+        return computeTotalElapsedMillis();
+    }
+
+    public long consumeElapsedMillis() {
+        long elapsed = computeTotalElapsedMillis();
+        active = false;
+        paused = true;
+        accumulatedMillis = 0L;
+        segmentStartMillis = 0L;
+        return elapsed;
+    }
+
+    public boolean isPaused() {
+        return paused;
+    }
 }
