@@ -3,6 +3,8 @@ package it.unibg.kranki.db.config;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.Properties;
 
 /**
@@ -20,7 +22,8 @@ public class FirebaseConfig {
     private final String tokenUrl;
 
     /**
-     * Loads the Firebase configuration from {@code firebase.properties} on the classpath.
+     * Loads the Firebase configuration from {@code firebase.properties} on the
+     * classpath.
      */
     public FirebaseConfig() {
         Properties props = loadProperties(DEFAULT_PROPERTIES_FILE);
@@ -49,7 +52,7 @@ public class FirebaseConfig {
         // URI.create checks that the address is syntactically valid
         return URI.create(authUrl + "/accounts:signUp?key=" + apiKey);
     }
-    
+
     /**
      * Builds the Firebase Auth endpoint URI for signing in.
      *
@@ -60,21 +63,41 @@ public class FirebaseConfig {
     }
 
     /**
-     * Builds the Firebase Secure Token endpoint URI for refreshing an expired ID token.
+     * Builds the Firebase Secure Token endpoint URI for refreshing an expired ID
+     * token.
      *
      * @return the token refresh REST endpoint {@link URI}
      */
     public URI getRefreshTokenUri() {
         return URI.create(tokenUrl + "/token?key=" + apiKey);
     }
-    
-    /*
-     * Why static: used in constructors, static methods are guaranteed not to accidentally 
-     * read an object's field that has not yet been initialized.
+
+    /**
+     * Builds an authenticated Firebase Realtime Database REST endpoint URI for the
+     * given node path.
+     *
+     * @param nodePath relative database node path (e.g.
+     *                 {@code "users/<uid>/decksIndex"})
+     * @param idToken  valid Firebase ID token authenticating the request
+     * @return the complete RTDB REST endpoint {@link URI}
+     * 
+     *         Note: nodePath = data path inside the RTDB
      */
-    private static Properties loadProperties(String fileName) { 
+    public URI getRtdbUri(String nodePath, String idToken) {
+        String cleanPath = normalizeNodePath(nodePath);
+        String validToken = requireNonBlank(idToken, "idToken");
+        String encodedToken = URLEncoder.encode(validToken, StandardCharsets.UTF_8);
+        return URI.create(rtdbUrl + "/" + cleanPath + ".json?auth=" + encodedToken);
+    }
+
+    /*
+     * Why static: used in constructors, static methods are guaranteed not to
+     * accidentally read an object's field that has not yet been initialized.
+     */
+    private static Properties loadProperties(String fileName) {
         Properties props = new Properties();
-        // Search for firebase.properties in the classpath and open an InputStream to read them
+        // Search for firebase.properties in the classpath and open an InputStream to
+        // read them
         // try-catch automatically closes the InputStream even if an exception is thrown
         try (InputStream input = FirebaseConfig.class.getClassLoader().getResourceAsStream(fileName)) {
             // if the file doesn't exist, getResourceAsStream returns null
@@ -99,6 +122,23 @@ public class FirebaseConfig {
         String cleaned = requireNonBlank(value, propertyName);
         while (cleaned.endsWith("/")) {
             cleaned = cleaned.substring(0, cleaned.length() - 1);
+        }
+        return cleaned;
+    }
+
+    private static String normalizeNodePath(String nodePath) {
+        String cleaned = requireNonBlank(nodePath, "nodePath");
+        while (cleaned.startsWith("/")) {
+            cleaned = cleaned.substring(1);
+        }
+        while (cleaned.endsWith("/")) {
+            cleaned = cleaned.substring(0, cleaned.length() - 1);
+        }
+        if (cleaned.endsWith(".json")) {
+            cleaned = cleaned.substring(0, cleaned.length() - 5);
+        }
+        if (cleaned.isEmpty()) {
+            throw new IllegalArgumentException("nodePath must not be empty");
         }
         return cleaned;
     }
