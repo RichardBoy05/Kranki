@@ -71,6 +71,52 @@ public final class ShortcutRegistry {
     public static final KeyCombination MAIN_SETTINGS = new KeyCodeCombination(KeyCode.COMMA,
             KeyCombination.SHORTCUT_DOWN);
 
+    /** Exits the active study session back to the main workspace. */
+    public static final KeyCombination STUDY_EXIT = new KeyCodeCombination(KeyCode.ESCAPE);
+
+    /** Reveals the flashcard answer during a study session. */
+    public static final KeyCombination STUDY_SHOW_ANSWER = new KeyCodeCombination(KeyCode.SPACE);
+
+    /** Alternative key combination to reveal the flashcard answer. */
+    public static final KeyCombination STUDY_SHOW_ANSWER_ALT = new KeyCodeCombination(KeyCode.ENTER);
+
+    /** Rates the current flashcard as Again (1). */
+    public static final KeyCombination STUDY_RATE_AGAIN = new KeyCodeCombination(KeyCode.DIGIT1);
+
+    /** Rates the current flashcard as Hard (2). */
+    public static final KeyCombination STUDY_RATE_HARD = new KeyCodeCombination(KeyCode.DIGIT2);
+
+    /** Rates the current flashcard as Good (3). */
+    public static final KeyCombination STUDY_RATE_GOOD = new KeyCodeCombination(KeyCode.DIGIT3);
+
+    /** Rates the current flashcard as Easy (4). */
+    public static final KeyCombination STUDY_RATE_EASY = new KeyCodeCombination(KeyCode.DIGIT4);
+
+    /** Opens the card editor for the current flashcard during study. */
+    public static final KeyCombination STUDY_EDIT = new KeyCodeCombination(KeyCode.E);
+
+    /** Skips the current flashcard to the end of the active session queue. */
+    public static final KeyCombination STUDY_SKIP = new KeyCodeCombination(KeyCode.S);
+
+    /** Opens the quick flag selector during a study session. */
+    public static final KeyCombination STUDY_FLAG = new KeyCodeCombination(KeyCode.F);
+
+    /** Pauses or resumes the active study session. */
+    public static final KeyCombination STUDY_PAUSE = new KeyCodeCombination(KeyCode.P);
+
+    /** Buries the current flashcard for the rest of the logical day. */
+    public static final KeyCombination STUDY_BURY = new KeyCodeCombination(KeyCode.B, KeyCombination.SHORTCUT_DOWN);
+
+    /** Suspends the current flashcard until manually reactivated. */
+    public static final KeyCombination STUDY_SUSPEND = new KeyCodeCombination(KeyCode.S, KeyCombination.SHORTCUT_DOWN);
+
+    /** Opens the dialog to manually override the current flashcard's due date. */
+    public static final KeyCombination STUDY_SET_DUE_DATE = new KeyCodeCombination(KeyCode.D,
+            KeyCombination.SHORTCUT_DOWN);
+
+    /** Resets learning progress for the current flashcard. */
+    public static final KeyCombination STUDY_RESET = new KeyCodeCombination(KeyCode.R, KeyCombination.SHORTCUT_DOWN);
+
     private ShortcutRegistry() {
         // utility class
     }

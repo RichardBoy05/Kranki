@@ -49,7 +49,7 @@ public class KrankiApp extends Application {
         AuthService authService = new AuthService(authGateway);
         WorkspaceService workspaceService = new WorkspaceService(workspaceNotifier);
         DeckService deckService = new DeckService(workspaceNotifier);
-        StudyService studyService = new StudyService();
+        StudyService studyService = new StudyService(workspaceNotifier);
         SyncService syncService = new SyncService(workspaceNotifier);
 
         I18nManager i18nManager = new I18nManager();
