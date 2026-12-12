@@ -5,13 +5,17 @@ import java.util.Objects;
 
 /**
  * Lightweight metadata entry representing a deck (or a deleted-deck tombstone)
- * in the remote synchronization index.
- * Note: tombstone = marker in the remote DB signaling a deleted entry (deck).
+ * in the remote synchronization index. Note: tombstone = marker in the remote
+ * DB signaling a deleted entry (deck).
  *
- * @param deckId    unique identifier of the deck (must not be {@code null} or blank)
- * @param name      last known deck name (normalized to empty string if {@code null})
- * @param updatedAt timestamp of the last modification or deletion (must not be {@code null})
- * @param deleted   {@code true} if this entry represents a deleted deck tombstone
+ * @param deckId    unique identifier of the deck (must not be {@code null} or
+ *                  blank)
+ * @param name      last known deck name (normalized to empty string if
+ *                  {@code null})
+ * @param updatedAt timestamp of the last modification or deletion (must not be
+ *                  {@code null})
+ * @param deleted   {@code true} if this entry represents a deleted deck
+ *                  tombstone
  */
 public record RemoteDeckEntry(String deckId, String name, Instant updatedAt, boolean deleted) {
     /**
