@@ -97,9 +97,9 @@
 	-kranki-flag-orange: #F97316;
 	-kranki-flag-orange-bg: rgba(249, 115, 22, 0.16);
 	-kranki-flag-orange-border: rgba(249, 115, 22, 0.45);
-	-kranki-flag-green: #10B981;
-	-kranki-flag-green-bg: rgba(16, 185, 129, 0.16);
-	-kranki-flag-green-border: rgba(16, 185, 129, 0.45);
+	-kranki-flag-green: #39D353;
+	-kranki-flag-green-bg: rgba(57, 211, 83, 0.16);
+	-kranki-flag-green-border: rgba(57, 211, 83, 0.45);
 	-kranki-flag-blue: #38BDF8;
 	-kranki-flag-blue-bg: rgba(56, 189, 248, 0.16);
 	-kranki-flag-blue-border: rgba(56, 189, 248, 0.45);
@@ -1151,6 +1151,34 @@
     -fx-fill: -kranki-flag-fg;
 }
 
+.study-header .nav-btn {
+    -fx-padding: 6px 11px;
+}
+
+.study-header .icon-btn {
+    -fx-min-width: 32px;
+    -fx-min-height: 32px;
+    -fx-pref-width: 32px;
+    -fx-pref-height: 32px;
+    -fx-padding: 6px;
+}
+
+.icon-btn.deck-more-btn,
+.study-header .icon-btn.deck-more-btn {
+    -fx-padding: 0;
+}
+
+.icon-btn.deck-more-btn > .label {
+    -fx-padding: 0;
+    -fx-alignment: center;
+}
+
+.icon-btn.deck-more-btn > .arrow-button {
+    -fx-padding: 0;
+    -fx-min-width: 0;
+    -fx-pref-width: 0;
+    -fx-max-width: 0;
+}
 .study-card-shell {
     -fx-padding: 12px;
 }
@@ -1203,6 +1231,10 @@
     -fx-border-width: 1px 0 0 0;
 }
 
+.study-dock .primary-cta {
+    -fx-padding: 8px 18px;
+}
+
 .study-count-separator {
     -fx-font-size: 13px;
     -fx-font-weight: bold;
@@ -1219,7 +1251,7 @@
     -fx-border-width: 1.5px;
     -fx-background-radius: 10px;
     -fx-border-radius: 10px;
-    -fx-padding: 8px 14px;
+    -fx-padding: 7px 14px;
     -fx-cursor: hand;
 }
 
@@ -1265,10 +1297,4 @@
     -fx-font-size: 14px;
     -fx-font-weight: bold;
     -fx-text-fill: -kranki-rating-fg;
-}
-
-.rating-key {
-    -fx-font-size: 11px;
-    -fx-font-weight: bold;
-    -fx-text-fill: -color-fg-subtle;
 }

@@ -28,15 +28,17 @@ import javafx.util.Duration;
 public final class AnimationHelper {
 
     private static final String ENTRANCE_PLAYED_KEY = "kranki.animation.entrancePlayed";
+    private static final String HIDING_KEY = "kranki.animation.hiding";
 
     private static final double ENTRANCE_OFFSET_Y = 14.0;
     private static final Duration ENTRANCE_SETTLE_DELAY = Duration.millis(60);
     private static final Duration ENTRANCE_DURATION = Duration.millis(320);
-    private static final Duration FADE_REVEAL_DURATION = Duration.millis(150);
+    private static final Duration FADE_REVEAL_DURATION = Duration.millis(200);
     private static final Duration EXPAND_DURATION = Duration.millis(220);
 
     private static final Map<Region, Timeline> ACTIVE_TIMELINES = new WeakHashMap<>();
     private static final Map<Node, Animation> ACTIVE_FEEDBACK = new WeakHashMap<>();
+    private static final Map<Node, Animation> ACTIVE_FADES = new WeakHashMap<>();
 
     private AnimationHelper() {
         // utility class
@@ -71,8 +73,8 @@ public final class AnimationHelper {
     }
 
     /**
-     * Reveals a node with a short fade-in transition when it is not already
-     * visible. Leaves {@code managedProperty} untouched so callers may bind it.
+     * Reveals a node with a short fade-in transition when it is hidden or mid-hide.
+     * Leaves {@code managedProperty} untouched so callers may bind it.
      *
      * @param node target node to reveal
      */
@@ -80,13 +82,88 @@ public final class AnimationHelper {
         Objects.requireNonNull(node, "Node must not be null");
 
         boolean wasVisible = node.isVisible();
-        node.setVisible(true);
-        if (!wasVisible) {
-            FadeTransition fade = new FadeTransition(FADE_REVEAL_DURATION, node);
-            fade.setFromValue(0.0);
-            fade.setToValue(1.0);
-            fade.play();
+        boolean wasHiding = Boolean.TRUE.equals(node.getProperties().remove(HIDING_KEY));
+        if (wasVisible && !wasHiding) {
+            return;
         }
+        cancelActiveFade(node);
+        double startOpacity = (wasVisible && wasHiding) ? node.getOpacity() : 0.0;
+        node.setOpacity(startOpacity);
+        node.setVisible(true);
+
+        FadeTransition fade = new FadeTransition(FADE_REVEAL_DURATION, node);
+        fade.setFromValue(startOpacity);
+        fade.setToValue(1.0);
+        fade.setInterpolator(Interpolator.EASE_BOTH);
+        playTrackedFade(node, fade);
+    }
+
+    /**
+     * Hides a visible node with a fade-out transition, setting
+     * {@code visible=false} once complete. Leaves {@code managedProperty}
+     * untouched.
+     *
+     * @param node target node to hide
+     */
+    public static void hideWithFade(Node node) {
+        Objects.requireNonNull(node, "Node must not be null");
+
+        if (!node.isVisible()) {
+            node.getProperties().remove(HIDING_KEY);
+            cancelActiveFade(node);
+            return;
+        }
+        if (Boolean.TRUE.equals(node.getProperties().get(HIDING_KEY))) {
+            return;
+        }
+        cancelActiveFade(node);
+        node.getProperties().put(HIDING_KEY, Boolean.TRUE);
+
+        FadeTransition fade = new FadeTransition(FADE_REVEAL_DURATION, node);
+        fade.setFromValue(node.getOpacity());
+        fade.setToValue(0.0);
+        fade.setInterpolator(Interpolator.EASE_BOTH);
+        fade.setOnFinished(_ -> {
+            node.getProperties().remove(HIDING_KEY);
+            node.setVisible(false);
+            node.setOpacity(1.0);
+            ACTIVE_FADES.remove(node, fade);
+        });
+        ACTIVE_FADES.put(node, fade);
+        fade.play();
+    }
+
+    /**
+     * Immediately hides {@code node}, waits a brief settle frame window so the
+     * previous visual clears cleanly, applies {@code applyChange}, and fades the
+     * updated node back in.
+     *
+     * @param node        target node to replace
+     * @param applyChange callback applying the updated styles or content
+     */
+    public static void restartWithFade(Node node, Runnable applyChange) {
+        Objects.requireNonNull(node, "Node must not be null");
+        Objects.requireNonNull(applyChange, "Apply change callback must not be null");
+
+        node.getProperties().remove(HIDING_KEY);
+        cancelActiveFade(node);
+        node.setVisible(false);
+        node.setOpacity(0.0);
+
+        PauseTransition settleDelay = new PauseTransition(ENTRANCE_SETTLE_DELAY);
+        settleDelay.setOnFinished(_ -> {
+            applyChange.run();
+            node.setOpacity(0.0);
+            node.setVisible(true);
+
+            FadeTransition fadeIn = new FadeTransition(FADE_REVEAL_DURATION, node);
+            fadeIn.setFromValue(0.0);
+            fadeIn.setToValue(1.0);
+            fadeIn.setInterpolator(Interpolator.EASE_BOTH);
+            playTrackedFade(node, fadeIn);
+        });
+        ACTIVE_FADES.put(node, settleDelay);
+        settleDelay.play();
     }
 
     /**
@@ -331,5 +408,30 @@ public final class AnimationHelper {
         flameNode.setScaleX(1.0);
         flameNode.setScaleY(1.0);
         flameNode.setTranslateY(0.0);
+    }
+
+    /**
+     * Starts a fade animation and registers it in {@link #ACTIVE_FADES} for safe
+     * cancellation on rapid updates.
+     *
+     * @param node      animated target node
+     * @param animation transition to execute
+     */
+    private static void playTrackedFade(Node node, Animation animation) {
+        animation.setOnFinished(_ -> ACTIVE_FADES.remove(node, animation));
+        ACTIVE_FADES.put(node, animation);
+        animation.play();
+    }
+
+    /**
+     * Stops any active tracked fade animation on {@code node}.
+     *
+     * @param node target node
+     */
+    private static void cancelActiveFade(Node node) {
+        Animation active = ACTIVE_FADES.remove(node);
+        if (active != null) {
+            active.stop();
+        }
     }
 }

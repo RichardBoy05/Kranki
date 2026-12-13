@@ -36,6 +36,7 @@ public class StudyService {
     private final Deque<StudyCardView> activeQueue = new ArrayDeque<>();
     private int sessionReviewedCount;
     private boolean timerRunning;
+    private boolean answerRevealed;
 
     /**
      * Creates a study service publishing card state mutations through the shared
@@ -76,6 +77,7 @@ public class StudyService {
             activeQueue.clear();
             activeQueue.addAll(buildSmokeCardsForDeck(deckId));
             sessionReviewedCount = 0;
+            answerRevealed = false;
             timerRunning = true;
         }
         LOG.info("Started temporary test study session for deck {}", deckId);
@@ -107,21 +109,45 @@ public class StudyService {
     }
 
     /**
+     * Marks the answer side of the current flashcard as revealed in the active
+     * study session so that {@link #rateCurrentCard(ReviewRating)} may be invoked.
+     * Calling this method when already revealed is a safe no-op.
+     *
+     * @throws IllegalStateException if no active card is currently queued
+     */
+    public synchronized void revealAnswer() {
+        requireCurrentCard();
+        answerRevealed = true;
+    }
+
+    /**
      * Records a user evaluation for the active flashcard, stops and records its
      * effective study duration, persists updated progress, and advances the queue.
      *
      * @param rating subjective review rating selected by the user
      * @throws ValidationException   if the active card or deck is no longer valid
      * @throws StorageException      if persisting updated progress fails
-     * @throws IllegalStateException if no active card is currently queued
+     * @throws IllegalStateException if no active card is currently queued or the
+     *                               answer side has not been revealed yet
      */
     public void rateCurrentCard(ReviewRating rating) throws ValidationException, StorageException {
         Objects.requireNonNull(rating, "Review rating must not be null");
         StudyCardView rated;
         synchronized (this) {
             rated = requireCurrentCard();
+            if (!answerRevealed) {
+                throw new IllegalStateException("Cannot rate flashcard before revealing its back");
+            }
             activeQueue.removeFirst();
-            sessionReviewedCount++;
+            answerRevealed = false;
+            if (rating == ReviewRating.AGAIN) {
+                StudyCardView requeued = new StudyCardView(rated.cardId(), rated.deckId(), rated.deckName(),
+                        rated.examDeadline(), rated.question(), rated.answer(), rated.flag(), false,
+                        rated.remainingNewCount(), rated.remainingDueCount(), createDueCardIntervals());
+                activeQueue.addLast(requeued);
+            } else {
+                sessionReviewedCount++;
+            }
         }
         LOG.info("Rated card {} as {} (session reviewed={})", rated.cardId(), rating, sessionReviewedCount);
     }
@@ -139,6 +165,7 @@ public class StudyService {
             skipped = requireCurrentCard();
             activeQueue.removeFirst();
             activeQueue.addLast(skipped);
+            answerRevealed = false;
         }
         LOG.info("Skipped card {} to end of session queue", skipped.cardId());
     }
@@ -157,6 +184,7 @@ public class StudyService {
         synchronized (this) {
             buried = requireCurrentCard();
             activeQueue.removeFirst();
+            answerRevealed = false;
         }
         LOG.info("Buried card {} in deck {}", buried.cardId(), buried.deckId());
         notifier.notifyObservers(WorkspaceEventType.CARDS_CHANGED, buried.deckId());
@@ -176,6 +204,7 @@ public class StudyService {
         synchronized (this) {
             suspended = requireCurrentCard();
             activeQueue.removeFirst();
+            answerRevealed = false;
         }
         LOG.info("Suspended card {} in deck {}", suspended.cardId(), suspended.deckId());
         notifier.notifyObservers(WorkspaceEventType.CARDS_CHANGED, suspended.deckId());
@@ -227,6 +256,7 @@ public class StudyService {
             if (dueDate.isAfter(LocalDate.now())) {
                 activeQueue.removeFirst();
             }
+            answerRevealed = false;
         }
         LOG.info("Set due date {} on card {} in deck {}", dueDate, current.cardId(), current.deckId());
         notifier.notifyObservers(WorkspaceEventType.CARDS_CHANGED, current.deckId());
@@ -250,16 +280,17 @@ public class StudyService {
                     current.examDeadline(), current.question(), current.answer(), current.flag(), true,
                     current.remainingNewCount(), current.remainingDueCount(), createNewCardIntervals());
             activeQueue.addFirst(resetCard);
+            answerRevealed = false;
         }
         LOG.info("Reset learning progress for card {} in deck {}", resetCard.cardId(), resetCard.deckId());
         notifier.notifyObservers(WorkspaceEventType.CARDS_CHANGED, resetCard.deckId());
     }
 
     /**
-     * Returns the number of cards rated during the most recently started study
-     * session.
+     * Returns the number of cards rated positively during the most recently started
+     * study session.
      *
-     * @return count of rated cards in the session
+     * @return count of completed cards in the session
      */
     public synchronized int getSessionReviewedCount() {
         return sessionReviewedCount;
@@ -294,6 +325,7 @@ public class StudyService {
     public synchronized void endSession() {
         if (!activeQueue.isEmpty() || timerRunning) {
             activeQueue.clear();
+            answerRevealed = false;
             timerRunning = false;
             LOG.info("Ended study session (reviewed={})", sessionReviewedCount);
         }
@@ -312,24 +344,32 @@ public class StudyService {
             return List.of(new StudyCardView("card-algo-1", deckId, "Algoritmi e Strutture Dati", null,
                     "Qual e' la complessita' nel caso medio di **QuickSort**?",
                     "Caso medio: $O(n \\log n)$, spazio ausiliario $O(\\log n)$.\n\n```java\nint pivot = partition(arr, low, high);\n```",
-                    CardFlag.BLUE, false, 1, 2, createDueCardIntervals()),
+                    CardFlag.BLUE, false, 2, 2, createDueCardIntervals()),
                     new StudyCardView("card-algo-2", deckId, "Algoritmi e Strutture Dati", null,
                             "Ogni nodo ha chiave $\\le$ di quelle dei suoi figli", "Invariante di un **Min-Heap**",
-                            CardFlag.NONE, false, 1, 1, createDueCardIntervals()),
+                            CardFlag.RED, false, 2, 1, createDueCardIntervals()),
                     new StudyCardView("card-algo-3", deckId, "Algoritmi e Strutture Dati", null,
                             "Elenca le principali proprieta' di un grafo aciclico diretto (**DAG**).", "",
-                            CardFlag.ORANGE, true, 1, 0, createNewCardIntervals()));
+                            CardFlag.NONE, true, 2, 0, createNewCardIntervals()),
+                    new StudyCardView("card-algo-4", deckId, "Algoritmi e Strutture Dati", null,
+                            "Qual e' la complessita' della ricerca binaria su un array ordinato?",
+                            "$O(\\log n)$ nel caso peggiore e medio.", CardFlag.ORANGE, true, 1, 0,
+                            createNewCardIntervals()));
         }
         if ("deck-ingegneria".equals(deckId)) {
             LocalDate examDate = LocalDate.now().plusDays(5);
             return List.of(new StudyCardView("card-ing-1", deckId, "Ingegneria del Software", examDate,
                     "Che cos'e' la **Legge di Demetra**?",
                     "Un modulo dovrebbe comunicare **solo con i suoi collaboratori diretti**, evitando catene come `a.getB().getC().doX()`.",
-                    CardFlag.GREEN, false, 1, 1, createDueCardIntervals()),
+                    CardFlag.GREEN, false, 2, 1, createDueCardIntervals()),
                     new StudyCardView("card-ing-2", deckId, "Ingegneria del Software", examDate,
                             "Come si calcola la metrica di instabilita' di Martin $I$ per un package?",
                             "$$I = \\frac{C_e}{C_e + C_a} \\in [0, 1]$$\n\n- $C_e$: accoppiamento efferente\n- $C_a$: accoppiamento afferente",
-                            CardFlag.NONE, true, 1, 0, createNewCardIntervals()));
+                            CardFlag.TURQUOISE, true, 2, 0, createNewCardIntervals()),
+                    new StudyCardView("card-ing-3", deckId, "Ingegneria del Software", examDate,
+                            "Che differenza c'e' tra **coesione** e **accoppiamento**?",
+                            "- **Coesione:** forza del legame interno tra elementi dello stesso modulo (da massimizzare).\n- **Accoppiamento:** forza delle dipendenze tra moduli distinti (da minimizzare).",
+                            CardFlag.PURPLE, true, 1, 0, createNewCardIntervals()));
         }
         return List.of(new StudyCardView("smoke-card-1", deckId, "Smoke Test Deck", null,
                 "Carta di prova per il mazzo `" + deckId + "`", "Risposta di prova con formula $E = mc^2$.",
@@ -338,16 +378,16 @@ public class StudyService {
 
     private static Map<ReviewRating, Duration> createNewCardIntervals() {
         Map<ReviewRating, Duration> map = new EnumMap<>(ReviewRating.class);
-        map.put(ReviewRating.AGAIN, Duration.ofMinutes(1));
-        map.put(ReviewRating.HARD, Duration.ofMinutes(10));
-        map.put(ReviewRating.GOOD, Duration.ofDays(1));
+        map.put(ReviewRating.AGAIN, Duration.ZERO);
+        map.put(ReviewRating.HARD, Duration.ofDays(1));
+        map.put(ReviewRating.GOOD, Duration.ofDays(2));
         map.put(ReviewRating.EASY, Duration.ofDays(4));
         return Map.copyOf(map);
     }
 
     private static Map<ReviewRating, Duration> createDueCardIntervals() {
         Map<ReviewRating, Duration> map = new EnumMap<>(ReviewRating.class);
-        map.put(ReviewRating.AGAIN, Duration.ofMinutes(10));
+        map.put(ReviewRating.AGAIN, Duration.ZERO);
         map.put(ReviewRating.HARD, Duration.ofDays(2));
         map.put(ReviewRating.GOOD, Duration.ofDays(5));
         map.put(ReviewRating.EASY, Duration.ofDays(12));

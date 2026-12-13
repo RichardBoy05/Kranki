@@ -33,10 +33,12 @@ import it.unibg.kranki.ui.navigation.Navigator;
 import it.unibg.kranki.ui.navigation.Screen;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.geometry.Bounds;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuButton;
 import javafx.scene.control.MenuItem;
@@ -171,10 +173,8 @@ public class StudySessionController implements WorkspaceObserver {
     @FXML
     private Label easyIntervalLabel;
 
-    @FXML
-    private Label shortcutHintLabel;
-
     private StudyCardView currentCard;
+    private CardFlag displayedFlag = CardFlag.NONE;
     private boolean answerRevealed;
     private boolean webViewShowingAnswer;
     private boolean manuallyPaused;
@@ -196,9 +196,10 @@ public class StudySessionController implements WorkspaceObserver {
 
     @FXML
     private void initialize() {
-        bindManagedVisibility(examBadgeLabel, flagBadge, pauseOverlay, showAnswerBox, ratingBox);
+        bindManagedVisibility(examBadgeLabel, flagBadge, pauseOverlay);
         populateFlagMenu();
         configureTooltipsAndMenuTexts();
+        configureMoreActionsPopupAlignment();
         registerShortcuts();
         attachLifecycleListeners();
         setManuallyPaused(false);
@@ -206,7 +207,7 @@ public class StudySessionController implements WorkspaceObserver {
 
         Optional<StudyCardView> initialCard = studyService.getCurrentCard();
         if (initialCard.isPresent()) {
-            displayCard(initialCard.get(), false);
+            displayCard(initialCard.get(), false, false);
         } else {
             LOG.warn("Study session screen opened without an active card in queue; returning to Main");
             sessionFinished = true;
@@ -255,6 +256,7 @@ public class StudySessionController implements WorkspaceObserver {
         }
         try {
             studyService.buryCurrentCard();
+            setAnswerRevealed(false);
         } catch (ValidationException | StorageException e) {
             LOG.warn("Failed to bury current flashcard", e);
             DialogHelper.showError(root, resources, e);
@@ -268,6 +270,7 @@ public class StudySessionController implements WorkspaceObserver {
         }
         try {
             studyService.suspendCurrentCard();
+            setAnswerRevealed(false);
         } catch (ValidationException | StorageException e) {
             LOG.warn("Failed to suspend current flashcard", e);
             DialogHelper.showError(root, resources, e);
@@ -286,6 +289,7 @@ public class StudySessionController implements WorkspaceObserver {
         }
         try {
             studyService.setCurrentCardDueDate(chosenDate.get());
+            setAnswerRevealed(false);
         } catch (ValidationException | StorageException e) {
             LOG.warn("Failed to override card due date to {}", chosenDate.get(), e);
             DialogHelper.showError(root, resources, e);
@@ -328,8 +332,9 @@ public class StudySessionController implements WorkspaceObserver {
     @FXML
     private void handleShowAnswer() {
         if (!manuallyPaused && !sessionFinished && currentCard != null && !answerRevealed) {
+            studyService.revealAnswer();
             setAnswerRevealed(true);
-            renderCardWebView(currentCard, true);
+            renderCardWebView(currentCard, true, true);
         }
     }
 
@@ -392,7 +397,7 @@ public class StudySessionController implements WorkspaceObserver {
         StudyCardView next = nextOpt.get();
         boolean sameCard = currentCard != null && currentCard.cardId().equals(next.cardId());
         boolean targetRevealed = preserveRevealOnSameCard && sameCard && answerRevealed;
-        displayCard(next, targetRevealed);
+        displayCard(next, targetRevealed, true);
     }
 
     /**
@@ -401,15 +406,16 @@ public class StudySessionController implements WorkspaceObserver {
      * @param card     card snapshot to display
      * @param revealed {@code true} to show both question and answer sides,
      *                 {@code false} for question only
+     * @param animate  {@code true} to animate card content and flag transitions
      */
-    private void displayCard(StudyCardView card, boolean revealed) {
+    private void displayCard(StudyCardView card, boolean revealed, boolean animate) {
         this.currentCard = card;
         applyDeckHeader(card);
-        applyFlagBadge(card.flag());
+        applyFlagBadge(card.flag(), animate);
         updateQueueCounters(card);
         updateRatingIntervals(card);
         setAnswerRevealed(revealed);
-        renderCardWebView(card, revealed);
+        renderCardWebView(card, revealed, animate);
     }
 
     /**
@@ -430,7 +436,7 @@ public class StudySessionController implements WorkspaceObserver {
         StudyCardView updated = updatedOpt.get();
         boolean sameCard = currentCard != null && currentCard.cardId().equals(updated.cardId());
         if (!sameCard) {
-            displayCard(updated, false);
+            displayCard(updated, false, true);
             return;
         }
 
@@ -438,11 +444,12 @@ public class StudySessionController implements WorkspaceObserver {
                 || !currentCard.answer().equals(updated.answer());
         this.currentCard = updated;
         applyDeckHeader(updated);
-        applyFlagBadge(updated.flag());
+        applyFlagBadge(updated.flag(), true);
         updateQueueCounters(updated);
         updateRatingIntervals(updated);
         if (contentChanged || webViewShowingAnswer != answerRevealed) {
-            renderCardWebView(updated, answerRevealed);
+            boolean animateFlipBack = !contentChanged && webViewShowingAnswer && !answerRevealed;
+            renderCardWebView(updated, answerRevealed, animateFlipBack);
         }
     }
 
@@ -567,8 +574,8 @@ public class StudySessionController implements WorkspaceObserver {
     }
 
     /**
-     * Installs localized tooltips and shortcut hints across toolbar controls and
-     * overflow menu items.
+     * Installs localized tooltips and shortcut hints across toolbar, rating,
+     * overflow menu, and pause controls.
      */
     private void configureTooltipsAndMenuTexts() {
         Tooltip.install(backButton, new Tooltip(ShortcutRegistry
@@ -586,6 +593,11 @@ public class StudySessionController implements WorkspaceObserver {
         Tooltip.install(showAnswerButton, new Tooltip(ShortcutRegistry.STUDY_SHOW_ANSWER.getDisplayText() + " / "
                 + ShortcutRegistry.STUDY_SHOW_ANSWER_ALT.getDisplayText()));
 
+        Tooltip.install(againButton, new Tooltip(ShortcutRegistry.STUDY_RATE_AGAIN.getDisplayText()));
+        Tooltip.install(hardButton, new Tooltip(ShortcutRegistry.STUDY_RATE_HARD.getDisplayText()));
+        Tooltip.install(goodButton, new Tooltip(ShortcutRegistry.STUDY_RATE_GOOD.getDisplayText()));
+        Tooltip.install(easyButton, new Tooltip(ShortcutRegistry.STUDY_RATE_EASY.getDisplayText()));
+
         buryMenuItem.setText(
                 ShortcutRegistry.withShortcut(resources.getString("study.action.bury"), ShortcutRegistry.STUDY_BURY));
         suspendMenuItem.setText(ShortcutRegistry.withShortcut(resources.getString("study.action.suspend"),
@@ -596,6 +608,28 @@ public class StudySessionController implements WorkspaceObserver {
                 ShortcutRegistry.withShortcut(resources.getString("study.action.reset"), ShortcutRegistry.STUDY_RESET));
         resumeButton.setText(
                 ShortcutRegistry.withShortcut(resources.getString("study.pause.resume"), ShortcutRegistry.STUDY_PAUSE));
+    }
+
+    /**
+     * Aligns the overflow actions popup flush with the right edge of its trigger
+     * button so it stays well clear of the window's right border.
+     */
+    private void configureMoreActionsPopupAlignment() {
+        moreActionsMenuButton.showingProperty().addListener((_, _, showing) -> {
+            if (!Boolean.TRUE.equals(showing) || moreActionsMenuButton.getItems().isEmpty()) {
+                return;
+            }
+            ContextMenu popup = moreActionsMenuButton.getItems().getFirst().getParentPopup();
+            if (popup == null) {
+                return;
+            }
+            Platform.runLater(() -> {
+                Bounds bounds = moreActionsMenuButton.localToScreen(moreActionsMenuButton.getBoundsInLocal());
+                if (popup.isShowing() && bounds != null) {
+                    popup.setX(bounds.getMaxX() - popup.getWidth());
+                }
+            });
+        });
     }
 
     /**
@@ -657,19 +691,47 @@ public class StudySessionController implements WorkspaceObserver {
     }
 
     /**
-     * Updates the floating top-right flag pill on the card surface.
+     * Updates the floating top-right flag pill on the card surface, fading in newly
+     * displayed or replaced flags and fading out when cleared.
      *
-     * @param flag active flag for the current flashcard
+     * @param flag    active flag for the current flashcard
+     * @param animate {@code true} to animate state transitions
      */
-    private void applyFlagBadge(CardFlag flag) {
-        flagBadge.getStyleClass().removeIf(style -> style.startsWith("flag-"));
-        if (flag == null || flag == CardFlag.NONE) {
-            flagBadge.setVisible(false);
+    private void applyFlagBadge(CardFlag flag, boolean animate) {
+        CardFlag targetFlag = flag == null ? CardFlag.NONE : flag;
+        if (displayedFlag == targetFlag) {
             return;
         }
-        flagBadge.getStyleClass().add(flagStyleClass(flag));
-        flagBadgeLabel.setText(resolveFlagLabel(flag));
-        flagBadge.setVisible(true);
+        CardFlag previousFlag = displayedFlag;
+        displayedFlag = targetFlag;
+
+        if (!animate) {
+            updateFlagBadgeVisuals(targetFlag);
+            flagBadge.setVisible(targetFlag != CardFlag.NONE);
+            return;
+        }
+        if (targetFlag == CardFlag.NONE) {
+            AnimationHelper.hideWithFade(flagBadge);
+        } else if (previousFlag == CardFlag.NONE) {
+            updateFlagBadgeVisuals(targetFlag);
+            AnimationHelper.showWithFade(flagBadge);
+        } else {
+            AnimationHelper.restartWithFade(flagBadge, () -> updateFlagBadgeVisuals(targetFlag));
+        }
+    }
+
+    /**
+     * Applies the CSS color class and localized text for a non-empty
+     * {@link CardFlag} onto the floating badge.
+     *
+     * @param flag active non-none flag
+     */
+    private void updateFlagBadgeVisuals(CardFlag flag) {
+        flagBadge.getStyleClass().removeIf(style -> style.startsWith("flag-"));
+        if (flag != CardFlag.NONE) {
+            flagBadge.getStyleClass().add(flagStyleClass(flag));
+            flagBadgeLabel.setText(resolveFlagLabel(flag));
+        }
     }
 
     /**
@@ -703,7 +765,7 @@ public class StudySessionController implements WorkspaceObserver {
     }
 
     /**
-     * Populates the next-review interval preview labels above the four rating
+     * Populates the next-review interval preview labels beneath the four rating
      * buttons.
      *
      * @param card active study card snapshot
@@ -720,21 +782,13 @@ public class StudySessionController implements WorkspaceObserver {
      * Formats a review interval {@link Duration} into a localized compact string.
      *
      * @param duration projected review interval
-     * @return localized interval text (e.g., {@code "< 1 min"}, {@code "4 d"})
+     * @return localized interval text (e.g., {@code "In sessione"}, {@code "4 g"})
      */
     private String formatInterval(Duration duration) {
-        long totalMinutes = duration.toMinutes();
-        if (totalMinutes < 1) {
-            return resources.getString("study.interval.less_than_minute");
-        }
-        if (totalMinutes < 60) {
-            return MessageFormat.format(resources.getString("study.interval.minutes"), totalMinutes);
-        }
-        long totalHours = duration.toHours();
-        if (totalHours < 24) {
-            return MessageFormat.format(resources.getString("study.interval.hours"), totalHours);
-        }
         long totalDays = duration.toDays();
+        if (totalDays <= 0) {
+            return resources.getString("study.interval.same_session");
+        }
         if (totalDays < 30) {
             return MessageFormat.format(resources.getString("study.interval.days"), totalDays);
         }
@@ -754,52 +808,60 @@ public class StudySessionController implements WorkspaceObserver {
      *
      * @param card     active study card snapshot
      * @param revealed {@code true} to render both sides and scroll to the answer
+     * @param animate  {@code true} to play a synchronized 200ms reveal fade-in
      */
-    private void renderCardWebView(StudyCardView card, boolean revealed) {
+    private void renderCardWebView(StudyCardView card, boolean revealed, boolean animate) {
         String emptyText = resources.getString("study.section.empty");
         String questionHeading = resources.getString("study.section.question");
         if (!revealed) {
-            MarkdownLatexRenderer.renderSingleSide(cardWebView, questionHeading, card.question(), emptyText);
+            MarkdownLatexRenderer.renderSingleSide(cardWebView, questionHeading, card.question(), emptyText, animate);
         } else {
             String answerHeading = resources.getString("study.section.answer");
             MarkdownLatexRenderer.renderTwoSides(cardWebView, questionHeading, card.question(), answerHeading,
-                    card.answer(), null, emptyText, true);
+                    card.answer(), null, emptyText, true, animate);
         }
         this.webViewShowingAnswer = revealed;
     }
 
     /**
-     * Switches bottom action controls and shortcut hint between question and
-     * revealed-answer states.
+     * Switches bottom action controls between question and revealed-answer states
+     * without altering the enclosing container height.
      *
      * @param revealed {@code true} when both card sides and ratings are visible
      */
     private void setAnswerRevealed(boolean revealed) {
         this.answerRevealed = revealed;
         showAnswerBox.setVisible(!revealed);
-        ratingBox.setVisible(revealed);
-        updateShortcutHint(revealed);
+        if (revealed) {
+            AnimationHelper.showWithFade(ratingBox);
+        } else {
+            ratingBox.setVisible(false);
+        }
     }
 
     /**
-     * Toggles the manual pause overlay, disables card-specific actions while
-     * paused, and synchronizes the study timer accordingly.
+     * Toggles the manual pause overlay with a smooth fade transition, disables
+     * card-specific actions while paused, and synchronizes the study timer.
      *
      * @param paused {@code true} to pause the session and hide the card
      */
     private void setManuallyPaused(boolean paused) {
         this.manuallyPaused = paused;
-        pauseOverlay.setVisible(paused);
+        pauseOverlay.setMouseTransparent(!paused);
         if (paused) {
             studyService.pauseTimer();
             AnimationHelper.showWithFade(pauseOverlay);
-        } else if (isWindowFocused()) {
-            studyService.resumeTimer();
+        } else {
+            AnimationHelper.hideWithFade(pauseOverlay);
+            if (isWindowFocused()) {
+                studyService.resumeTimer();
+            }
         }
         flagMenuButton.setDisable(paused);
         editButton.setDisable(paused);
         skipButton.setDisable(paused);
         moreActionsMenuButton.setDisable(paused);
+        countersBox.setDisable(paused);
         showAnswerButton.setDisable(paused);
         ratingBox.setDisable(paused);
     }
@@ -813,25 +875,6 @@ public class StudySessionController implements WorkspaceObserver {
         Scene scene = root.getScene();
         Window window = scene == null ? null : scene.getWindow();
         return window != null && window.isFocused();
-    }
-
-    /**
-     * Updates the bottom shortcut hint line for the current study phase.
-     *
-     * @param revealed {@code true} when answer ratings are active
-     */
-    private void updateShortcutHint(boolean revealed) {
-        String patternKey = revealed ? "study.hint.answer" : "study.hint.question";
-        String hint = revealed ? MessageFormat.format(resources.getString(patternKey),
-                ShortcutRegistry.STUDY_RATE_AGAIN.getDisplayText(), ShortcutRegistry.STUDY_RATE_EASY.getDisplayText(),
-                ShortcutRegistry.STUDY_SKIP.getDisplayText(), ShortcutRegistry.STUDY_EDIT.getDisplayText(),
-                ShortcutRegistry.STUDY_PAUSE.getDisplayText(), ShortcutRegistry.STUDY_EXIT.getDisplayText())
-                : MessageFormat.format(resources.getString(patternKey),
-                        ShortcutRegistry.STUDY_SHOW_ANSWER.getDisplayText(),
-                        ShortcutRegistry.STUDY_SHOW_ANSWER_ALT.getDisplayText(),
-                        ShortcutRegistry.STUDY_SKIP.getDisplayText(), ShortcutRegistry.STUDY_EDIT.getDisplayText(),
-                        ShortcutRegistry.STUDY_PAUSE.getDisplayText(), ShortcutRegistry.STUDY_EXIT.getDisplayText());
-        shortcutHintLabel.setText(hint);
     }
 
     /**

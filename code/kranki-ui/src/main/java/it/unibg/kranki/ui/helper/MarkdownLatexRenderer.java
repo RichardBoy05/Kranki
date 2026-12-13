@@ -82,8 +82,8 @@ public final class MarkdownLatexRenderer {
     }
 
     /**
-     * Renders a single card side inside the target {@link WebView} (e.g., the
-     * question face before revealing the answer during a study session).
+     * Renders a single card side inside the target {@link WebView} without reveal
+     * animation.
      *
      * @param webView           target WebView component
      * @param sectionLabel      localized section heading
@@ -93,12 +93,54 @@ public final class MarkdownLatexRenderer {
      */
     public static void renderSingleSide(WebView webView, String sectionLabel, String markdownSource,
             String emptyFallbackText) {
+        renderSingleSide(webView, sectionLabel, markdownSource, emptyFallbackText, false);
+    }
+
+    /**
+     * Renders a single card side inside the target {@link WebView} (e.g., the
+     * question face before revealing the answer during a study session).
+     *
+     * @param webView           target WebView component
+     * @param sectionLabel      localized section heading
+     * @param markdownSource    raw Markdown/LaTeX content for the section
+     * @param emptyFallbackText localized placeholder shown when the content is
+     *                          blank
+     * @param animateReveal     {@code true} to play a subtle fade-in on the
+     *                          rendered section
+     */
+    public static void renderSingleSide(WebView webView, String sectionLabel, String markdownSource,
+            String emptyFallbackText, boolean animateReveal) {
         Objects.requireNonNull(webView, "WebView must not be null");
         Objects.requireNonNull(sectionLabel, "Section label must not be null");
         Objects.requireNonNull(emptyFallbackText, "Empty fallback text must not be null");
 
-        String bodyHtml = buildSectionHtml(SECTION_TOP_ID, sectionLabel, null, markdownSource, emptyFallbackText);
+        String bodyHtml = buildSectionHtml(SECTION_TOP_ID, sectionLabel, null, markdownSource, emptyFallbackText,
+                animateReveal);
         renderBodyHtml(webView, bodyHtml, null);
+    }
+
+    /**
+     * Renders two card sections separated by a divider inside the target
+     * {@link WebView} without reveal animation.
+     *
+     * @param webView               target WebView component
+     * @param topLabel              localized heading for the top section
+     * @param topMarkdown           raw Markdown/LaTeX content for the top section
+     * @param bottomLabel           localized heading for the bottom section
+     * @param bottomMarkdown        raw Markdown/LaTeX content for the bottom
+     *                              section
+     * @param badgeText             optional badge displayed alongside the top
+     *                              heading, or {@code null}
+     * @param emptyFallbackText     localized placeholder for empty sections or when
+     *                              both sides are blank
+     * @param scrollToBottomSection {@code true} to scroll the bottom section into
+     *                              view at its start, {@code false} to scroll to
+     *                              the top
+     */
+    public static void renderTwoSides(WebView webView, String topLabel, String topMarkdown, String bottomLabel,
+            String bottomMarkdown, String badgeText, String emptyFallbackText, boolean scrollToBottomSection) {
+        renderTwoSides(webView, topLabel, topMarkdown, bottomLabel, bottomMarkdown, badgeText, emptyFallbackText,
+                scrollToBottomSection, false);
     }
 
     /**
@@ -118,9 +160,13 @@ public final class MarkdownLatexRenderer {
      * @param scrollToBottomSection {@code true} to scroll the bottom section into
      *                              view at its start, {@code false} to scroll to
      *                              the top
+     * @param animateBottomReveal   {@code true} to fade in the divider and bottom
+     *                              answer section while keeping the top section
+     *                              steady
      */
     public static void renderTwoSides(WebView webView, String topLabel, String topMarkdown, String bottomLabel,
-            String bottomMarkdown, String badgeText, String emptyFallbackText, boolean scrollToBottomSection) {
+            String bottomMarkdown, String badgeText, String emptyFallbackText, boolean scrollToBottomSection,
+            boolean animateBottomReveal) {
         Objects.requireNonNull(webView, "WebView must not be null");
         Objects.requireNonNull(topLabel, "Top label must not be null");
         Objects.requireNonNull(bottomLabel, "Bottom label must not be null");
@@ -135,9 +181,11 @@ public final class MarkdownLatexRenderer {
         }
 
         StringBuilder body = new StringBuilder();
-        body.append(buildSectionHtml(SECTION_TOP_ID, topLabel, badgeText, topMarkdown, emptyFallbackText));
-        body.append("<hr class=\"section-divider\" />");
-        body.append(buildSectionHtml(SECTION_BOTTOM_ID, bottomLabel, null, bottomMarkdown, emptyFallbackText));
+        body.append(buildSectionHtml(SECTION_TOP_ID, topLabel, badgeText, topMarkdown, emptyFallbackText, false));
+        body.append(animateBottomReveal ? "<hr class=\"section-divider reveal-animate\" />"
+                : "<hr class=\"section-divider\" />");
+        body.append(buildSectionHtml(SECTION_BOTTOM_ID, bottomLabel, null, bottomMarkdown, emptyFallbackText,
+                animateBottomReveal));
 
         String scrollTargetId = scrollToBottomSection ? SECTION_BOTTOM_ID : null;
         renderBodyHtml(webView, body.toString(), scrollTargetId);
@@ -151,12 +199,14 @@ public final class MarkdownLatexRenderer {
      * @param badgeText         optional pill badge text, or {@code null}
      * @param markdownSource    raw Markdown/LaTeX content
      * @param emptyFallbackText localized text rendered when content is blank
+     * @param animateReveal     {@code true} to attach the reveal fade-in class
      * @return rendered HTML block for the section
      */
     private static String buildSectionHtml(String sectionId, String label, String badgeText, String markdownSource,
-            String emptyFallbackText) {
+            String emptyFallbackText, boolean animateReveal) {
         StringBuilder section = new StringBuilder();
-        section.append("<section id=\"").append(sectionId).append("\" class=\"card-section\">");
+        section.append("<section id=\"").append(sectionId).append("\" class=\"card-section")
+                .append(animateReveal ? " reveal-animate" : "").append("\">");
         section.append("<div class=\"section-header\">");
         section.append("<span class=\"section-label\">").append(escapeHtmlText(label)).append("</span>");
         if (badgeText != null && !badgeText.isBlank()) {
