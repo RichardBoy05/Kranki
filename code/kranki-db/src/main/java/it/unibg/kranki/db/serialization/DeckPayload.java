@@ -1,5 +1,19 @@
 package it.unibg.kranki.db.serialization;
 
-public record DeckPayload() {
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
+/**
+ * JSON serialization schema for {@link it.unibg.kranki.core.model.Deck}.
+ */
+record DeckPayload(String id, String name, Instant updatedAt, Instant lastSyncedAt, LocalDate examDeadline,
+        Map<String, CardPayload> cards) {
+
+    DeckPayload {
+        // Firebase RTDB omits empty maps from JSON, so null must become an empty Map
+        cards = (cards == null) ? Map.of() : Collections.unmodifiableMap(new LinkedHashMap<>(cards));
+    }
 }

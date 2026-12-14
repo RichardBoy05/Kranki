@@ -12,6 +12,10 @@ public class LocalConfig {
 
     private static final String SESSION_FILE_NAME = "session.json";
     private static final String USERS_DIR_NAME = "users";
+    private static final String DECKS_DIR_NAME = "decks";
+    private static final String DECKS_INDEX_FILE_NAME = "decksIndex.json";
+    private static final String META_FILE_NAME = "meta.json";
+    private static final String JSON_EXTENSION = ".json";
     private final Path rootDirectory;
     private String activeUid;
 
@@ -42,7 +46,7 @@ public class LocalConfig {
      */
     public LocalConfig(Path rootDirectory, String uid) {
         this(rootDirectory);
-        this.activeUid = validateUid(uid);
+        this.activeUid = validateIdentifier(uid, "uid");
     }
 
     /**
@@ -51,7 +55,7 @@ public class LocalConfig {
      * @param uid the non-blank user identifier
      */
     public void setActiveUid(String uid) {
-        this.activeUid = validateUid(uid);
+        this.activeUid = validateIdentifier(uid, "uid");
     }
 
     /**
@@ -93,10 +97,60 @@ public class LocalConfig {
         return rootDirectory.resolve(USERS_DIR_NAME).resolve(getActiveUid());
     }
 
-    private static String validateUid(String uid) {
-        if (uid == null || uid.isBlank()) {
-            throw new IllegalArgumentException("uid must not be null or blank");
+    private static String validateIdentifier(String value, String fieldName) {
+        if (value == null || value.isBlank()) {
+            throw new IllegalArgumentException(fieldName + " must not be null or blank");
         }
-        return uid.trim();
+        String trimmed = value.trim();
+        if (trimmed.contains("/") || trimmed.contains("\\") || trimmed.contains("..")) {
+            throw new IllegalArgumentException(fieldName + " contains invalid path characters");
+        }
+        return trimmed;
+    }
+
+    /**
+     * Returns the directory containing individual deck JSON files for the active
+     * user.
+     *
+     * @return the {@link Path} to {@code users/<activeUid>/decks}
+     * @throws IllegalStateException if no user session is currently active
+     */
+    public Path getDecksDirectory() {
+        return getUserDirectory().resolve(DECKS_DIR_NAME);
+    }
+
+    /**
+     * Returns the JSON file path for a specific deck belonging to the active user.
+     *
+     * @param deckId unique identifier of the deck (must not be {@code null}, blank,
+     *               or contain path separators)
+     * @return the {@link Path} to {@code users/<activeUid>/decks/<deckId>.json}
+     * @throws IllegalStateException    if no user session is currently active
+     * @throws IllegalArgumentException if {@code deckId} is invalid
+     */
+    public Path getDeckFile(String deckId) {
+        String safeId = validateIdentifier(deckId, "deckId");
+        return getDecksDirectory().resolve(safeId + JSON_EXTENSION);
+    }
+
+    /**
+     * Returns the path to the active user's local deck index file (including
+     * deletion tombstones).
+     *
+     * @return the {@link Path} to {@code users/<activeUid>/decksIndex.json}
+     * @throws IllegalStateException if no user session is currently active
+     */
+    public Path getDecksIndexFile() {
+        return getUserDirectory().resolve(DECKS_INDEX_FILE_NAME);
+    }
+
+    /**
+     * Returns the path to the active user's metadata file (preferences).
+     *
+     * @return the {@link Path} to {@code users/<activeUid>/meta.json}
+     * @throws IllegalStateException if no user session is currently active
+     */
+    public Path getMetaFile() {
+        return getUserDirectory().resolve(META_FILE_NAME);
     }
 }
