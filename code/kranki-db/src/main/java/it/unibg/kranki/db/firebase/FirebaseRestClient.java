@@ -14,11 +14,14 @@ import java.util.Objects;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+
 import com.google.gson.Gson;
 import com.google.gson.JsonSyntaxException;
 import com.google.gson.annotations.SerializedName;
+
 import it.unibg.kranki.core.exception.AuthException;
 import it.unibg.kranki.core.exception.ErrorCode;
+import it.unibg.kranki.core.exception.SyncException;
 import it.unibg.kranki.db.config.FirebaseConfig;
 
 /**
@@ -33,6 +36,8 @@ public class FirebaseRestClient {
     private static final long TOKEN_REFRESH_MARGIN_SECONDS = 60; 
     private static final int HTTP_OK = 200;
     private static final int HTTP_SERVER_ERROR_MIN = 500;
+    private static final int HTTP_UNAUTHORIZED = 401;
+    private static final String CONTENT_TYPE_JSON = "application/json";
 
     // We assign error codes to specific REST protocol's scenarios
     private static final Map<String, ErrorCode> AUTH_ERROR_MAP = Map.ofEntries(
@@ -108,7 +113,7 @@ public class FirebaseRestClient {
      * @param tokenToRefresh the refresh token to exchange
      * @throws AuthException if the token is missing/revoked or a network error occurs
      */
-    void refresh(String tokenToRefresh) throws AuthException {
+    synchronized void refresh(String tokenToRefresh) throws AuthException {
         if (tokenToRefresh == null || tokenToRefresh.isBlank()) {
             throw new AuthException(ErrorCode.AUTH_SESSION_EXPIRED, "Missing refresh token");
         }
@@ -133,7 +138,7 @@ public class FirebaseRestClient {
      * @param uid          the authenticated user's identifier
      * @param refreshToken the persisted refresh token to use on future online requests
      */
-    void loadOfflineSession(String uid, String refreshToken) {
+    synchronized void loadOfflineSession(String uid, String refreshToken) {
         this.uid = requireNonBlank(uid, "uid");
         this.refreshToken = requireNonBlank(refreshToken, "refreshToken");
         this.idToken = null;
@@ -143,7 +148,7 @@ public class FirebaseRestClient {
     /**
      * Clears all in-memory user and token state.
      */
-    void clearSession() {
+    synchronized void clearSession() {
         this.uid = null;
         this.idToken = null;
         this.refreshToken = null;
@@ -155,7 +160,7 @@ public class FirebaseRestClient {
      *
      * @return the user UID, or {@code null} if no session is loaded
      */
-    String getUid() {
+    synchronized String getUid() {
         return uid;
     }
 
@@ -164,7 +169,7 @@ public class FirebaseRestClient {
      *
      * @return the refresh token, or {@code null} if no session is loaded
      */
-    String getRefreshToken() {
+    synchronized String getRefreshToken() {
         return refreshToken;
     }
 
@@ -173,9 +178,45 @@ public class FirebaseRestClient {
      *
      * @return {@code true} if a valid ID token is present, {@code false} otherwise
      */
-    boolean hasValidIdToken() {
+    synchronized boolean hasValidIdToken() {
         return idToken != null && tokenExpiresAt != null
                 && Instant.now().isBefore(tokenExpiresAt.minusSeconds(TOKEN_REFRESH_MARGIN_SECONDS));
+    }
+    
+    /**
+     * Executes an authenticated HTTP {@code GET} against the specified Firebase RTDB node.
+     *
+     * @param nodePath relative database node path (e.g. {@code "users/<uid>/decksIndex"})
+     * @return the raw JSON response body (may be {@code "null"} if the node does not exist)
+     * @throws SyncException if network communication fails or Firebase returns an error status
+     * @throws AuthException if no valid session exists or token refresh is rejected
+     */
+    String getRtdb(String nodePath) throws SyncException, AuthException {
+        return executeRtdbRequest("GET", nodePath, null);
+    }
+
+    /**
+     * Executes an authenticated HTTP {@code PUT} to write or replace a Firebase RTDB node.
+     *
+     * @param nodePath relative database node path
+     * @param jsonBody serialized JSON payload to write
+     * @throws SyncException if network communication fails or Firebase returns an error status
+     * @throws AuthException if no valid session exists or token refresh is rejected
+     */
+    void putRtdb(String nodePath, String jsonBody) throws SyncException, AuthException {
+        Objects.requireNonNull(jsonBody, "jsonBody must not be null");
+        executeRtdbRequest("PUT", nodePath, jsonBody);
+    }
+
+    /**
+     * Executes an authenticated HTTP {@code DELETE} to remove a Firebase RTDB node.
+     *
+     * @param nodePath relative database node path
+     * @throws SyncException if network communication fails or Firebase returns an error status
+     * @throws AuthException if no valid session exists or token refresh is rejected
+     */
+    void deleteRtdb(String nodePath) throws SyncException, AuthException {
+        executeRtdbRequest("DELETE", nodePath, null);
     }
 
     private void authenticate(URI endpoint, String email, String password) throws AuthException {
@@ -276,6 +317,95 @@ public class FirebaseRestClient {
         int colonIndex = firebaseMessage.indexOf(':');
         String rawKey = (colonIndex >= 0) ? firebaseMessage.substring(0, colonIndex) : firebaseMessage;
         return rawKey.trim();
+    }
+    
+    private String executeRtdbRequest(String method, String nodePath, String jsonBody)
+            throws SyncException, AuthException {
+        String validToken = ensureValidIdToken();
+        HttpResponse<String> response = sendRtdbHttp(method, nodePath, jsonBody, validToken);
+
+        if (response.statusCode() == HTTP_UNAUTHORIZED) {
+            LOGGER.info("RTDB returned 401; attempting silent token refresh");
+            String refreshedToken = forceRefreshForRtdb();
+            response = sendRtdbHttp(method, nodePath, jsonBody, refreshedToken);
+        }
+
+        if (response.statusCode() == HTTP_UNAUTHORIZED) {
+            clearSession();
+            throw new AuthException(ErrorCode.AUTH_SESSION_EXPIRED,
+                    "Session rejected by Firebase Realtime Database");
+        }
+        if (response.statusCode() != HTTP_OK) {
+            throw buildSyncException(method, nodePath, response.statusCode());
+        }
+        return response.body();
+    }
+
+    private synchronized String ensureValidIdToken() throws SyncException, AuthException {
+        if (hasValidIdToken()) {
+            return idToken;
+        }
+        return forceRefreshForRtdb();
+    }
+
+    private synchronized String forceRefreshForRtdb() throws SyncException, AuthException {
+        if (isBlank(refreshToken)) {
+            clearSession();
+            throw new AuthException(ErrorCode.AUTH_SESSION_EXPIRED, "No active authenticated session");
+        }
+        try {
+            refresh(refreshToken);
+            return idToken;
+        } catch (AuthException e) {
+            if (e.getErrorCode() == ErrorCode.NETWORK_UNAVAILABLE) {
+                throw new SyncException(ErrorCode.NETWORK_UNAVAILABLE,
+                        "Network unavailable while refreshing authentication token", e);
+            }
+            if (e.getErrorCode() == ErrorCode.AUTH_SESSION_EXPIRED
+                    || e.getErrorCode() == ErrorCode.AUTH_USER_DISABLED) {
+                clearSession();
+                throw e;
+            }
+            throw new SyncException(ErrorCode.SYNC_FAILED,
+                    "Failed to refresh session for synchronization", e);
+        }
+    }
+
+    private HttpResponse<String> sendRtdbHttp(String method, String nodePath, String jsonBody, String token)
+            throws SyncException {
+        URI uri = config.getRtdbUri(nodePath, token);
+        HttpRequest.Builder builder = HttpRequest.newBuilder()
+                .uri(uri)
+                .timeout(REQUEST_TIMEOUT);
+
+        if (jsonBody != null) {
+            builder.header("Content-Type", CONTENT_TYPE_JSON)
+                    .method(method, HttpRequest.BodyPublishers.ofString(jsonBody));
+        } else {
+            builder.method(method, HttpRequest.BodyPublishers.noBody());
+        }
+
+        try {
+            return httpClient.send(builder.build(), HttpResponse.BodyHandlers.ofString());
+        } catch (IOException e) {
+            LOGGER.warn("Network error during RTDB {} on {}", method, nodePath, e);
+            throw new SyncException(ErrorCode.NETWORK_UNAVAILABLE,
+                    "Unable to reach Firebase Realtime Database", e);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new SyncException(ErrorCode.SYNC_FAILED,
+                    "Database request interrupted", e);
+        }
+    }
+
+    private static SyncException buildSyncException(String method, String nodePath, int statusCode) {
+        LOGGER.warn("RTDB {} {} failed with HTTP {}", method, nodePath, statusCode);
+        if (statusCode >= HTTP_SERVER_ERROR_MIN) {
+            return new SyncException(ErrorCode.NETWORK_UNAVAILABLE,
+                    "Firebase Realtime Database temporarily unavailable (HTTP " + statusCode + ")");
+        }
+        return new SyncException(ErrorCode.SYNC_FAILED,
+                "Firebase Realtime Database request failed (HTTP " + statusCode + ")");
     }
 
     private static boolean isBlank(String value) {
