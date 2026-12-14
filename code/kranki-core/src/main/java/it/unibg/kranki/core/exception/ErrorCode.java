@@ -84,5 +84,6 @@ public enum ErrorCode {
     IMPORT_FAILED,
 
     /** Failed to write exported deck data to the selected local file. */
-    EXPORT_FAILED
+    EXPORT_FAILED,
+    
 }

@@ -7,6 +7,7 @@ package it.unibg.kranki.core.model;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
@@ -38,7 +39,7 @@ public final class Deck {
     private static final String NOW_NOT_NULL_MSG = "now must not be null";
     private static final String REQ_08_NOT_IMPLEMENTED = "Not implemented yet (REQ-08)";
     private static final String REQ_17_NOT_IMPLEMENTED = "Not implemented yet (REQ-17)";
-
+    
     private final String id;
     private String name;
     private Instant updatedAt;
@@ -48,7 +49,7 @@ public final class Deck {
     private Integer dailyNewCardsLimit;
     private int newCardsStudiedToday;
     private LocalDate newCardsCounterDate;
-
+    private static final int MIN_RESCHEDULED_INTERVAL_DAYS = 1;
     private final Map<String, Flashcard> cards = new LinkedHashMap<>();
 
     /**
@@ -515,8 +516,10 @@ public final class Deck {
     }
 
     /**
-     * Sets or updates the exam-mode deadline for this deck. The deadline must be
-     * strictly after {@code logicalToday} (at least tomorrow).
+     * Sets or updates the exam-mode deadline for this deck and pulls back any
+     * already-scheduled flashcards whose due date falls strictly after the day
+     * before {@code examDeadline}, preserving card statuses and new cards. The
+     * deadline must be strictly after {@code logicalToday} (at least tomorrow).
      *
      * @param examDeadline target exam date (must not be {@code null} and must be
      *                     strictly after {@code logicalToday})
@@ -539,9 +542,9 @@ public final class Deck {
             return;
         }
         this.examDeadline = examDeadline;
+        realignCardsForExamDeadline(examDeadline, logicalToday);
         touch(now);
     }
-
     /**
      * Removes the exam-mode deadline from this deck, returning it to standard
      * scheduling.
@@ -823,6 +826,65 @@ public final class Deck {
 
     private void touch(Instant now) {
         this.updatedAt = Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
+    }
+    
+    /**
+     * Pulls back all previously studied flashcards currently due strictly after
+     * the day before {@code examDeadline}, leaving new cards and cards already
+     * scheduled on or before {@code examDeadline.minusDays(1)} untouched.
+     *
+     * @param examDeadline target exam date (strictly after {@code logicalToday})
+     * @param logicalToday current logical study date
+     */
+    private void realignCardsForExamDeadline(LocalDate examDeadline, LocalDate logicalToday) {
+        LocalDate targetDeadline = examDeadline.minusDays(1);
+        long remainingPrepDays = ChronoUnit.DAYS.between(logicalToday, targetDeadline);
+
+        for (Flashcard card : cards.values()) {
+            ReviewProgress progress = card.getProgress();
+            if (progress.isNew()) {
+                continue;
+            }
+            LocalDate currentDue = progress.getDueDate().orElseThrow();
+            if (!currentDue.isAfter(targetDeadline)) {
+                continue;
+            }
+            card.rescheduleProgress(
+                    compressPreExistingProgress(progress, currentDue, logicalToday, remainingPrepDays));
+        }
+    }
+
+    /**
+     * Computes a compressed {@link ReviewProgress} for a card scheduled beyond the
+     * pre-exam preparation window. Keeps {@code intervalDays >= 1} so consolidated
+     * cards stay in the SM-2 review phase instead of resetting to initial steps.
+     *
+     * @param current           existing scheduled progress of the card
+     * @param currentDue        current scheduled due date (strictly after
+     *                          {@code examDeadline.minusDays(1)})
+     * @param logicalToday      current logical study date
+     * @param remainingPrepDays days between {@code logicalToday} and
+     *                          {@code examDeadline.minusDays(1)} ({@code >= 0})
+     * @return rescheduled {@link ReviewProgress} due within
+     *         {@code [logicalToday, examDeadline.minusDays(1)]}
+     */
+    private static ReviewProgress compressPreExistingProgress(ReviewProgress current, LocalDate currentDue,
+            LocalDate logicalToday, long remainingPrepDays) {
+        if (remainingPrepDays <= 0) {
+            int preservedInterval = Math.max(MIN_RESCHEDULED_INTERVAL_DAYS, current.getIntervalDays());
+            return new ReviewProgress(current.getRepetitions(), preservedInterval, current.getEaseFactor(),
+                    logicalToday, current.getLapses());
+        }
+
+        long daysUntilDue = ChronoUnit.DAYS.between(logicalToday, currentDue);
+        double rawCompressed = ((double) daysUntilDue * remainingPrepDays)
+                / ((double) daysUntilDue + remainingPrepDays);
+        int maxAllowedDays = (int) Math.min(remainingPrepDays, Integer.MAX_VALUE);
+        int compressedDays = Math.clamp(Math.round(rawCompressed), MIN_RESCHEDULED_INTERVAL_DAYS, maxAllowedDays);
+        LocalDate newDueDate = logicalToday.plusDays(compressedDays);
+
+        return new ReviewProgress(current.getRepetitions(), compressedDays, current.getEaseFactor(), newDueDate,
+                current.getLapses());
     }
 
     private static String validateAndNormalizeName(String name) throws ValidationException {

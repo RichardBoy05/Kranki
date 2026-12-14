@@ -205,6 +205,25 @@ public final class Flashcard {
     public Optional<String> getLinkedCardId() {
         return Optional.ofNullable(linkedCardId);
     }
+    
+    /**
+     * Replaces the scheduling progress of this flashcard during administrative
+     * rescheduling (such as exam-deadline realignment), without altering
+     * {@link #status} or {@link #buriedLogicalDate}.
+     *
+     * @param newProgress updated scheduled progress (must not be {@code null} or
+     *                    new)
+     * @throws IllegalArgumentException if {@code newProgress} represents an
+     *                                  unstudied card
+     * @throws NullPointerException     if {@code newProgress} is {@code null}
+     */
+    void rescheduleProgress(ReviewProgress newProgress) {
+        Objects.requireNonNull(newProgress, "newProgress must not be null");
+        if (newProgress.isNew()) {
+            throw new IllegalArgumentException("Rescheduled progress must have a scheduled due date");
+        }
+        this.progress = newProgress;
+    }
 
     /**
      * Computes the effective study status of this card on {@code logicalToday},
