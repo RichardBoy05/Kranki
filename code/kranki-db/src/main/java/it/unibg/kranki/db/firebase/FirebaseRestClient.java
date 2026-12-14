@@ -224,7 +224,7 @@ public class FirebaseRestClient {
         Objects.requireNonNull(password, "password must not be null");
 
         String jsonBody = gson.toJson(new AuthRequest(email, password, true));
-        HttpResponse<String> response = sendPost(endpoint, "application/json", jsonBody);
+        HttpResponse<String> response = sendPost(endpoint, CONTENT_TYPE_JSON, jsonBody);
 
         if (response.statusCode() != HTTP_OK) {
             throw buildAuthException(response.statusCode(), response.body());
