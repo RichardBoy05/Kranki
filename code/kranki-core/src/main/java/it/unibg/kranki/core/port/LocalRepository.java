@@ -1,5 +1,63 @@
 package it.unibg.kranki.core.port;
 
+import java.time.Instant;
+import java.util.Collection;
+
+import it.unibg.kranki.core.exception.StorageException;
+import it.unibg.kranki.core.model.Deck;
+import it.unibg.kranki.core.model.UserPreferences;
+import it.unibg.kranki.core.model.Workspace;
+
+/**
+ * Port interface defining local persistent storage operations required by the
+ * core layer.
+ */
 public interface LocalRepository {
 
+    /**
+     * Loads the active user's workspace from local storage, including decks,
+     * pending deletion tombstones, and preferences. Returns an empty workspace with
+     * default preferences if no local data exists yet.
+     *
+     * @return the reconstructed {@link Workspace}
+     * @throws StorageException if existing local files cannot be read or are
+     *                          corrupted
+     */
+    Workspace loadWorkspace() throws StorageException;
+
+    /**
+     * Persists a single deck atomically to local storage and updates the local deck
+     * index.
+     *
+     * @param deck the deck to save (must not be {@code null})
+     * @throws StorageException if writing to local storage fails
+     */
+    void saveDeck(Deck deck) throws StorageException;
+
+    /**
+     * Deletes a deck file from local storage and records a deletion tombstone in
+     * the local deck index for future remote synchronization.
+     *
+     * @param deckId    identifier of the deleted deck
+     * @param deletedAt timestamp of the deletion
+     * @throws StorageException if updating local storage fails
+     */
+    void deleteDeck(String deckId, Instant deletedAt) throws StorageException;
+
+    /**
+     * Removes deletion tombstones from the local deck index after they have been
+     * synchronized with the remote repository.
+     *
+     * @param deckIds identifiers of the synchronized deck deletions
+     * @throws StorageException if updating the local deck index fails
+     */
+    void removeDeckTombstones(Collection<String> deckIds) throws StorageException;
+
+    /**
+     * Persists the user's global preferences atomically to local storage.
+     *
+     * @param preferences the preferences to save (must not be {@code null})
+     * @throws StorageException if writing to local storage fails
+     */
+    void savePreferences(UserPreferences preferences) throws StorageException;
 }

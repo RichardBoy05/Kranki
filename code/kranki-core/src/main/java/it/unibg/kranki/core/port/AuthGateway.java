@@ -38,5 +38,5 @@ public interface AuthGateway{
     /**
      * Signs out the current user and clears local session state without deleting offline user data.
      */
-    public void logout();
+    void logout();
 }
