@@ -18,33 +18,30 @@ import it.unibg.kranki.core.types.ReviewRating;
  * obtain updated repetitions, lapses, ease factor, and natural interval, then
  * progressively compresses positive intervals using the harmonic saturation
  * formula {@code (I * D) / (I + D)}, where {@code D} is the number of days
- * remaining until the day before {@code examDeadline} (so all scheduled reviews
- * land strictly before the exam date).
+ * remaining until the day before {@code examDeadline} (so scheduled reviews
+ * before the exam eve land strictly before the exam date).
  * </p>
  *
  * <p>
  * Boundary handling rules (with {@code daysUntilExam} as days from
  * {@code logicalToday} to {@code examDeadline} and
- * {@code D = daysUntilExam - 1}):
+ * {@code remainingPrepDays = daysUntilExam - 1}):
  * </p>
  * <ul>
- * <li>When {@code daysUntilExam < 0} (exam date already passed), falls back
- * transparently to the delegate's uncompressed result.</li>
- * <li>When {@code daysUntilExam == 0} or {@code daysUntilExam == 1} (exam day or
- * exam eve, {@code D <= 0}), forces {@code intervalDays = 0} and
- * {@code dueDate = logicalToday} while preserving updated metadata.</li>
- * <li>When {@code daysUntilExam >= 2} ({@code D >= 1}) and the delegate
- * schedules {@code 0} days ({@link ReviewRating#AGAIN}), keeps the card due
- * today ({@code 0} days).</li>
- * <li>When {@code daysUntilExam >= 2} ({@code D >= 1}) and the delegate
- * schedules at least {@code 1} day, compresses the interval into {@code [1, D]}
- * so positive ratings always advance by at least one day while landing at most
- * on {@code examDeadline.minusDays(1)}.</li>
+ * <li>When {@code daysUntilExam <= 1} ({@code remainingPrepDays <= 0}, i.e.,
+ * from the exam eve onward, including exam day and past deadlines), delegates
+ * transparently to the base scheduler without compression.</li>
+ * <li>When {@code daysUntilExam >= 2} ({@code remainingPrepDays >= 1}) and the
+ * delegate schedules {@code 0} days ({@link ReviewRating#AGAIN}), keeps the
+ * card due today ({@code 0} days).</li>
+ * <li>When {@code daysUntilExam >= 2} ({@code remainingPrepDays >= 1}) and the
+ * delegate schedules at least {@code 1} day, compresses the interval into
+ * {@code [1, remainingPrepDays]} so positive ratings always advance by at least
+ * one day while landing at most on {@code examDeadline.minusDays(1)}.</li>
  * </ul>
  */
 public final class ExamModeScheduler implements SchedulingStrategy {
 
-    private static final int SAME_DAY_INTERVAL_DAYS = 0;
     private static final int MIN_POSITIVE_INTERVAL_DAYS = 1;
 
     private final SchedulingStrategy delegate;
@@ -75,15 +72,10 @@ public final class ExamModeScheduler implements SchedulingStrategy {
         Objects.requireNonNull(logicalToday, "logicalToday must not be null");
 
         ReviewProgress baseResult = delegate.schedule(current, rating, logicalToday);
-        long daysUntilExam = ChronoUnit.DAYS.between(logicalToday, examDeadline);
+        long remainingPrepDays = ChronoUnit.DAYS.between(logicalToday, examDeadline) - 1;
 
-        if (daysUntilExam < 0) {
-            return baseResult;
-        }
-
-        long remainingPrepDays = daysUntilExam - 1;
         if (remainingPrepDays <= 0) {
-            return withInterval(baseResult, SAME_DAY_INTERVAL_DAYS, logicalToday);
+            return baseResult;
         }
         if (baseResult.getIntervalDays() == 0) {
             return baseResult;

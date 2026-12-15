@@ -28,8 +28,8 @@ import it.unibg.kranki.core.types.CardType;
  */
 public final class Flashcard {
 
-    private static final String REQ_17_NOT_IMPLEMENTED = "Not implemented yet (REQ-17)";
-
+    private static final String LOGICAL_TODAY_NOT_NULL_MSG = "logicalToday must not be null";
+    
     private final String id;
     private String front;
     private String back;
@@ -196,6 +196,21 @@ public final class Flashcard {
     public Set<String> getTags() {
         return tags;
     }
+    
+    /**
+     * Checks whether this flashcard has a tag matching {@code tag} after trimming
+     * whitespace and ignoring letter case.
+     *
+     * @param tag tag text to check (returns {@code false} if {@code null} or blank)
+     * @return {@code true} if a matching tag is present, {@code false} otherwise
+     */
+    public boolean hasTagIgnoreCase(String tag) {
+        if (tag == null || tag.isBlank()) {
+            return false;
+        }
+        String normalized = tag.strip();
+        return tags.stream().anyMatch(existing -> existing.equalsIgnoreCase(normalized));
+    }
 
     /**
      * Returns the identifier of the linked reversed twin flashcard, if any.
@@ -349,95 +364,173 @@ public final class Flashcard {
     void unlinkTwinCard() {
         this.linkedCardId = null;
     }
-
+    
     /**
      * Indefinitely suspends this flashcard (REQ-17).
      *
-     * @throws UnsupportedOperationException because REQ-17 is not implemented yet
+     * @return {@code true} if status changed, {@code false} if already suspended
      */
-    void suspend() {
-        throw new UnsupportedOperationException(REQ_17_NOT_IMPLEMENTED);
+    boolean suspend() {
+        if (this.status == CardStatus.SUSPENDED) {
+            return false;
+        }
+        this.status = CardStatus.SUSPENDED;
+        this.buriedLogicalDate = null;
+        return true;
     }
 
     /**
      * Temporarily buries this flashcard for {@code logicalToday} (REQ-17).
      *
-     * @param logicalToday current logical study date
-     * @throws UnsupportedOperationException because REQ-17 is not implemented yet
+     * @param logicalToday current logical study date (must not be {@code null})
+     * @return {@code true} if state changed, {@code false} if already buried on
+     *         {@code logicalToday}
+     * @throws NullPointerException if {@code logicalToday} is {@code null}
      */
-    void bury(LocalDate logicalToday) {
-        throw new UnsupportedOperationException(REQ_17_NOT_IMPLEMENTED);
+    boolean bury(LocalDate logicalToday) {
+        Objects.requireNonNull(logicalToday, LOGICAL_TODAY_NOT_NULL_MSG);
+        if (this.status == CardStatus.BURIED && logicalToday.equals(this.buriedLogicalDate)) {
+            return false;
+        }
+        this.status = CardStatus.BURIED;
+        this.buriedLogicalDate = logicalToday;
+        return true;
     }
 
     /**
      * Restores this flashcard to active status (REQ-17).
      *
-     * @throws UnsupportedOperationException because REQ-17 is not implemented yet
+     * @return {@code true} if state changed, {@code false} if already active
      */
-    void activate() {
-        throw new UnsupportedOperationException(REQ_17_NOT_IMPLEMENTED);
+    boolean activate() {
+        if (this.status == CardStatus.ACTIVE && this.buriedLogicalDate == null) {
+            return false;
+        }
+        this.status = CardStatus.ACTIVE;
+        this.buriedLogicalDate = null;
+        return true;
     }
 
     /**
      * Manually overrides the due date of this flashcard after validating it against
-     * {@code logicalToday} (REQ-17).
+     * {@code logicalToday} (REQ-17), keeping {@link #status} and
+     * {@link #buriedLogicalDate} unchanged.
      *
-     * @param newDueDate   forced due date
-     * @param logicalToday current logical study date
-     * @throws ValidationException           if {@code newDueDate} is invalid
-     * @throws UnsupportedOperationException because REQ-17 is not implemented yet
+     * @param newDueDate   forced due date (must not be {@code null} or before
+     *                     {@code logicalToday})
+     * @param logicalToday current logical study date (must not be {@code null})
+     * @return {@code true} if scheduling progress changed, {@code false} otherwise
+     * @throws ValidationException  if {@code newDueDate} is {@code null} or before
+     *                              {@code logicalToday}
+     * @throws NullPointerException if {@code logicalToday} is {@code null}
      */
-    void setDueDate(LocalDate newDueDate, LocalDate logicalToday) throws ValidationException {
-        throw new UnsupportedOperationException(REQ_17_NOT_IMPLEMENTED);
+    boolean setDueDate(LocalDate newDueDate, LocalDate logicalToday) throws ValidationException {
+        Objects.requireNonNull(logicalToday, LOGICAL_TODAY_NOT_NULL_MSG);
+        if (newDueDate == null || newDueDate.isBefore(logicalToday)) {
+            throw new ValidationException(ErrorCode.CARD_INVALID_DUE_DATE,
+                    "Forced due date must not be null or before the current logical date");
+        }
+        ReviewProgress updated = this.progress.withForcedDueDate(newDueDate, logicalToday);
+        if (this.progress.equals(updated)) {
+            return false;
+        }
+        this.progress = updated;
+        return true;
     }
 
     /**
-     * Resets all learning progress and status of this flashcard (REQ-17).
+     * Resets all learning progress and restores active status for this flashcard
+     * (REQ-17), preserving textual content, {@code flag}, {@code tags}, and
+     * {@code linkedCardId}.
      *
-     * @throws UnsupportedOperationException because REQ-17 is not implemented yet
+     * @return {@code true} if progress or status changed, {@code false} otherwise
      */
-    void reset() {
-        throw new UnsupportedOperationException(REQ_17_NOT_IMPLEMENTED);
+    boolean reset() {
+        ReviewProgress initial = ReviewProgress.initial();
+        if (this.progress.equals(initial) && this.status == CardStatus.ACTIVE && this.buriedLogicalDate == null) {
+            return false;
+        }
+        this.progress = initial;
+        this.status = CardStatus.ACTIVE;
+        this.buriedLogicalDate = null;
+        return true;
     }
 
     /**
      * Assigns a visual flag to this flashcard (REQ-17).
      *
-     * @param flag flag to assign
-     * @throws UnsupportedOperationException because REQ-17 is not implemented yet
+     * @param flag flag to assign (must not be {@code null})
+     * @return {@code true} if the flag changed, {@code false} otherwise
+     * @throws NullPointerException if {@code flag} is {@code null}
      */
-    void setFlag(CardFlag flag) {
-        throw new UnsupportedOperationException(REQ_17_NOT_IMPLEMENTED);
+    boolean setFlag(CardFlag flag) {
+        Objects.requireNonNull(flag, "flag must not be null");
+        if (this.flag == flag) {
+            return false;
+        }
+        this.flag = flag;
+        return true;
     }
 
     /**
-     * Adds a tag to this flashcard (REQ-17).
+     * Adds a validated, trimmed tag to this flashcard (REQ-17).
      *
-     * @param tag tag to add
-     * @throws UnsupportedOperationException because REQ-17 is not implemented yet
+     * @param tag tag to add (must not be {@code null} or blank)
+     * @return {@code true} if the tag was added, {@code false} if already present
+     * @throws ValidationException if {@code tag} is {@code null} or blank
      */
-    void addTag(String tag) {
-        throw new UnsupportedOperationException(REQ_17_NOT_IMPLEMENTED);
+    boolean addTag(String tag) throws ValidationException {
+        String normalized = validateAndNormalizeTag(tag);
+        if (this.tags.contains(normalized)) {
+            return false;
+        }
+        Set<String> updated = new LinkedHashSet<>(this.tags);
+        updated.add(normalized);
+        this.tags = Collections.unmodifiableSet(updated);
+        return true;
     }
 
     /**
-     * Removes a tag from this flashcard (REQ-17).
+     * Removes a tag from this flashcard if present (REQ-17).
      *
-     * @param tag tag to remove
-     * @throws UnsupportedOperationException because REQ-17 is not implemented yet
+     * @param tag tag to remove (ignored if {@code null} or blank)
+     * @return {@code true} if the tag was present and removed, {@code false}
+     *         otherwise
      */
-    void removeTag(String tag) {
-        throw new UnsupportedOperationException(REQ_17_NOT_IMPLEMENTED);
+    boolean removeTag(String tag) {
+        if (tag == null || tag.isBlank()) {
+            return false;
+        }
+        String normalized = tag.strip();
+        if (!this.tags.contains(normalized)) {
+            return false;
+        }
+        Set<String> updated = new LinkedHashSet<>(this.tags);
+        updated.remove(normalized);
+        this.tags = updated.isEmpty() ? Set.of() : Collections.unmodifiableSet(updated);
+        return true;
     }
 
     /**
      * Replaces all tags on this flashcard (REQ-17).
      *
-     * @param tags new set of tags
-     * @throws UnsupportedOperationException because REQ-17 is not implemented yet
+     * @param tags new set of tags (must not be {@code null} or contain blank entries)
+     * @return {@code true} if the tag set changed, {@code false} otherwise
+     * @throws ValidationException  if any tag entry is {@code null} or blank
+     * @throws NullPointerException if {@code tags} is {@code null}
      */
-    void setTags(Set<String> tags) {
-        throw new UnsupportedOperationException(REQ_17_NOT_IMPLEMENTED);
+    boolean setTags(Set<String> tags) throws ValidationException {
+        Objects.requireNonNull(tags, "tags must not be null");
+        Set<String> updated = new LinkedHashSet<>();
+        for (String tag : tags) {
+            updated.add(validateAndNormalizeTag(tag));
+        }
+        Set<String> normalized = updated.isEmpty() ? Set.of() : Collections.unmodifiableSet(updated);
+        if (this.tags.equals(normalized)) {
+            return false;
+        }
+        this.tags = normalized;
+        return true;
     }
 
     private static LocalDate validateBuriedDateConsistency(CardStatus candidateStatus, LocalDate candidateBuriedDate) {
@@ -479,6 +572,13 @@ public final class Flashcard {
                     "Flashcard back must not be null or blank for a reversed card");
         }
         return normalized;
+    }
+    
+    private static String validateAndNormalizeTag(String candidateTag) throws ValidationException {
+        if (candidateTag == null || candidateTag.isBlank()) {
+            throw new ValidationException(ErrorCode.CARD_TAG_EMPTY, "Flashcard tag must not be null or blank");
+        }
+        return candidateTag.strip();
     }
 
     private static Set<String> normalizeTags(Set<String> candidateTags) {

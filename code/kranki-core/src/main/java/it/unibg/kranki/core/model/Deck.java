@@ -38,7 +38,6 @@ public final class Deck {
     private static final String LOGICAL_TODAY_NOT_NULL_MSG = "logicalToday must not be null";
     private static final String NOW_NOT_NULL_MSG = "now must not be null";
     private static final String REQ_08_NOT_IMPLEMENTED = "Not implemented yet (REQ-08)";
-    private static final String REQ_17_NOT_IMPLEMENTED = "Not implemented yet (REQ-17)";
     
     private final String id;
     private String name;
@@ -421,20 +420,26 @@ public final class Deck {
     public List<Flashcard> searchCards(String query) {
         throw new UnsupportedOperationException(REQ_08_NOT_IMPLEMENTED);
     }
-
+    
     /**
-     * Filters flashcards in this deck by status, flag, and/or tag (REQ-17).
+     * Filters flashcards in this deck by effective status, flag, and/or tag
+     * (REQ-17). Any {@code null} (or blank for {@code tag}) filter argument is
+     * treated as unconstrained.
      *
-     * @param status       optional effective status filter
-     * @param flag         optional flag filter
-     * @param tag          optional tag filter
-     * @param logicalToday current logical study date
-     * @return matching flashcards
-     * @throws UnsupportedOperationException because REQ-17 filtering is not
-     *                                       implemented yet
+     * @param status       optional effective status filter (may be {@code null})
+     * @param flag         optional flag filter (may be {@code null})
+     * @param tag          optional case-insensitive tag filter (may be {@code null}
+     *                     or blank)
+     * @param logicalToday current logical study date (must not be {@code null})
+     * @return unmodifiable list of matching flashcards in deck order
+     * @throws NullPointerException if {@code logicalToday} is {@code null}
      */
     public List<Flashcard> filterCards(CardStatus status, CardFlag flag, String tag, LocalDate logicalToday) {
-        throw new UnsupportedOperationException(REQ_17_NOT_IMPLEMENTED);
+        Objects.requireNonNull(logicalToday, LOGICAL_TODAY_NOT_NULL_MSG);
+        String normalizedTag = (tag == null || tag.isBlank()) ? null : tag.strip();
+        return cards.values().stream()
+                .filter(card -> matchesFilter(card, status, flag, normalizedTag, logicalToday))
+                .toList();
     }
 
     /**
@@ -685,125 +690,183 @@ public final class Deck {
     }
 
     /**
-     * Indefinitely suspends a flashcard in this deck (REQ-17).
+     * Indefinitely suspends a flashcard in this deck (REQ-17), updating the
+     * modification timestamp if its state changed.
      *
      * @param cardId identifier of the flashcard to suspend
-     * @param now    modification timestamp
-     * @throws ValidationException           if the card is not found
-     * @throws UnsupportedOperationException because REQ-17 is not implemented yet
+     * @param now    modification timestamp (must not be {@code null})
+     * @throws ValidationException  if no flashcard with {@code cardId} exists in
+     *                              this deck
+     * @throws NullPointerException if {@code now} is {@code null}
      */
     public void suspendCard(String cardId, Instant now) throws ValidationException {
-        throw new UnsupportedOperationException(REQ_17_NOT_IMPLEMENTED);
+        Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
+        Flashcard card = getCardOrThrow(cardId);
+        if (card.suspend()) {
+            touch(now);
+        }
     }
 
     /**
      * Temporarily buries a flashcard in this deck for {@code logicalToday}
-     * (REQ-17).
+     * (REQ-17), updating the modification timestamp if its state changed.
      *
      * @param cardId       identifier of the flashcard to bury
-     * @param logicalToday current logical study date
-     * @param now          modification timestamp
-     * @throws ValidationException           if the card is not found
-     * @throws UnsupportedOperationException because REQ-17 is not implemented yet
+     * @param logicalToday current logical study date (must not be {@code null})
+     * @param now          modification timestamp (must not be {@code null})
+     * @throws ValidationException  if no flashcard with {@code cardId} exists in
+     *                              this deck
+     * @throws NullPointerException if {@code logicalToday} or {@code now} is
+     *                              {@code null}
      */
     public void buryCard(String cardId, LocalDate logicalToday, Instant now) throws ValidationException {
-        throw new UnsupportedOperationException(REQ_17_NOT_IMPLEMENTED);
+        Objects.requireNonNull(logicalToday, LOGICAL_TODAY_NOT_NULL_MSG);
+        Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
+        Flashcard card = getCardOrThrow(cardId);
+        if (card.bury(logicalToday)) {
+            touch(now);
+        }
     }
 
     /**
-     * Restores a flashcard in this deck to active status (REQ-17).
+     * Restores a flashcard in this deck to active status (REQ-17), updating the
+     * modification timestamp if its state changed.
      *
      * @param cardId identifier of the flashcard to activate
-     * @param now    modification timestamp
-     * @throws ValidationException           if the card is not found
-     * @throws UnsupportedOperationException because REQ-17 is not implemented yet
+     * @param now    modification timestamp (must not be {@code null})
+     * @throws ValidationException  if no flashcard with {@code cardId} exists in
+     *                              this deck
+     * @throws NullPointerException if {@code now} is {@code null}
      */
     public void activateCard(String cardId, Instant now) throws ValidationException {
-        throw new UnsupportedOperationException(REQ_17_NOT_IMPLEMENTED);
+        Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
+        Flashcard card = getCardOrThrow(cardId);
+        if (card.activate()) {
+            touch(now);
+        }
     }
 
     /**
-     * Manually overrides the due date of a flashcard in this deck (REQ-17).
+     * Manually overrides the due date of a flashcard in this deck (REQ-17),
+     * updating the modification timestamp if its progress changed.
      *
      * @param cardId       identifier of the flashcard to update
-     * @param newDueDate   forced due date
-     * @param logicalToday current logical study date
-     * @param now          modification timestamp
-     * @throws ValidationException           if the card is not found or the date is
-     *                                       invalid
-     * @throws UnsupportedOperationException because REQ-17 is not implemented yet
+     * @param newDueDate   forced due date (must not be {@code null} or before
+     *                     {@code logicalToday})
+     * @param logicalToday current logical study date (must not be {@code null})
+     * @param now          modification timestamp (must not be {@code null})
+     * @throws ValidationException  if the card is not found or {@code newDueDate}
+     *                              is {@code null} or before {@code logicalToday}
+     * @throws NullPointerException if {@code logicalToday} or {@code now} is
+     *                              {@code null}
      */
     public void setCardDueDate(String cardId, LocalDate newDueDate, LocalDate logicalToday, Instant now)
             throws ValidationException {
-        throw new UnsupportedOperationException(REQ_17_NOT_IMPLEMENTED);
+        Objects.requireNonNull(logicalToday, LOGICAL_TODAY_NOT_NULL_MSG);
+        Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
+        Flashcard card = getCardOrThrow(cardId);
+        if (card.setDueDate(newDueDate, logicalToday)) {
+            touch(now);
+        }
     }
 
     /**
-     * Resets all learning progress and status of a flashcard in this deck (REQ-17).
+     * Resets all learning progress and restores active status of a flashcard in
+     * this deck (REQ-17), updating the modification timestamp if its state changed.
      *
      * @param cardId identifier of the flashcard to reset
-     * @param now    modification timestamp
-     * @throws ValidationException           if the card is not found
-     * @throws UnsupportedOperationException because REQ-17 is not implemented yet
+     * @param now    modification timestamp (must not be {@code null})
+     * @throws ValidationException  if no flashcard with {@code cardId} exists in
+     *                              this deck
+     * @throws NullPointerException if {@code now} is {@code null}
      */
     public void resetCard(String cardId, Instant now) throws ValidationException {
-        throw new UnsupportedOperationException(REQ_17_NOT_IMPLEMENTED);
+        Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
+        Flashcard card = getCardOrThrow(cardId);
+        if (card.reset()) {
+            touch(now);
+        }
     }
 
     /**
-     * Assigns a visual flag to a flashcard in this deck (REQ-17).
+     * Assigns a visual flag to a flashcard in this deck (REQ-17), updating the
+     * modification timestamp if its flag changed.
      *
      * @param cardId identifier of the flashcard to update
-     * @param flag   flag to assign
-     * @param now    modification timestamp
-     * @throws ValidationException           if the card is not found
-     * @throws UnsupportedOperationException because REQ-17 is not implemented yet
+     * @param flag   flag to assign (must not be {@code null})
+     * @param now    modification timestamp (must not be {@code null})
+     * @throws ValidationException  if no flashcard with {@code cardId} exists in
+     *                              this deck
+     * @throws NullPointerException if {@code flag} or {@code now} is {@code null}
      */
     public void setCardFlag(String cardId, CardFlag flag, Instant now) throws ValidationException {
-        throw new UnsupportedOperationException(REQ_17_NOT_IMPLEMENTED);
+        Objects.requireNonNull(flag, "flag must not be null");
+        Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
+        Flashcard card = getCardOrThrow(cardId);
+        if (card.setFlag(flag)) {
+            touch(now);
+        }
     }
 
     /**
-     * Adds a tag to a flashcard in this deck (REQ-17).
+     * Adds a validated tag to a flashcard in this deck (REQ-17), updating the
+     * modification timestamp if the tag set changed.
      *
      * @param cardId identifier of the flashcard to update
-     * @param tag    tag to add
-     * @param now    modification timestamp
-     * @throws ValidationException           if the card is not found or the tag is
-     *                                       invalid
-     * @throws UnsupportedOperationException because REQ-17 is not implemented yet
+     * @param tag    tag to add (must not be {@code null} or blank)
+     * @param now    modification timestamp (must not be {@code null})
+     * @throws ValidationException  if the card is not found or {@code tag} is
+     *                              {@code null} or blank
+     * @throws NullPointerException if {@code now} is {@code null}
      */
     public void addCardTag(String cardId, String tag, Instant now) throws ValidationException {
-        throw new UnsupportedOperationException(REQ_17_NOT_IMPLEMENTED);
+        Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
+        Flashcard card = getCardOrThrow(cardId);
+        if (card.addTag(tag)) {
+            touch(now);
+        }
     }
 
     /**
-     * Removes a tag from a flashcard in this deck (REQ-17).
+     * Removes a tag from a flashcard in this deck if present (REQ-17), updating
+     * the modification timestamp if the tag set changed.
      *
      * @param cardId identifier of the flashcard to update
-     * @param tag    tag to remove
-     * @param now    modification timestamp
-     * @throws ValidationException           if the card is not found
-     * @throws UnsupportedOperationException because REQ-17 is not implemented yet
+     * @param tag    tag to remove (ignored if {@code null} or blank)
+     * @param now    modification timestamp (must not be {@code null})
+     * @throws ValidationException  if no flashcard with {@code cardId} exists in
+     *                              this deck
+     * @throws NullPointerException if {@code now} is {@code null}
      */
     public void removeCardTag(String cardId, String tag, Instant now) throws ValidationException {
-        throw new UnsupportedOperationException(REQ_17_NOT_IMPLEMENTED);
+        Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
+        Flashcard card = getCardOrThrow(cardId);
+        if (card.removeTag(tag)) {
+            touch(now);
+        }
     }
 
     /**
-     * Replaces all tags on a flashcard in this deck (REQ-17).
+     * Replaces all tags on a flashcard in this deck (REQ-17), updating the
+     * modification timestamp if the tag set changed.
      *
      * @param cardId identifier of the flashcard to update
-     * @param tags   new set of tags
-     * @param now    modification timestamp
-     * @throws ValidationException           if the card is not found or any tag is
-     *                                       invalid
-     * @throws UnsupportedOperationException because REQ-17 is not implemented yet
+     * @param tags   new set of tags (must not be {@code null} or contain blank
+     *               entries)
+     * @param now    modification timestamp (must not be {@code null})
+     * @throws ValidationException  if the card is not found or any tag is
+     *                              {@code null} or blank
+     * @throws NullPointerException if {@code tags} or {@code now} is {@code null}
      */
     public void setCardTags(String cardId, Set<String> tags, Instant now) throws ValidationException {
-        throw new UnsupportedOperationException(REQ_17_NOT_IMPLEMENTED);
+        Objects.requireNonNull(tags, "tags must not be null");
+        Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
+        Flashcard card = getCardOrThrow(cardId);
+        if (card.setTags(tags)) {
+            touch(now);
+        }
     }
-
+    
     /**
      * Renames this deck and updates its modification timestamp. Package-private so
      * external callers must go through {@link Workspace#renameDeck} to preserve
@@ -826,6 +889,17 @@ public final class Deck {
 
     private void touch(Instant now) {
         this.updatedAt = Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
+    }
+    
+    private static boolean matchesFilter(Flashcard card, CardStatus status, CardFlag flag, String normalizedTag,
+            LocalDate logicalToday) {
+        if (status != null && card.getEffectiveStatus(logicalToday) != status) {
+            return false;
+        }
+        if (flag != null && card.getFlag() != flag) {
+            return false;
+        }
+        return normalizedTag == null || card.hasTagIgnoreCase(normalizedTag);
     }
     
     /**
