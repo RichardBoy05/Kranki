@@ -6,6 +6,7 @@
 package it.unibg.kranki.core.model;
 
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -22,6 +23,8 @@ public final class ReviewProgress {
     /** Default ease factor assigned to newly created flashcards. */
     public static final double DEFAULT_EASE_FACTOR = 2.5;
 
+    private static final int MAX_FORCED_INTERVAL_DAYS = 36_500;
+    
     private static final ReviewProgress INITIAL = new ReviewProgress();
 
     private final int repetitions;
@@ -140,6 +143,44 @@ public final class ReviewProgress {
     public boolean isDue(LocalDate logicalToday) {
         Objects.requireNonNull(logicalToday, "logicalToday must not be null");
         return dueDate != null && !dueDate.isAfter(logicalToday);
+    }
+    
+    /**
+     * Returns a new {@link ReviewProgress} with its due date manually forced to
+     * {@code newDueDate}, keeping the scheduling state compatible with SM-2 phases.
+     *
+     * <p>
+     * Forcing the due date to {@code logicalToday} preserves {@code repetitions}
+     * and {@code intervalDays} so consolidated review cards stay in the review
+     * phase while unstudied cards enter the initial phase due today. Forcing a
+     * future date sets {@code intervalDays} to the number of days until
+     * {@code newDueDate} (clamped to {@code 36,500}) and ensures
+     * {@code repetitions >= 1}.
+     * </p>
+     *
+     * @param newDueDate   forced due date (must not be {@code null} or before
+     *                     {@code logicalToday})
+     * @param logicalToday current logical study date (must not be {@code null})
+     * @return updated {@link ReviewProgress} scheduled on {@code newDueDate}
+     * @throws IllegalArgumentException if {@code newDueDate} is before
+     *                                  {@code logicalToday}
+     * @throws NullPointerException     if {@code newDueDate} or
+     *                                  {@code logicalToday} is {@code null}
+     */
+    public ReviewProgress withForcedDueDate(LocalDate newDueDate, LocalDate logicalToday) {
+        Objects.requireNonNull(newDueDate, "newDueDate must not be null");
+        Objects.requireNonNull(logicalToday, "logicalToday must not be null");
+        if (newDueDate.isBefore(logicalToday)) {
+            throw new IllegalArgumentException(
+                    "Forced due date must not be before logicalToday (" + logicalToday + "), got: " + newDueDate);
+        }
+        long daysUntilDue = ChronoUnit.DAYS.between(logicalToday, newDueDate);
+        if (daysUntilDue == 0L) {
+            return new ReviewProgress(repetitions, intervalDays, easeFactor, newDueDate, lapses);
+        }
+        int nextRepetitions = Math.max(1, repetitions);
+        int nextInterval = Math.clamp(daysUntilDue, 1, MAX_FORCED_INTERVAL_DAYS);
+        return new ReviewProgress(nextRepetitions, nextInterval, easeFactor, newDueDate, lapses);
     }
 
     /**
