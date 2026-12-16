@@ -88,7 +88,8 @@ public class MainController implements WorkspaceObserver {
 
     private static final String VOLUME_MILESTONE_IMAGE_FORMAT = "/images/milestone_volume_%d.png";
     private static final String STREAK_MILESTONE_IMAGE_FORMAT = "/images/milestone_streak_%d.png";
-    private static final String DECK_FILE_EXTENSION = "*.json";
+    private static final String DECK_KRANKI_PATTERN = "*.kranki";
+    private static final String DECK_JSON_PATTERN = "*.json";
     private static final double DECK_COL_NEW_WIDTH = 68.0;
     private static final double DECK_COL_DUE_WIDTH = 76.0;
     private static final double DECK_COL_TOTAL_WIDTH = 68.0;
@@ -649,7 +650,7 @@ public class MainController implements WorkspaceObserver {
      */
     private void handleImportDeck() {
         Optional<Path> sourceFile = DialogHelper.chooseOpenFile(root, resources, "main.dialog.import.title",
-                "main.dialog.import.filter", DECK_FILE_EXTENSION);
+                "main.dialog.import.filter", DECK_KRANKI_PATTERN, DECK_JSON_PATTERN);
         if (sourceFile.isEmpty()) {
             return;
         }
@@ -700,9 +701,9 @@ public class MainController implements WorkspaceObserver {
      * @param deck deck to export
      */
     private void handleExportDeck(DeckSummary deck) {
-        String suggestedName = sanitizeFileName(deck.name()) + ".json";
+        String suggestedName = sanitizeFileName(deck.name()) + ".kranki";
         Optional<Path> targetFile = DialogHelper.chooseSaveFile(root, resources, "main.dialog.export.title",
-                suggestedName, "main.dialog.export.filter", DECK_FILE_EXTENSION);
+                suggestedName, "main.dialog.export.filter", DECK_KRANKI_PATTERN, DECK_JSON_PATTERN);
         if (targetFile.isEmpty()) {
             return;
         }

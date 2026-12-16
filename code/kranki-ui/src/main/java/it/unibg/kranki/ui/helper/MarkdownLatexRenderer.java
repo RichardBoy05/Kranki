@@ -55,6 +55,7 @@ public final class MarkdownLatexRenderer {
     private static final String TOKEN_MARKER = "KM";
 
     private static final String SHELL_HTML_PATH = "/web/card-shell.html";
+    private static final String INSTANCE_DIR_PREFIX = "instance-";
     private static final Color WEBVIEW_PAGE_FILL = Color.web("#101D33");
 
     private static final List<Extension> GITHUB_EXTENSIONS = GitHubExtensions.create();
@@ -837,7 +838,8 @@ public final class MarkdownLatexRenderer {
     /**
      * Lazily creates and returns a per-JVM-process directory under the user's
      * private {@code .kranki/webview} folder so multiple simultaneous application
-     * instances do not contend on the default shared directory lock.
+     * instances do not contend on the default shared directory lock, while cleaning
+     * up stale directories left behind by terminated runs.
      *
      * @return writable per-process directory, or {@code null} if creation fails
      */
@@ -850,8 +852,10 @@ public final class MarkdownLatexRenderer {
             return null;
         }
         try {
-            Path instanceDir = Path.of(userHome, ".kranki", "webview", "instance-" + ProcessHandle.current().pid());
+            Path webviewRoot = Path.of(userHome, ".kranki", "webview");
+            Path instanceDir = webviewRoot.resolve(INSTANCE_DIR_PREFIX + ProcessHandle.current().pid());
             Files.createDirectories(instanceDir);
+            cleanupStaleWebViewDirs(webviewRoot, instanceDir);
             processWebViewDataDir = instanceDir;
             Runtime.getRuntime()
                     .addShutdownHook(new Thread(() -> deleteDirectoryQuietly(instanceDir), "kranki-webview-cleanup"));
@@ -859,6 +863,49 @@ public final class MarkdownLatexRenderer {
         } catch (IOException e) {
             LOG.warn("Unable to create isolated WebView user-data directory; using JavaFX default", e);
             return null;
+        }
+    }
+
+    /**
+     * Removes stale {@code instance-<pid>} directories left behind by previous
+     * terminated JVM runs while skipping the current process and any live sibling
+     * instances.
+     *
+     * @param parentDir          shared {@code .kranki/webview} parent directory
+     * @param currentInstanceDir active directory belonging to this JVM process
+     */
+    private static void cleanupStaleWebViewDirs(Path parentDir, Path currentInstanceDir) {
+        try (Stream<Path> entries = Files.list(parentDir)) {
+            entries.filter(Files::isDirectory).filter(dir -> isStaleInstanceDirectory(dir, currentInstanceDir))
+                    .forEach(MarkdownLatexRenderer::deleteDirectoryQuietly);
+        } catch (IOException e) {
+            LOG.debug("Unable to scan stale WebView directories in '{}'", parentDir, e);
+        }
+    }
+
+    /**
+     * Checks whether {@code dir} belongs to a terminated application instance and
+     * can be safely removed.
+     *
+     * @param dir                candidate subdirectory under
+     *                           {@code .kranki/webview}
+     * @param currentInstanceDir active directory belonging to this JVM process
+     * @return {@code true} only for {@code instance-<pid>} folders whose owning
+     *         process is no longer alive
+     */
+    private static boolean isStaleInstanceDirectory(Path dir, Path currentInstanceDir) {
+        if (dir.equals(currentInstanceDir)) {
+            return false;
+        }
+        String name = dir.getFileName().toString();
+        if (!name.startsWith(INSTANCE_DIR_PREFIX)) {
+            return false;
+        }
+        try {
+            long pid = Long.parseLong(name.substring(INSTANCE_DIR_PREFIX.length()));
+            return ProcessHandle.of(pid).filter(ProcessHandle::isAlive).isEmpty();
+        } catch (NumberFormatException _) {
+            return false;
         }
     }
 
