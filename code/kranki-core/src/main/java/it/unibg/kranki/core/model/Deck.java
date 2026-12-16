@@ -38,7 +38,8 @@ public final class Deck {
     private static final String LOGICAL_TODAY_NOT_NULL_MSG = "logicalToday must not be null";
     private static final String NOW_NOT_NULL_MSG = "now must not be null";
     private static final String REQ_08_NOT_IMPLEMENTED = "Not implemented yet (REQ-08)";
-    
+    private static final int MIN_RESCHEDULED_INTERVAL_DAYS = 1;
+
     private final String id;
     private String name;
     private Instant updatedAt;
@@ -48,7 +49,6 @@ public final class Deck {
     private Integer dailyNewCardsLimit;
     private int newCardsStudiedToday;
     private LocalDate newCardsCounterDate;
-    private static final int MIN_RESCHEDULED_INTERVAL_DAYS = 1;
     private final Map<String, Flashcard> cards = new LinkedHashMap<>();
 
     /**
@@ -420,7 +420,7 @@ public final class Deck {
     public List<Flashcard> searchCards(String query) {
         throw new UnsupportedOperationException(REQ_08_NOT_IMPLEMENTED);
     }
-    
+
     /**
      * Filters flashcards in this deck by effective status, flag, and/or tag
      * (REQ-17). Any {@code null} (or blank for {@code tag}) filter argument is
@@ -428,7 +428,7 @@ public final class Deck {
      *
      * @param status       optional effective status filter (may be {@code null})
      * @param flag         optional flag filter (may be {@code null})
-     * @param tag          optional case-insensitive tag filter (may be {@code null}
+     * @param tag          optional case-sensitive tag filter (may be {@code null}
      *                     or blank)
      * @param logicalToday current logical study date (must not be {@code null})
      * @return unmodifiable list of matching flashcards in deck order
@@ -437,8 +437,7 @@ public final class Deck {
     public List<Flashcard> filterCards(CardStatus status, CardFlag flag, String tag, LocalDate logicalToday) {
         Objects.requireNonNull(logicalToday, LOGICAL_TODAY_NOT_NULL_MSG);
         String normalizedTag = (tag == null || tag.isBlank()) ? null : tag.strip();
-        return cards.values().stream()
-                .filter(card -> matchesFilter(card, status, flag, normalizedTag, logicalToday))
+        return cards.values().stream().filter(card -> matchesFilter(card, status, flag, normalizedTag, logicalToday))
                 .toList();
     }
 
@@ -550,6 +549,7 @@ public final class Deck {
         realignCardsForExamDeadline(examDeadline, logicalToday);
         touch(now);
     }
+
     /**
      * Removes the exam-mode deadline from this deck, returning it to standard
      * scheduling.
@@ -809,27 +809,35 @@ public final class Deck {
     }
 
     /**
-     * Adds a validated tag to a flashcard in this deck (REQ-17), updating the
-     * modification timestamp if the tag set changed.
+     * Adds a validated tag to a flashcard in this deck (REQ-17) and propagates it
+     * to its linked reversed twin if present, updating the modification timestamp
+     * if either card changed.
      *
      * @param cardId identifier of the flashcard to update
      * @param tag    tag to add (must not be {@code null} or blank)
      * @param now    modification timestamp (must not be {@code null})
-     * @throws ValidationException  if the card is not found or {@code tag} is
-     *                              {@code null} or blank
-     * @throws NullPointerException if {@code now} is {@code null}
+     * @throws ValidationException      if no flashcard with {@code cardId} exists
+     *                                  in this deck
+     * @throws IllegalArgumentException if {@code tag} is {@code null} or blank
+     * @throws NullPointerException     if {@code now} is {@code null}
      */
     public void addCardTag(String cardId, String tag, Instant now) throws ValidationException {
         Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
         Flashcard card = getCardOrThrow(cardId);
-        if (card.addTag(tag)) {
+        Optional<Flashcard> twin = card.getLinkedCardId().flatMap(this::findCard);
+
+        boolean primaryChanged = card.addTag(tag);
+        boolean twinChanged = twin.isPresent() && twin.get().addTag(tag);
+
+        if (primaryChanged || twinChanged) {
             touch(now);
         }
     }
 
     /**
-     * Removes a tag from a flashcard in this deck if present (REQ-17), updating
-     * the modification timestamp if the tag set changed.
+     * Removes a tag from a flashcard in this deck if present (REQ-17) and
+     * propagates the removal to its linked reversed twin if present, updating the
+     * modification timestamp if either card changed.
      *
      * @param cardId identifier of the flashcard to update
      * @param tag    tag to remove (ignored if {@code null} or blank)
@@ -841,32 +849,45 @@ public final class Deck {
     public void removeCardTag(String cardId, String tag, Instant now) throws ValidationException {
         Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
         Flashcard card = getCardOrThrow(cardId);
-        if (card.removeTag(tag)) {
+        Optional<Flashcard> twin = card.getLinkedCardId().flatMap(this::findCard);
+
+        boolean primaryChanged = card.removeTag(tag);
+        boolean twinChanged = twin.isPresent() && twin.get().removeTag(tag);
+
+        if (primaryChanged || twinChanged) {
             touch(now);
         }
     }
 
     /**
-     * Replaces all tags on a flashcard in this deck (REQ-17), updating the
-     * modification timestamp if the tag set changed.
+     * Replaces all tags on a flashcard in this deck (REQ-17) and propagates the
+     * updated tag set to its linked reversed twin if present, updating the
+     * modification timestamp if either card changed.
      *
      * @param cardId identifier of the flashcard to update
      * @param tags   new set of tags (must not be {@code null} or contain blank
      *               entries)
      * @param now    modification timestamp (must not be {@code null})
-     * @throws ValidationException  if the card is not found or any tag is
-     *                              {@code null} or blank
-     * @throws NullPointerException if {@code tags} or {@code now} is {@code null}
+     * @throws ValidationException      if no flashcard with {@code cardId} exists
+     *                                  in this deck
+     * @throws IllegalArgumentException if any tag entry is {@code null} or blank
+     * @throws NullPointerException     if {@code tags} or {@code now} is
+     *                                  {@code null}
      */
     public void setCardTags(String cardId, Set<String> tags, Instant now) throws ValidationException {
         Objects.requireNonNull(tags, "tags must not be null");
         Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
         Flashcard card = getCardOrThrow(cardId);
-        if (card.setTags(tags)) {
+        Optional<Flashcard> twin = card.getLinkedCardId().flatMap(this::findCard);
+
+        boolean primaryChanged = card.setTags(tags);
+        boolean twinChanged = twin.isPresent() && twin.get().setTags(tags);
+
+        if (primaryChanged || twinChanged) {
             touch(now);
         }
     }
-    
+
     /**
      * Renames this deck and updates its modification timestamp. Package-private so
      * external callers must go through {@link Workspace#renameDeck} to preserve
@@ -890,7 +911,7 @@ public final class Deck {
     private void touch(Instant now) {
         this.updatedAt = Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
     }
-    
+
     private static boolean matchesFilter(Flashcard card, CardStatus status, CardFlag flag, String normalizedTag,
             LocalDate logicalToday) {
         if (status != null && card.getEffectiveStatus(logicalToday) != status) {
@@ -899,12 +920,12 @@ public final class Deck {
         if (flag != null && card.getFlag() != flag) {
             return false;
         }
-        return normalizedTag == null || card.hasTagIgnoreCase(normalizedTag);
+        return normalizedTag == null || card.hasTag(normalizedTag);
     }
-    
+
     /**
-     * Pulls back all previously studied flashcards currently due strictly after
-     * the day before {@code examDeadline}, leaving new cards and cards already
+     * Pulls back all previously studied flashcards currently due strictly after the
+     * day before {@code examDeadline}, leaving new cards and cards already
      * scheduled on or before {@code examDeadline.minusDays(1)} untouched.
      *
      * @param examDeadline target exam date (strictly after {@code logicalToday})
@@ -923,8 +944,7 @@ public final class Deck {
             if (!currentDue.isAfter(targetDeadline)) {
                 continue;
             }
-            card.rescheduleProgress(
-                    compressPreExistingProgress(progress, currentDue, logicalToday, remainingPrepDays));
+            card.rescheduleProgress(compressPreExistingProgress(progress, currentDue, logicalToday, remainingPrepDays));
         }
     }
 
