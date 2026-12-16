@@ -1,10 +1,16 @@
 package it.unibg.kranki.ui.helper;
 
+import java.io.File;
+import java.io.IOException;
 import java.net.URL;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -56,6 +62,8 @@ public final class MarkdownLatexRenderer {
     private static final HtmlRenderer HTML_RENDERER = HtmlRenderer.builder().extensions(GITHUB_EXTENSIONS)
             .escapeHtml(true).sanitizeUrls(true).softbreak("<br />\n")
             .nodeRendererFactory(MarkdownLatexRenderer::createCommentFilteringRenderer).build();
+
+    private static Path processWebViewDataDir;
 
     private MarkdownLatexRenderer() {
         // utility class
@@ -315,6 +323,11 @@ public final class MarkdownLatexRenderer {
         webView.setContextMenuEnabled(false);
 
         WebEngine engine = webView.getEngine();
+        File userDataDir = resolveProcessWebViewDataDir();
+        if (userDataDir != null) {
+            engine.setUserDataDirectory(userDataDir);
+        }
+
         engine.setOnError(event -> LOG.error("WebEngine error while rendering card preview: {}", event.getMessage(),
                 event.getException()));
         engine.getLoadWorker().exceptionProperty().addListener((_, _, error) -> {
@@ -324,21 +337,31 @@ public final class MarkdownLatexRenderer {
         });
         engine.getLoadWorker().stateProperty().addListener((_, _, newState) -> {
             if (newState == Worker.State.SUCCEEDED) {
-                Object katexReady = engine
-                        .executeScript("typeof katex !== 'undefined' && typeof renderMathInElement === 'function'");
-                if (!Boolean.TRUE.equals(katexReady)) {
-                    LOG.error("KaTeX assets did not initialize properly from '{}'", SHELL_HTML_PATH);
-                }
-                webView.getProperties().put(READY_KEY, Boolean.TRUE);
-                Object pendingHtml = webView.getProperties().remove(PENDING_HTML_KEY);
-                Object pendingScroll = webView.getProperties().remove(PENDING_SCROLL_KEY);
-                if (pendingHtml != null) {
-                    applyBodyHtml(webView, pendingHtml.toString(),
-                            pendingScroll == null ? null : pendingScroll.toString());
-                }
+                onShellLoaded(webView, engine);
             }
         });
         engine.load(shellUrl.toExternalForm());
+    }
+
+    /**
+     * Verifies KaTeX availability once the HTML shell finishes loading and flushes
+     * any queued card body HTML.
+     *
+     * @param webView initialized WebView
+     * @param engine  associated WebEngine
+     */
+    private static void onShellLoaded(WebView webView, WebEngine engine) {
+        Object katexReady = engine
+                .executeScript("typeof katex !== 'undefined' && typeof renderMathInElement === 'function'");
+        if (!Boolean.TRUE.equals(katexReady)) {
+            LOG.error("KaTeX assets did not initialize properly from '{}'", SHELL_HTML_PATH);
+        }
+        webView.getProperties().put(READY_KEY, Boolean.TRUE);
+        Object pendingHtml = webView.getProperties().remove(PENDING_HTML_KEY);
+        Object pendingScroll = webView.getProperties().remove(PENDING_SCROLL_KEY);
+        if (pendingHtml != null) {
+            applyBodyHtml(webView, pendingHtml.toString(), pendingScroll == null ? null : pendingScroll.toString());
+        }
     }
 
     /**
@@ -811,4 +834,51 @@ public final class MarkdownLatexRenderer {
         return literal.toString();
     }
 
+    /**
+     * Lazily creates and returns a per-JVM-process directory under the user's
+     * private {@code .kranki/webview} folder so multiple simultaneous application
+     * instances do not contend on the default shared directory lock.
+     *
+     * @return writable per-process directory, or {@code null} if creation fails
+     */
+    private static synchronized File resolveProcessWebViewDataDir() {
+        if (processWebViewDataDir != null && Files.isDirectory(processWebViewDataDir)) {
+            return processWebViewDataDir.toFile();
+        }
+        String userHome = System.getProperty("user.home");
+        if (userHome == null || userHome.isBlank()) {
+            return null;
+        }
+        try {
+            Path instanceDir = Path.of(userHome, ".kranki", "webview", "instance-" + ProcessHandle.current().pid());
+            Files.createDirectories(instanceDir);
+            processWebViewDataDir = instanceDir;
+            Runtime.getRuntime()
+                    .addShutdownHook(new Thread(() -> deleteDirectoryQuietly(instanceDir), "kranki-webview-cleanup"));
+            return instanceDir.toFile();
+        } catch (IOException e) {
+            LOG.warn("Unable to create isolated WebView user-data directory; using JavaFX default", e);
+            return null;
+        }
+    }
+
+    /**
+     * Best-effort recursive deletion of the temporary WebView user-data directory
+     * at JVM shutdown.
+     *
+     * @param root directory to remove
+     */
+    private static void deleteDirectoryQuietly(Path root) {
+        try (Stream<Path> paths = Files.walk(root)) {
+            paths.sorted(Comparator.reverseOrder()).forEach(path -> {
+                try {
+                    Files.deleteIfExists(path);
+                } catch (IOException e) {
+                    LOG.debug("Skipping locked temporary WebView file '{}'", path, e);
+                }
+            });
+        } catch (IOException e) {
+            LOG.debug("Unable to clean up temporary WebView directory '{}'", root, e);
+        }
+    }
 }

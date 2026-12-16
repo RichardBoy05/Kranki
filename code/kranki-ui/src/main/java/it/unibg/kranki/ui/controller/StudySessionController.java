@@ -282,16 +282,16 @@ public class StudySessionController implements WorkspaceObserver {
         if (manuallyPaused || sessionFinished || currentCard == null) {
             return;
         }
-        Optional<LocalDate> chosenDate = DialogHelper.promptDate(root, resources, "study.dialog.set_due_date.title",
-                "study.dialog.set_due_date.prompt", LocalDate.now());
-        if (chosenDate.isEmpty()) {
+        Optional<Integer> daysFromToday = DialogHelper.promptDueDays(root, resources,
+                StudyService.MAX_DUE_DATE_OFFSET_DAYS);
+        if (daysFromToday.isEmpty()) {
             return;
         }
         try {
-            studyService.setCurrentCardDueDate(chosenDate.get());
+            studyService.setCurrentCardDueDate(daysFromToday.get());
             setAnswerRevealed(false);
         } catch (ValidationException | StorageException e) {
-            LOG.warn("Failed to override card due date to {}", chosenDate.get(), e);
+            LOG.warn("Failed to override card due date by {} day(s)", daysFromToday.get(), e);
             DialogHelper.showError(root, resources, e);
         }
     }

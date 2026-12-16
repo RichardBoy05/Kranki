@@ -1,15 +1,67 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox fx:id="root" alignment="CENTER" prefHeight="280.0" prefWidth="440.0" spacing="16.0" styleClass="app-root"
+<VBox fx:id="root" prefWidth="440.0" spacing="16.0" styleClass="app-root"
       xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="it.unibg.kranki.ui.controller.DeckSettingsController">
+    <padding>
+        <Insets bottom="20.0" left="22.0" right="22.0" top="20.0" />
+    </padding>
     <children>
-        <Label styleClass="app-title" text="%screen.deck_settings.title" />
-        <Label fx:id="deckInfoLabel" styleClass="app-subtitle" text="-" />
-        <Button mnemonicParsing="false" onAction="#handleClose" styleClass="accent" text="%dialog.button.ok" />
+        <VBox spacing="4.0">
+            <children>
+                <Label styleClass="section-title" text="Impostazioni mazzo (test)" />
+                <Label styleClass="app-subtitle" text="Versione temporanea per rinomina e scadenza Exam Mode." wrapText="true" />
+            </children>
+        </VBox>
+
+        <Separator styleClass="accent-divider" />
+
+        <VBox spacing="14.0" styleClass="card-surface">
+            <padding>
+                <Insets bottom="16.0" left="16.0" right="16.0" top="16.0" />
+            </padding>
+            <children>
+                <VBox spacing="6.0">
+                    <children>
+                        <Label styleClass="field-label" text="Nome del mazzo" />
+                        <TextField fx:id="nameField" promptText="Inserisci nome del mazzo" />
+                    </children>
+                </VBox>
+
+                <Separator />
+
+                <VBox spacing="8.0">
+                    <children>
+                        <CheckBox fx:id="examCheckBox" mnemonicParsing="false" styleClass="field-label"
+                                  text="Attiva Exam Mode" />
+                        <DatePicker fx:id="examDatePicker" maxWidth="Infinity" promptText="Seleziona data..." />
+                        <Label styleClass="field-hint"
+                               text="Deseleziona la casella per disattivare la scadenza d'esame."
+                               wrapText="true" />
+                    </children>
+                </VBox>
+            </children>
+        </VBox>
+
+        <HBox alignment="CENTER_RIGHT" spacing="10.0">
+            <children>
+                <Region HBox.hgrow="ALWAYS" />
+                <Button focusTraversable="false" mnemonicParsing="false" onAction="#handleClose"
+                        styleClass="button-outlined" text="Annulla" />
+                <Button fx:id="saveButton" focusTraversable="false" mnemonicParsing="false"
+                        onAction="#handleSave" styleClass="accent, primary-cta" text="Salva" />
+            </children>
+        </HBox>
     </children>
 </VBox>

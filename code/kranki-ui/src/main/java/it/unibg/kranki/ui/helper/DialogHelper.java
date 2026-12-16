@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.ResourceBundle;
 
 import org.apache.logging.log4j.LogManager;
@@ -17,6 +18,8 @@ import javafx.animation.FadeTransition;
 import javafx.animation.PauseTransition;
 import javafx.animation.SequentialTransition;
 import javafx.application.Platform;
+import javafx.beans.binding.Bindings;
+import javafx.event.ActionEvent;
 import javafx.geometry.Pos;
 import javafx.scene.Cursor;
 import javafx.scene.Node;
@@ -27,7 +30,9 @@ import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar.ButtonData;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.CheckBox;
 import javafx.scene.control.Control;
+import javafx.scene.control.DateCell;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.DialogPane;
@@ -40,6 +45,7 @@ import javafx.scene.input.ClipboardContent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.FillRule;
 import javafx.scene.shape.SVGPath;
@@ -47,6 +53,7 @@ import javafx.stage.FileChooser;
 import javafx.stage.Popup;
 import javafx.stage.Window;
 import javafx.util.Duration;
+import javafx.util.Pair;
 
 /**
  * Stateless utility providing themed, localized JavaFX dialogs for standard
@@ -248,7 +255,7 @@ public final class DialogHelper {
         Dialog<String> dialog = new Dialog<>();
         TextField inputField = new TextField(initialValue == null ? "" : initialValue);
         ButtonType okButton = configurePromptDialog(dialog, ownerRoot, bundle, titleKey, promptKey, inputField,
-                promptArgs);
+                inputField, promptArgs);
         dialog.setResultConverter(button -> okButton.equals(button) ? inputField.getText() : null);
         return dialog.showAndWait();
     }
@@ -297,33 +304,172 @@ public final class DialogHelper {
     }
 
     /**
-     * Displays a modal date-selection dialog.
+     * Displays a modal dialog prompting for a non-negative number of logical days
+     * from today within {@code [0, maxDays]}, validating input inline with a
+     * rock-solid fixed layout height that never shifts dialog buttons.
      *
-     * @param ownerRoot   root node of the calling view
-     * @param bundle      active resource bundle
-     * @param titleKey    i18n key of the dialog title
-     * @param promptKey   i18n key of the prompt label
-     * @param initialDate optional preselected date
-     * @return an {@link Optional} containing the chosen date, or empty if cancelled
+     * @param ownerRoot root node of the calling view
+     * @param bundle    active resource bundle
+     * @param maxDays   inclusive maximum allowed day offset
+     * @return an {@link Optional} containing the parsed day offset if confirmed, or
+     *         empty if cancelled
      */
-    public static Optional<LocalDate> promptDate(Parent ownerRoot, ResourceBundle bundle, String titleKey,
-            String promptKey, LocalDate initialDate) {
+    public static Optional<Integer> promptDueDays(Parent ownerRoot, ResourceBundle bundle, int maxDays) {
         Objects.requireNonNull(ownerRoot, NULL_OWNER_MSG);
         Objects.requireNonNull(bundle, NULL_BUNDLE_MSG);
-        Objects.requireNonNull(titleKey, NULL_TITLE_KEY_MSG);
-        Objects.requireNonNull(promptKey, NULL_PROMPT_KEY_MSG);
+        if (maxDays < 0) {
+            throw new IllegalArgumentException("Max days must not be negative");
+        }
 
-        Dialog<LocalDate> dialog = new Dialog<>();
-        DatePicker datePicker = new DatePicker(initialDate);
-        datePicker.setEditable(false);
-        datePicker.setMaxWidth(Double.MAX_VALUE);
+        Dialog<Integer> dialog = new Dialog<>();
+        TextField daysField = new TextField();
+        daysField.setPromptText(resolveText(bundle, "study.dialog.set_due_date.field_prompt"));
+        daysField.setPrefHeight(34.0);
+        daysField.setMinHeight(34.0);
+        daysField.setMaxHeight(34.0);
 
-        ButtonType okButton = configurePromptDialog(dialog, ownerRoot, bundle, titleKey, promptKey, datePicker);
+        Label hintLabel = new Label();
+        hintLabel.getStyleClass().add("field-hint");
+
+        Label errorLabel = new Label(resolveText(bundle, "study.dialog.set_due_date.invalid", maxDays));
+        errorLabel.getStyleClass().add("dialog-inline-error");
+        errorLabel.setVisible(false);
+
+        StackPane feedbackSlot = new StackPane(hintLabel, errorLabel);
+        feedbackSlot.setAlignment(Pos.CENTER_LEFT);
+        feedbackSlot.setMinHeight(20.0);
+        feedbackSlot.setPrefHeight(20.0);
+        feedbackSlot.setMaxHeight(20.0);
+
+        VBox contentBox = new VBox(6.0, daysField, feedbackSlot);
+        contentBox.setMinWidth(360.0);
+        contentBox.setPrefWidth(360.0);
+
+        ButtonType okButton = configurePromptDialog(dialog, ownerRoot, bundle, "study.dialog.set_due_date.title",
+                "study.dialog.set_due_date.prompt", contentBox, daysField);
+
+        daysField.textProperty().addListener((_, oldVal, newVal) -> onDueDaysInputChanged(bundle, daysField, hintLabel,
+                errorLabel, maxDays, oldVal, newVal));
+
         Node okNode = dialog.getDialogPane().lookupButton(okButton);
         if (okNode != null) {
-            okNode.disableProperty().bind(datePicker.valueProperty().isNull());
+            okNode.addEventFilter(ActionEvent.ACTION,
+                    event -> onDueDaysSubmitAttempt(event, daysField, hintLabel, errorLabel, maxDays));
         }
-        dialog.setResultConverter(button -> okButton.equals(button) ? datePicker.getValue() : null);
+
+        dialog.setResultConverter(button -> {
+            if (!okButton.equals(button)) {
+                return null;
+            }
+            OptionalInt parsed = parseBoundedInt(daysField.getText(), maxDays);
+            return parsed.isPresent() ? parsed.getAsInt() : null;
+        });
+        return dialog.showAndWait();
+    }
+
+    private static void onDueDaysInputChanged(ResourceBundle bundle, TextField daysField, Label hintLabel,
+            Label errorLabel, int maxDays, String oldVal, String newVal) {
+        if (Objects.equals(oldVal, newVal)) {
+            return;
+        }
+        daysField.getStyleClass().remove("field-error");
+        errorLabel.setVisible(false);
+        hintLabel.setVisible(true);
+
+        OptionalInt parsed = parseBoundedInt(newVal, maxDays);
+        if (parsed.isEmpty()) {
+            hintLabel.setText("");
+            return;
+        }
+        hintLabel.setText(switch (parsed.getAsInt()) {
+        case 0 -> resolveText(bundle, "study.dialog.set_due_date.hint_today");
+        case 1 -> resolveText(bundle, "study.dialog.set_due_date.hint_tomorrow");
+        case 2 -> resolveText(bundle, "study.dialog.set_due_date.hint_day_after_tomorrow");
+        default -> "";
+        });
+    }
+
+    private static void onDueDaysSubmitAttempt(ActionEvent event, TextField daysField, Label hintLabel,
+            Label errorLabel, int maxDays) {
+        if (parseBoundedInt(daysField.getText(), maxDays).isPresent()) {
+            return;
+        }
+        event.consume();
+        if (!daysField.getStyleClass().contains("field-error")) {
+            daysField.getStyleClass().add("field-error");
+        }
+        hintLabel.setVisible(false);
+        errorLabel.setVisible(true);
+        Platform.runLater(() -> {
+            daysField.requestFocus();
+            daysField.end();
+        });
+    }
+
+    /**
+     * Displays a modal dialog to create a new deck with a required name and an
+     * optional Exam Mode deadline date.
+     *
+     * @param ownerRoot root node of the calling view
+     * @param bundle    active resource bundle
+     * @return an {@link Optional} containing the entered deck name and optional
+     *         exam deadline (nullable value) if confirmed, or empty if cancelled
+     */
+    public static Optional<Pair<String, LocalDate>> promptNewDeck(Parent ownerRoot, ResourceBundle bundle) {
+        Objects.requireNonNull(ownerRoot, NULL_OWNER_MSG);
+        Objects.requireNonNull(bundle, NULL_BUNDLE_MSG);
+
+        Dialog<Pair<String, LocalDate>> dialog = new Dialog<>();
+        dialog.setTitle(resolveText(bundle, "main.dialog.create_deck.title"));
+        dialog.setHeaderText(null);
+
+        Label nameLabel = new Label(resolveText(bundle, "main.dialog.create_deck.prompt"));
+        nameLabel.getStyleClass().add("field-label");
+
+        TextField nameField = new TextField();
+        nameField.setPromptText(resolveText(bundle, "main.dialog.create_deck.name_prompt"));
+        VBox nameGroup = new VBox(6.0, nameLabel, nameField);
+
+        CheckBox examCheckBox = new CheckBox(resolveText(bundle, "main.dialog.create_deck.exam_toggle"));
+        examCheckBox.getStyleClass().add("field-label");
+
+        DatePicker examDatePicker = createFutureDatePicker(bundle);
+        examDatePicker.disableProperty().bind(examCheckBox.selectedProperty().not());
+
+        Label examHintLabel = new Label(resolveText(bundle, "main.dialog.create_deck.exam_hint"));
+        examHintLabel.setWrapText(true);
+        examHintLabel.getStyleClass().add("field-hint");
+        VBox examGroup = new VBox(6.0, examCheckBox, examDatePicker, examHintLabel);
+
+        VBox content = new VBox(14.0, nameGroup, new Separator(), examGroup);
+        content.getStyleClass().add("dialog-prompt-box");
+
+        DialogPane pane = dialog.getDialogPane();
+        pane.setContent(content);
+
+        ButtonType confirmButton = new ButtonType(resolveText(bundle, CONFIRM_BUTTON_KEY), ButtonData.OK_DONE);
+        ButtonType cancelButton = new ButtonType(resolveText(bundle, CANCEL_BUTTON_KEY), ButtonData.CANCEL_CLOSE);
+        pane.getButtonTypes().setAll(confirmButton, cancelButton);
+
+        Node confirmNode = pane.lookupButton(confirmButton);
+        if (confirmNode != null) {
+            confirmNode.disableProperty()
+                    .bind(Bindings.createBooleanBinding(
+                            () -> nameField.getText() == null || nameField.getText().isBlank()
+                                    || (examCheckBox.isSelected() && examDatePicker.getValue() == null),
+                            nameField.textProperty(), examCheckBox.selectedProperty(), examDatePicker.valueProperty()));
+        }
+
+        dialog.setResultConverter(button -> {
+            if (!confirmButton.equals(button)) {
+                return null;
+            }
+            LocalDate deadline = examCheckBox.isSelected() ? examDatePicker.getValue() : null;
+            return new Pair<>(nameField.getText(), deadline);
+        });
+
+        prepareDialog(dialog, ownerRoot);
+        Platform.runLater(nameField::requestFocus);
         return dialog.showAndWait();
     }
 
@@ -379,17 +525,18 @@ public final class DialogHelper {
      * Populates a single-input modal prompt dialog with localized title, prompt
      * label, OK/Cancel buttons, active stylesheets, and initial focus.
      *
-     * @param dialog       target dialog instance
-     * @param ownerRoot    root node of the calling view
-     * @param bundle       active resource bundle
-     * @param titleKey     i18n key of the dialog title
-     * @param promptKey    i18n key of the prompt label
-     * @param inputControl primary input control displayed below the prompt
-     * @param promptArgs   optional {@link MessageFormat} arguments for the prompt
+     * @param dialog      target dialog instance
+     * @param ownerRoot   root node of the calling view
+     * @param bundle      active resource bundle
+     * @param titleKey    i18n key of the dialog title
+     * @param promptKey   i18n key of the prompt label
+     * @param contentNode node displayed below the prompt label
+     * @param focusTarget control receiving initial focus
+     * @param promptArgs  optional {@link MessageFormat} arguments for the prompt
      * @return configured confirmation {@link ButtonType}
      */
     private static ButtonType configurePromptDialog(Dialog<?> dialog, Parent ownerRoot, ResourceBundle bundle,
-            String titleKey, String promptKey, Control inputControl, Object... promptArgs) {
+            String titleKey, String promptKey, Node contentNode, Control focusTarget, Object... promptArgs) {
         dialog.setTitle(resolveText(bundle, titleKey));
         dialog.setHeaderText(null);
 
@@ -397,7 +544,7 @@ public final class DialogHelper {
         promptLabel.setWrapText(true);
         promptLabel.getStyleClass().add("dialog-prompt-label");
 
-        VBox content = new VBox(10, promptLabel, inputControl);
+        VBox content = new VBox(10, promptLabel, contentNode);
         content.getStyleClass().add("dialog-prompt-box");
 
         DialogPane pane = dialog.getDialogPane();
@@ -408,8 +555,74 @@ public final class DialogHelper {
         pane.getButtonTypes().setAll(okButton, cancelButton);
 
         prepareDialog(dialog, ownerRoot);
-        Platform.runLater(inputControl::requestFocus);
+        Platform.runLater(focusTarget::requestFocus);
         return okButton;
+    }
+
+    /**
+     * Configures a non-editable {@link DatePicker} restricted to dates between
+     * tomorrow and 50 years ahead, opening the calendar popup when clicking
+     * anywhere on the field and restoring prompt visibility when empty.
+     *
+     * @param picker     target date picker control
+     * @param promptText optional placeholder shown when no date is selected
+     */
+    public static void configureFutureDatePicker(DatePicker picker, String promptText) {
+        Objects.requireNonNull(picker, "Date picker must not be null");
+        LocalDate tomorrow = LocalDate.now().plusDays(1);
+        LocalDate maxDate = LocalDate.now().plusYears(10);
+
+        if (promptText != null) {
+            picker.setPromptText(promptText);
+        }
+        picker.setEditable(false);
+        picker.setFocusTraversable(false);
+        picker.setMaxWidth(Double.MAX_VALUE);
+        picker.setDayCellFactory(_ -> new DateCell() {
+            @Override
+            public void updateItem(LocalDate item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null || item.isBefore(tomorrow) || item.isAfter(maxDate)) {
+                    setDisable(true);
+                }
+            }
+        });
+
+        TextField editor = picker.getEditor();
+        editor.setFocusTraversable(false);
+        editor.setCursor(Cursor.HAND);
+        editor.setOnMouseClicked(_ -> {
+            if (!picker.isDisabled() && !picker.isShowing()) {
+                picker.show();
+            }
+        });
+        picker.showingProperty().addListener((_, _, showing) -> {
+            if (Boolean.FALSE.equals(showing) && picker.getValue() == null && picker.getParent() != null) {
+                picker.getParent().requestFocus();
+            }
+        });
+    }
+
+    private static DatePicker createFutureDatePicker(ResourceBundle bundle) {
+        DatePicker picker = new DatePicker();
+        configureFutureDatePicker(picker, resolveText(bundle, "main.dialog.create_deck.exam_prompt"));
+        return picker;
+    }
+
+    private static OptionalInt parseBoundedInt(String text, int maxValue) {
+        if (text == null) {
+            return OptionalInt.empty();
+        }
+        String trimmed = text.trim();
+        if (trimmed.isEmpty()) {
+            return OptionalInt.empty();
+        }
+        try {
+            int value = Integer.parseInt(trimmed);
+            return value >= 0 && value <= maxValue ? OptionalInt.of(value) : OptionalInt.empty();
+        } catch (NumberFormatException _) {
+            return OptionalInt.empty();
+        }
     }
 
     /**

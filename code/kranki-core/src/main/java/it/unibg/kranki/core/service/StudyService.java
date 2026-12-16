@@ -13,6 +13,7 @@ import java.util.Optional;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import it.unibg.kranki.core.dto.DailyStudySummary;
 import it.unibg.kranki.core.dto.GamificationSummary;
 import it.unibg.kranki.core.dto.MilestoneProgress;
 import it.unibg.kranki.core.dto.StudyCardView;
@@ -37,6 +38,13 @@ public class StudyService {
     private int sessionReviewedCount;
     private boolean timerRunning;
     private boolean answerRevealed;
+    private int smokeReviewedToday = 12;
+    private long smokeStudyTimeTodayMillis = Duration.ofMinutes(9).plusSeconds(45).toMillis();
+    /**
+     * Technical upper bound (10,000 logical days) for manual due-date overrides,
+     * keeping scheduled dates well within standard four-digit years.
+     */
+    public static final int MAX_DUE_DATE_OFFSET_DAYS = 10_000;
 
     /**
      * Creates a study service publishing card state mutations through the shared
@@ -54,10 +62,19 @@ public class StudyService {
      *
      * @return immutable {@link GamificationSummary}
      */
-    public GamificationSummary getGamificationSummary() {
-        MilestoneProgress volume = new MilestoneProgress(3, 3500, 2000, 5000);
+    public synchronized GamificationSummary getGamificationSummary() {
+        MilestoneProgress volume = new MilestoneProgress(3, 3500 + smokeReviewedToday - 12, 2000, 5000);
         MilestoneProgress streak = new MilestoneProgress(5, 410, 365, 365);
         return new GamificationSummary(12, 410, false, volume, streak);
+    }
+
+    /**
+     * Returns today's studied flashcard count and active study duration.
+     *
+     * @return immutable {@link DailyStudySummary}
+     */
+    public synchronized DailyStudySummary getDailyStudySummary() {
+        return new DailyStudySummary(smokeReviewedToday, smokeStudyTimeTodayMillis);
     }
 
     /**
@@ -140,6 +157,8 @@ public class StudyService {
             }
             activeQueue.removeFirst();
             answerRevealed = false;
+            smokeReviewedToday++;
+            smokeStudyTimeTodayMillis += 35_000L;
             if (rating == ReviewRating.AGAIN) {
                 StudyCardView requeued = new StudyCardView(rated.cardId(), rated.deckId(), rated.deckName(),
                         rated.examDeadline(), rated.question(), rated.answer(), rated.flag(), false,
@@ -235,30 +254,35 @@ public class StudyService {
     }
 
     /**
-     * Overrides the due date of the active flashcard, removing it from today's
-     * queue when scheduled for a future date, persists the change, and notifies
-     * workspace observers.
+     * Overrides the due date of the active flashcard by a number of logical days
+     * from today, removing it from today's queue when scheduled for a future date,
+     * persists the change, and notifies workspace observers.
      *
-     * @param dueDate target due date (must not be {@code null} or before today)
-     * @throws ValidationException   if {@code dueDate} is invalid
-     *                               ({@link ErrorCode#CARD_INVALID_DUE_DATE}) or
+     * @param daysFromToday non-negative offset in logical days from today
+     *                      ({@code 0} = today, {@code 1} = tomorrow)
+     * @throws ValidationException   if {@code daysFromToday} is negative or exceeds
+     *                               the technical date ceiling
+     *                               ({@link ErrorCode#CARD_INVALID_DUE_DATE}), or
      *                               the card/deck is missing
      * @throws StorageException      if persisting the change fails
      * @throws IllegalStateException if no active card is currently queued
      */
-    public void setCurrentCardDueDate(LocalDate dueDate) throws ValidationException, StorageException {
-        if (dueDate == null || dueDate.isBefore(LocalDate.now())) {
-            throw new ValidationException(ErrorCode.CARD_INVALID_DUE_DATE, "Due date must not be in the past");
+    public void setCurrentCardDueDate(int daysFromToday) throws ValidationException, StorageException {
+        if (daysFromToday < 0 || daysFromToday > MAX_DUE_DATE_OFFSET_DAYS) {
+            throw new ValidationException(ErrorCode.CARD_INVALID_DUE_DATE,
+                    "Due date offset must be between 0 and " + MAX_DUE_DATE_OFFSET_DAYS + " days");
         }
         StudyCardView current;
         synchronized (this) {
             current = requireCurrentCard();
-            if (dueDate.isAfter(LocalDate.now())) {
+            if (daysFromToday > 0) {
                 activeQueue.removeFirst();
             }
             answerRevealed = false;
         }
-        LOG.info("Set due date {} on card {} in deck {}", dueDate, current.cardId(), current.deckId());
+        LocalDate targetDate = LocalDate.now().plusDays(daysFromToday);
+        LOG.info("Set due date {} (+{} logical day(s)) on card {} in deck {}", targetDate, daysFromToday,
+                current.cardId(), current.deckId());
         notifier.notifyObservers(WorkspaceEventType.CARDS_CHANGED, current.deckId());
     }
 
@@ -287,10 +311,10 @@ public class StudyService {
     }
 
     /**
-     * Returns the number of cards rated positively during the most recently started
-     * study session.
+     * Returns the number of cards rated during the most recently started study
+     * session.
      *
-     * @return count of completed cards in the session
+     * @return count of rated cards in the session
      */
     public synchronized int getSessionReviewedCount() {
         return sessionReviewedCount;

@@ -64,8 +64,8 @@ public class DeckService {
     }
 
     /**
-     * Creates a new active deck with the given name and notifies workspace
-     * observers.
+     * Creates a new active deck with the given name and no exam deadline, then
+     * notifies workspace observers.
      *
      * @param name desired deck name (must be non-blank and unique,
      *             case-insensitive)
@@ -73,14 +73,36 @@ public class DeckService {
      * @throws StorageException    if persisting the updated workspace fails
      */
     public void createDeck(String name) throws ValidationException, StorageException {
+        createDeck(name, null);
+    }
+
+    /**
+     * Creates a new active deck with the given name and optional Exam Mode
+     * deadline, then notifies workspace observers.
+     *
+     * @param name         desired deck name (must be non-blank and unique,
+     *                     case-insensitive)
+     * @param examDeadline optional Exam Mode deadline date (if non-null, must be
+     *                     strictly after today)
+     * @throws ValidationException if the name is invalid/duplicated or
+     *                             {@code examDeadline} is not strictly in the
+     *                             future
+     *                             ({@link ErrorCode#DECK_INVALID_EXAM_DEADLINE})
+     * @throws StorageException    if persisting the updated workspace fails
+     */
+    public void createDeck(String name, LocalDate examDeadline) throws ValidationException, StorageException {
         String trimmedName = validateDeckName(name);
+        if (examDeadline != null && !examDeadline.isAfter(LocalDate.now())) {
+            throw new ValidationException(ErrorCode.DECK_INVALID_EXAM_DEADLINE,
+                    "Exam deadline must be strictly after today");
+        }
         String createdId;
         synchronized (this) {
             ensureUniqueDeckName(trimmedName, null);
             createdId = UUID.randomUUID().toString();
-            testDecks.add(new DeckSummary(createdId, trimmedName, 0, 0, 0, null, false));
+            testDecks.add(new DeckSummary(createdId, trimmedName, 0, 0, 0, examDeadline, false));
         }
-        LOG.info("Created deck '{}' ({})", trimmedName, createdId);
+        LOG.info("Created deck '{}' ({}, examDeadline={})", trimmedName, createdId, examDeadline);
         notifier.notifyObservers(WorkspaceEventType.DECKS_CHANGED, createdId);
     }
 
@@ -340,6 +362,46 @@ public class DeckService {
                 throw new ValidationException(ErrorCode.DECK_NAME_DUPLICATE, "Duplicate deck name: " + candidateName);
             }
         }
+    }
+
+    /**
+     * Returns an immutable projection of the requested deck.
+     *
+     * @param deckId identifier of the deck to retrieve
+     * @return immutable {@link DeckSummary} projection
+     * @throws ValidationException if the deck identifier does not exist
+     */
+    public synchronized DeckSummary getDeck(String deckId) throws ValidationException {
+        requireNonBlankId(deckId);
+        return testDecks.get(findDeckIndex(deckId));
+    }
+
+    /**
+     * Sets, updates, or clears the Exam Mode deadline of an existing deck and
+     * notifies workspace observers.
+     *
+     * @param deckId       identifier of the target deck
+     * @param examDeadline new Exam Mode deadline strictly after today, or
+     *                     {@code null} to disable Exam Mode
+     * @throws ValidationException if the deck is not found or {@code examDeadline}
+     *                             is not strictly after today
+     *                             ({@link ErrorCode#DECK_INVALID_EXAM_DEADLINE})
+     * @throws StorageException    if persisting the updated workspace fails
+     */
+    public void setExamDeadline(String deckId, LocalDate examDeadline) throws ValidationException, StorageException {
+        requireNonBlankId(deckId);
+        if (examDeadline != null && !examDeadline.isAfter(LocalDate.now())) {
+            throw new ValidationException(ErrorCode.DECK_INVALID_EXAM_DEADLINE,
+                    "Exam deadline must be strictly after today");
+        }
+        synchronized (this) {
+            int index = findDeckIndex(deckId);
+            DeckSummary current = testDecks.get(index);
+            testDecks.set(index, new DeckSummary(current.id(), current.name(), current.newCount(), current.dueCount(),
+                    current.totalCount(), examDeadline, current.archived()));
+        }
+        LOG.info("Set exam deadline {} on deck {}", examDeadline, deckId);
+        notifier.notifyObservers(WorkspaceEventType.DECKS_CHANGED, deckId);
     }
 
     private void seedTestCards() {

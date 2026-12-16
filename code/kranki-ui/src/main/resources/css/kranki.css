@@ -261,6 +261,7 @@
 .text-input.field-error:focused {
     -fx-border-color: -color-danger-emphasis;
     -fx-border-width: 1.5px;
+    -fx-border-insets: -0.5px;
     -fx-background-color: -color-bg-default;
     -fx-background-insets: 0;
 }
@@ -356,6 +357,11 @@
     -fx-font-size: 15px;
     -fx-text-fill: -color-fg-default;
     -fx-line-spacing: 3px;
+}
+
+.dialog-pane .dialog-inline-error {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-danger-fg;
 }
 
 .dialog-pane .text-field {
@@ -823,8 +829,21 @@
     -fx-cursor: default;
 }
 
+.deck-more-btn,
+.study-header .icon-btn.deck-more-btn {
+    -fx-padding: 0;
+}
+
+.deck-more-btn > .label {
+    -fx-padding: 0;
+    -fx-alignment: center;
+}
+
 .deck-more-btn > .arrow-button {
     -fx-padding: 0;
+    -fx-min-width: 0;
+    -fx-pref-width: 0;
+    -fx-max-width: 0;
 }
 
 .deck-more-btn > .arrow-button > .arrow {
@@ -1163,22 +1182,6 @@
     -fx-padding: 6px;
 }
 
-.icon-btn.deck-more-btn,
-.study-header .icon-btn.deck-more-btn {
-    -fx-padding: 0;
-}
-
-.icon-btn.deck-more-btn > .label {
-    -fx-padding: 0;
-    -fx-alignment: center;
-}
-
-.icon-btn.deck-more-btn > .arrow-button {
-    -fx-padding: 0;
-    -fx-min-width: 0;
-    -fx-pref-width: 0;
-    -fx-max-width: 0;
-}
 .study-card-shell {
     -fx-padding: 12px;
 }
