@@ -241,21 +241,21 @@
 						<Separator styleClass="accent-divider" />
 						<HBox alignment="CENTER_LEFT" spacing="12.0">
 							<children>
-								<VBox spacing="2.0">
+								<VBox minWidth="0.0" spacing="2.0" HBox.hgrow="SOMETIMES">
 									<children>
-										<Label styleClass="section-title" text="%main.decks.title" />
-										<Label fx:id="decksOverviewLabel" styleClass="app-subtitle" text="" />
+										<Label minWidth="-Infinity" styleClass="section-title" text="%main.decks.title" />
+										<Label fx:id="decksOverviewLabel" minWidth="0.0" styleClass="app-subtitle" text="" textOverrun="ELLIPSIS" />
 									</children>
 								</VBox>
 								<Region HBox.hgrow="ALWAYS" />
-								<CheckBox fx:id="showArchivedCheckBox" mnemonicParsing="false" styleClass="archive-toggle" text="%main.decks.show_archived" />
-								<Button fx:id="importDeckButton" mnemonicParsing="false" styleClass="button-outlined" text="%main.decks.import">
+								<CheckBox fx:id="showArchivedCheckBox" minWidth="-Infinity" mnemonicParsing="false" styleClass="archive-toggle" text="%main.decks.show_archived" />
+								<Button fx:id="importDeckButton" minWidth="-Infinity" mnemonicParsing="false" styleClass="button-outlined" text="%main.decks.import">
 									<graphic>
 										<SVGPath content="M7.2 2h1.6v6.2l2.1-2.1 1.1 1.1L8 11.2 4 7.2l1.1-1.1 2.1 2.1V2zM2.5 10.5v3h11v-3H12V12H4v-1.5H2.5z"
                                                  styleClass="btn-icon" />
 									</graphic>
 								</Button>
-								<Button fx:id="createDeckButton" mnemonicParsing="false" styleClass="accent, primary-cta" text="%main.decks.create">
+								<Button fx:id="createDeckButton" minWidth="-Infinity" mnemonicParsing="false" styleClass="accent, primary-cta" text="%main.decks.create">
 									<graphic>
 										<SVGPath content="M7.2 2.5h1.6v4.7h4.7v1.6H8.8v4.7H7.2V8.8H2.5V7.2h4.7V2.5z"
                                                  styleClass="btn-icon-emphasis" />

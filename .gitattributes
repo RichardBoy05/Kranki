@@ -1,0 +1,2 @@
+# Exclude third-party KaTeX assets from GitHub language stats
+code/kranki-ui/src/main/resources/web/katex/** linguist-vendored

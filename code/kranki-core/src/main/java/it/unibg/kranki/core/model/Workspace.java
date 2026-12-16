@@ -29,6 +29,7 @@ import it.unibg.kranki.core.exception.ValidationException;
 public final class Workspace {
 
     private static final String NOW_NOT_NULL_MSG = "now must not be null";
+    private static final String DECK_ID_NOT_NULL_MSG = "deckId must not be null";
 
     private final Map<String, Deck> decks = new LinkedHashMap<>();
     private final Map<String, Instant> deletedDeckTombstones = new LinkedHashMap<>();
@@ -207,6 +208,29 @@ public final class Workspace {
     }
 
     /**
+     * Adds an externally imported deck to this workspace while enforcing deck ID,
+     * tombstone disjointness, and workspace-wide name uniqueness invariants
+     * (REQ-04).
+     *
+     * @param importedDeck imported deck to register (must not be {@code null})
+     * @throws ValidationException      if a deck with the same name
+     *                                  (case-insensitive) already exists
+     * @throws IllegalArgumentException if the imported deck's ID already exists in
+     *                                  the workspace or conflicts with a pending
+     *                                  deletion tombstone
+     * @throws NullPointerException     if {@code importedDeck} or its ID is
+     *                                  {@code null}
+     */
+    public void addImportedDeck(Deck importedDeck) throws ValidationException {
+        Objects.requireNonNull(importedDeck, "importedDeck must not be null");
+        String deckId = Objects.requireNonNull(importedDeck.getId(), DECK_ID_NOT_NULL_MSG);
+        if (deletedDeckTombstones.containsKey(deckId)) {
+            throw new IllegalArgumentException("Imported deck id conflicts with deleted deck tombstone: " + deckId);
+        }
+        registerDeck(importedDeck);
+    }
+
+    /**
      * Renames an existing deck while enforcing workspace-wide name uniqueness.
      *
      * @param deckId  identifier of the deck to rename
@@ -263,21 +287,49 @@ public final class Workspace {
     }
 
     /**
-     * Inserts or updates a deck received from remote synchronization (REQ-02 /
-     * REQ-03).
+     * Inserts or replaces a deck received from remote synchronization (REQ-02 /
+     * REQ-03), clearing any stale local deletion tombstone for the same identifier
+     * while enforcing workspace-wide name uniqueness against other decks.
      *
-     * @param remoteDeck deck synchronized from remote storage
-     * @throws ValidationException           if a naming conflict prevents
-     *                                       integration
-     * @throws UnsupportedOperationException because remote synchronization
-     *                                       integration is not implemented yet
+     * @param remoteDeck deck synchronized from remote storage (must not be
+     *                   {@code null})
+     * @throws ValidationException  if another deck in this workspace already shares
+     *                              the same name (case-insensitive)
+     * @throws NullPointerException if {@code remoteDeck} or its ID is {@code null}
      */
     public void applySyncedDeck(Deck remoteDeck) throws ValidationException {
-        throw new UnsupportedOperationException("Not implemented yet (Sync)");
+        Objects.requireNonNull(remoteDeck, "remoteDeck must not be null");
+        String deckId = Objects.requireNonNull(remoteDeck.getId(), DECK_ID_NOT_NULL_MSG);
+        if (hasOtherDeckWithName(remoteDeck.getName(), deckId)) {
+            throw new ValidationException(ErrorCode.DECK_NAME_DUPLICATE,
+                    "Another deck with this name already exists: " + remoteDeck.getName());
+        }
+        deletedDeckTombstones.remove(deckId);
+        decks.put(deckId, remoteDeck);
+    }
+
+    /**
+     * Removes a deck (and any matching local deletion tombstone) as the result of a
+     * remote deletion without creating a new local tombstone.
+     *
+     * @param deckId identifier of the remotely deleted deck (must not be
+     *               {@code null} or blank)
+     * @return {@code true} if an active deck or local tombstone was removed,
+     *         {@code false} if already absent
+     * @throws IllegalArgumentException if {@code deckId} is {@code null} or blank
+     */
+    public boolean applyRemoteDeletion(String deckId) {
+        if (deckId == null || deckId.isBlank()) {
+            throw new IllegalArgumentException("Deck id must not be null or blank");
+        }
+        String normalizedId = deckId.strip();
+        boolean removedDeck = decks.remove(normalizedId) != null;
+        boolean removedTombstone = deletedDeckTombstones.remove(normalizedId) != null;
+        return removedDeck || removedTombstone;
     }
 
     private void registerDeck(Deck deck) throws ValidationException {
-        String deckId = Objects.requireNonNull(deck.getId(), "deckId must not be null");
+        String deckId = Objects.requireNonNull(deck.getId(), DECK_ID_NOT_NULL_MSG);
         if (decks.containsKey(deckId)) {
             throw new IllegalArgumentException("Duplicate deck id in workspace: " + deckId);
         }

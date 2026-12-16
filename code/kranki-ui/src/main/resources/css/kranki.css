@@ -86,6 +86,40 @@
 	-kranki-tag-remove-bg: rgba(244, 114, 130, 0.05);
 	-kranki-tag-remove-border: rgba(244, 143, 154, 0.22);
 	-kranki-tag-remove-fg: #D8B4BA;
+	
+	/* --- flashcard flag colors --- */
+	-kranki-flag-fg: -color-fg-muted;
+	-kranki-flag-bg: -color-neutral-subtle;
+	-kranki-flag-border: -color-border-muted;
+	-kranki-flag-red: #EF4444;
+	-kranki-flag-red-bg: rgba(239, 68, 68, 0.16);
+	-kranki-flag-red-border: rgba(239, 68, 68, 0.45);
+	-kranki-flag-orange: #F97316;
+	-kranki-flag-orange-bg: rgba(249, 115, 22, 0.16);
+	-kranki-flag-orange-border: rgba(249, 115, 22, 0.45);
+	-kranki-flag-green: #39D353;
+	-kranki-flag-green-bg: rgba(57, 211, 83, 0.16);
+	-kranki-flag-green-border: rgba(57, 211, 83, 0.45);
+	-kranki-flag-blue: #38BDF8;
+	-kranki-flag-blue-bg: rgba(56, 189, 248, 0.16);
+	-kranki-flag-blue-border: rgba(56, 189, 248, 0.45);
+	-kranki-flag-yellow: #FACC15;
+	-kranki-flag-yellow-bg: rgba(250, 204, 21, 0.16);
+	-kranki-flag-yellow-border: rgba(250, 204, 21, 0.45);
+	-kranki-flag-turquoise: #2DD4BF;
+	-kranki-flag-turquoise-bg: rgba(45, 212, 191, 0.16);
+	-kranki-flag-turquoise-border: rgba(45, 212, 191, 0.45);
+	-kranki-flag-pink: #F472B6;
+	-kranki-flag-pink-bg: rgba(244, 114, 182, 0.16);
+	-kranki-flag-pink-border: rgba(244, 114, 182, 0.45);
+	-kranki-flag-purple: #A78BFA;
+	-kranki-flag-purple-bg: rgba(167, 139, 250, 0.16);
+	-kranki-flag-purple-border: rgba(167, 139, 250, 0.45);
+
+	/* --- study rating semantic defaults --- */
+	-kranki-rating-fg: -color-fg-default;
+	-kranki-rating-border: -color-border-default;
+	-kranki-rating-hover-bg: -color-bg-subtle;
 }
 
 /* ==========================================================================
@@ -227,6 +261,7 @@
 .text-input.field-error:focused {
     -fx-border-color: -color-danger-emphasis;
     -fx-border-width: 1.5px;
+    -fx-border-insets: -0.5px;
     -fx-background-color: -color-bg-default;
     -fx-background-insets: 0;
 }
@@ -322,6 +357,11 @@
     -fx-font-size: 15px;
     -fx-text-fill: -color-fg-default;
     -fx-line-spacing: 3px;
+}
+
+.dialog-pane .dialog-inline-error {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-danger-fg;
 }
 
 .dialog-pane .text-field {
@@ -789,8 +829,21 @@
     -fx-cursor: default;
 }
 
+.deck-more-btn,
+.study-header .icon-btn.deck-more-btn {
+    -fx-padding: 0;
+}
+
+.deck-more-btn > .label {
+    -fx-padding: 0;
+    -fx-alignment: center;
+}
+
 .deck-more-btn > .arrow-button {
     -fx-padding: 0;
+    -fx-min-width: 0;
+    -fx-pref-width: 0;
+    -fx-max-width: 0;
 }
 
 .deck-more-btn > .arrow-button > .arrow {
@@ -1034,4 +1087,217 @@
 .shortcut-hint-label {
     -fx-font-size: 12px;
     -fx-text-fill: -color-fg-subtle;
+}
+
+/* --- Toast notifications --- */
+
+.toast-banner {
+    -fx-border-color: -color-success-muted;
+    -fx-background-radius: 10px;
+    -fx-border-radius: 10px;
+    -fx-padding: 10px 16px;
+}
+
+.toast-icon {
+    -fx-fill: -color-success-fg;
+}
+
+.toast-message {
+    -fx-font-size: 13.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-default;
+}
+
+/* ==========================================================================
+ * Shared flashcard flag tokens and Study Session view
+ * ========================================================================== */
+
+.flag-none {
+    -kranki-flag-fg: -color-fg-muted;
+    -kranki-flag-bg: -color-neutral-subtle;
+    -kranki-flag-border: -color-border-muted;
+}
+
+.flag-red {
+    -kranki-flag-fg: -kranki-flag-red;
+    -kranki-flag-bg: -kranki-flag-red-bg;
+    -kranki-flag-border: -kranki-flag-red-border;
+}
+
+.flag-orange {
+    -kranki-flag-fg: -kranki-flag-orange;
+    -kranki-flag-bg: -kranki-flag-orange-bg;
+    -kranki-flag-border: -kranki-flag-orange-border;
+}
+
+.flag-green {
+    -kranki-flag-fg: -kranki-flag-green;
+    -kranki-flag-bg: -kranki-flag-green-bg;
+    -kranki-flag-border: -kranki-flag-green-border;
+}
+
+.flag-blue {
+    -kranki-flag-fg: -kranki-flag-blue;
+    -kranki-flag-bg: -kranki-flag-blue-bg;
+    -kranki-flag-border: -kranki-flag-blue-border;
+}
+
+.flag-yellow {
+    -kranki-flag-fg: -kranki-flag-yellow;
+    -kranki-flag-bg: -kranki-flag-yellow-bg;
+    -kranki-flag-border: -kranki-flag-yellow-border;
+}
+
+.flag-turquoise {
+    -kranki-flag-fg: -kranki-flag-turquoise;
+    -kranki-flag-bg: -kranki-flag-turquoise-bg;
+    -kranki-flag-border: -kranki-flag-turquoise-border;
+}
+
+.flag-pink {
+    -kranki-flag-fg: -kranki-flag-pink;
+    -kranki-flag-bg: -kranki-flag-pink-bg;
+    -kranki-flag-border: -kranki-flag-pink-border;
+}
+
+.flag-purple {
+    -kranki-flag-fg: -kranki-flag-purple;
+    -kranki-flag-bg: -kranki-flag-purple-bg;
+    -kranki-flag-border: -kranki-flag-purple-border;
+}
+
+.flag-swatch {
+    -fx-fill: -kranki-flag-fg;
+}
+
+.study-header .nav-btn {
+    -fx-padding: 6px 11px;
+}
+
+.study-header .icon-btn {
+    -fx-min-width: 32px;
+    -fx-min-height: 32px;
+    -fx-pref-width: 32px;
+    -fx-pref-height: 32px;
+    -fx-padding: 6px;
+}
+
+.study-card-shell {
+    -fx-padding: 12px;
+}
+
+.study-flag-badge {
+    -fx-background-color: -kranki-flag-bg;
+    -fx-border-color: -kranki-flag-border;
+    -fx-border-width: 1px;
+    -fx-background-radius: 999px;
+    -fx-border-radius: 999px;
+    -fx-padding: 4px 10px;
+}
+
+.flag-badge-icon {
+    -fx-fill: -kranki-flag-fg;
+}
+
+.flag-badge-label {
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -kranki-flag-fg;
+}
+
+.study-pause-overlay {
+    -fx-background-color: -kranki-busy-backdrop;
+}
+
+.study-pause-card {
+    -fx-padding: 28px 32px;
+}
+
+.study-pause-icon {
+    -fx-fill: -kranki-teal;
+}
+
+.study-pause-title {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-emphasis;
+}
+
+.study-pause-subtitle {
+    -fx-font-size: 13.5px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.study-dock {
+    -fx-background-color: -color-bg-inset;
+    -fx-border-color: -color-border-muted transparent transparent transparent;
+    -fx-border-width: 1px 0 0 0;
+}
+
+.study-dock .primary-cta {
+    -fx-padding: 8px 18px;
+}
+
+.study-count-separator {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-subtle;
+}
+
+.study-count-active {
+    -fx-underline: true;
+}
+
+.rating-btn {
+    -fx-background-color: -color-bg-overlay;
+    -fx-border-color: -kranki-rating-border;
+    -fx-border-width: 1.5px;
+    -fx-background-radius: 10px;
+    -fx-border-radius: 10px;
+    -fx-padding: 7px 14px;
+    -fx-cursor: hand;
+}
+
+.rating-btn:hover {
+    -fx-background-color: -kranki-rating-hover-bg;
+}
+
+.rating-btn:pressed {
+    -fx-opacity: 0.88;
+}
+
+.rating-btn-again {
+    -kranki-rating-fg: -color-danger-fg;
+    -kranki-rating-border: -color-danger-muted;
+    -kranki-rating-hover-bg: -color-danger-subtle;
+}
+
+.rating-btn-hard {
+    -kranki-rating-fg: -color-warning-fg;
+    -kranki-rating-border: -color-warning-muted;
+    -kranki-rating-hover-bg: -color-warning-subtle;
+}
+
+.rating-btn-good {
+    -kranki-rating-fg: -color-success-fg;
+    -kranki-rating-border: -color-success-muted;
+    -kranki-rating-hover-bg: -color-success-subtle;
+}
+
+.rating-btn-easy {
+    -kranki-rating-fg: -color-accent-fg;
+    -kranki-rating-border: -color-accent-muted;
+    -kranki-rating-hover-bg: -color-accent-subtle;
+}
+
+.rating-interval {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.rating-label {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -kranki-rating-fg;
 }

@@ -1,5 +1,6 @@
 package it.unibg.kranki.app;
 
+import java.time.Clock;
 import java.util.Optional;
 
 import org.apache.logging.log4j.LogManager;
@@ -7,6 +8,10 @@ import org.apache.logging.log4j.Logger;
 
 import it.unibg.kranki.core.observer.WorkspaceNotifier;
 import it.unibg.kranki.core.port.AuthGateway;
+import it.unibg.kranki.core.port.DeckExchangePort;
+import it.unibg.kranki.core.port.LocalRepository;
+import it.unibg.kranki.core.port.RemoteSyncGateway;
+import it.unibg.kranki.core.service.AppSession;
 import it.unibg.kranki.core.service.AuthService;
 import it.unibg.kranki.core.service.DeckService;
 import it.unibg.kranki.core.service.StudyService;
@@ -15,7 +20,10 @@ import it.unibg.kranki.core.service.WorkspaceService;
 import it.unibg.kranki.db.config.FirebaseConfig;
 import it.unibg.kranki.db.config.LocalConfig;
 import it.unibg.kranki.db.firebase.FirebaseAuthGateway;
+import it.unibg.kranki.db.firebase.FirebaseRemoteSyncGateway;
 import it.unibg.kranki.db.firebase.FirebaseRestClient;
+import it.unibg.kranki.db.local.JsonDeckExchange;
+import it.unibg.kranki.db.local.JsonLocalRepository;
 import it.unibg.kranki.ui.controller.ControllerFactory;
 import it.unibg.kranki.ui.helper.I18nManager;
 import it.unibg.kranki.ui.navigation.JavaFxNavigator;
@@ -44,13 +52,20 @@ public class KrankiApp extends Application {
         FirebaseConfig firebaseConfig = new FirebaseConfig();
         FirebaseRestClient firebaseRestClient = new FirebaseRestClient(firebaseConfig);
         AuthGateway authGateway = new FirebaseAuthGateway(firebaseRestClient, localConfig);
+        LocalRepository localRepository = new JsonLocalRepository(localConfig);
+        DeckExchangePort deckExchangePort = new JsonDeckExchange();
+        RemoteSyncGateway remoteSyncGateway = new FirebaseRemoteSyncGateway(firebaseRestClient, localConfig);
 
+        Clock clock = Clock.systemDefaultZone();
+        AppSession appSession = new AppSession();
         WorkspaceNotifier workspaceNotifier = new WorkspaceNotifier();
-        AuthService authService = new AuthService(authGateway);
+
+        AuthService authService = new AuthService(appSession, authGateway, localRepository);
         WorkspaceService workspaceService = new WorkspaceService(workspaceNotifier);
-        DeckService deckService = new DeckService(workspaceNotifier);
-        StudyService studyService = new StudyService();
-        SyncService syncService = new SyncService(workspaceNotifier);
+        DeckService deckService = new DeckService(appSession, workspaceNotifier, localRepository, deckExchangePort,
+                clock);
+        StudyService studyService = new StudyService(appSession, workspaceNotifier, localRepository, clock);
+        SyncService syncService = new SyncService(appSession, workspaceNotifier, localRepository, remoteSyncGateway);
 
         I18nManager i18nManager = new I18nManager();
         JavaFxNavigator navigator = new JavaFxNavigator(primaryStage, i18nManager);

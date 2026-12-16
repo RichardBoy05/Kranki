@@ -14,10 +14,12 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.ResourceBundle;
+import java.util.StringJoiner;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import it.unibg.kranki.core.dto.DailyStudySummary;
 import it.unibg.kranki.core.dto.DeckSummary;
 import it.unibg.kranki.core.dto.GamificationSummary;
 import it.unibg.kranki.core.dto.MilestoneProgress;
@@ -49,6 +51,7 @@ import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
+import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuButton;
 import javafx.scene.control.MenuItem;
@@ -67,6 +70,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.FillRule;
 import javafx.scene.shape.SVGPath;
+import javafx.util.Pair;
 
 /**
  * Controller for the main workspace view hosting top actions, gamification
@@ -84,7 +88,8 @@ public class MainController implements WorkspaceObserver {
 
     private static final String VOLUME_MILESTONE_IMAGE_FORMAT = "/images/milestone_volume_%d.png";
     private static final String STREAK_MILESTONE_IMAGE_FORMAT = "/images/milestone_streak_%d.png";
-    private static final String DECK_FILE_EXTENSION = "*.json";
+    private static final String DECK_KRANKI_PATTERN = "*.kranki";
+    private static final String DECK_JSON_PATTERN = "*.json";
     private static final double DECK_COL_NEW_WIDTH = 68.0;
     private static final double DECK_COL_DUE_WIDTH = 76.0;
     private static final double DECK_COL_TOTAL_WIDTH = 68.0;
@@ -188,6 +193,9 @@ public class MainController implements WorkspaceObserver {
 
     @FXML
     private Label streakMilestoneNextLabel;
+
+    @FXML
+    private Label todayStudyLabel;
 
     @FXML
     private Label decksOverviewLabel;
@@ -337,8 +345,8 @@ public class MainController implements WorkspaceObserver {
 
     /**
      * Reloads deck summaries from {@link DeckService}, sorts them for display,
-     * rebuilds deck rows, and returns remaining due review cards across active
-     * decks.
+     * rebuilds deck rows, updates the workspace overview subtitle including today's
+     * study progress, and returns remaining due review cards across active decks.
      *
      * @return total due cards remaining today across non-archived decks
      */
@@ -360,7 +368,8 @@ public class MainController implements WorkspaceObserver {
             }
         }
 
-        decksOverviewLabel.setText(formatPattern("main.decks.overview", activeDecks, readyToday));
+        String todaySegment = formatTodayStudySegment(studyService.getDailyStudySummary());
+        decksOverviewLabel.setText(formatPattern("main.decks.overview", activeDecks, readyToday, todaySegment));
         updateEmptyState(sortedDecks.isEmpty(), showArchived);
         return remainingDueToday;
     }
@@ -382,6 +391,50 @@ public class MainController implements WorkspaceObserver {
                 streakMilestoneNameLabel, streakMilestoneProgress, streakMilestoneNextLabel,
                 STREAK_MILESTONE_IMAGE_FORMAT, summary.streakMilestone(), "main.gamification.milestone.streak_title",
                 "main.gamification.progress.streak");
+    }
+
+    /**
+     * Formats today's reviewed card count and active study duration for the main
+     * decks overview subtitle.
+     *
+     * @param dailyStudy today's study activity snapshot
+     * @return formatted localized summary segment
+     */
+    private String formatTodayStudySegment(DailyStudySummary dailyStudy) {
+        String durationText = formatStudyDuration(dailyStudy.studyTimeTodayMillis());
+        if (dailyStudy.reviewedToday() == 1) {
+            return formatPattern("main.today_summary.one", durationText);
+        }
+        return formatPattern("main.today_summary.many", dailyStudy.reviewedToday(), durationText);
+    }
+
+    /**
+     * Formats an active daily study duration into a compact localized text using
+     * {@code h}, {@code m}, and {@code s} units.
+     *
+     * @param millis total study duration in milliseconds
+     * @return formatted duration string (e.g. {@code "9m 45s"}, {@code "45s"})
+     */
+    private String formatStudyDuration(long millis) {
+        if (millis <= 0) {
+            return "0s";
+        }
+        long totalSeconds = Math.max(1L, millis / 1_000L);
+        long hours = totalSeconds / 3_600L;
+        long minutes = (totalSeconds % 3_600L) / 60L;
+        long seconds = totalSeconds % 60L;
+
+        StringJoiner joiner = new StringJoiner(" ");
+        if (hours > 0) {
+            joiner.add(hours + "h");
+        }
+        if (minutes > 0) {
+            joiner.add(minutes + "m");
+        }
+        if (seconds > 0) {
+            joiner.add(seconds + "s");
+        }
+        return joiner.toString();
     }
 
     /**
@@ -575,17 +628,17 @@ public class MainController implements WorkspaceObserver {
     }
 
     /**
-     * Prompts for a new deck name and delegates deck creation to
-     * {@link DeckService}.
+     * Prompts for a new deck name and optional Exam Mode deadline, then delegates
+     * deck creation to {@link DeckService}.
      */
     private void handleCreateDeck() {
-        Optional<String> deckName = DialogHelper.promptText(root, resources, "main.dialog.create_deck.title",
-                "main.dialog.create_deck.prompt", null);
-        if (deckName.isEmpty()) {
+        Optional<Pair<String, LocalDate>> input = DialogHelper.promptNewDeck(root, resources);
+        if (input.isEmpty()) {
             return;
         }
+        Pair<String, LocalDate> data = input.get();
         try {
-            deckService.createDeck(deckName.get());
+            deckService.createDeck(data.getKey(), data.getValue());
         } catch (ValidationException | StorageException e) {
             DialogHelper.showError(root, resources, e);
         }
@@ -597,7 +650,7 @@ public class MainController implements WorkspaceObserver {
      */
     private void handleImportDeck() {
         Optional<Path> sourceFile = DialogHelper.chooseOpenFile(root, resources, "main.dialog.import.title",
-                "main.dialog.import.filter", DECK_FILE_EXTENSION);
+                "main.dialog.import.filter", DECK_KRANKI_PATTERN, DECK_JSON_PATTERN);
         if (sourceFile.isEmpty()) {
             return;
         }
@@ -648,9 +701,9 @@ public class MainController implements WorkspaceObserver {
      * @param deck deck to export
      */
     private void handleExportDeck(DeckSummary deck) {
-        String suggestedName = sanitizeFileName(deck.name()) + ".json";
+        String suggestedName = sanitizeFileName(deck.name()) + ".kranki";
         Optional<Path> targetFile = DialogHelper.chooseSaveFile(root, resources, "main.dialog.export.title",
-                suggestedName, "main.dialog.export.filter", DECK_FILE_EXTENSION);
+                suggestedName, "main.dialog.export.filter", DECK_KRANKI_PATTERN, DECK_JSON_PATTERN);
         if (targetFile.isEmpty()) {
             return;
         }
@@ -966,6 +1019,7 @@ public class MainController implements WorkspaceObserver {
 
         MenuButton menuButton = new MenuButton();
         menuButton.setMnemonicParsing(false);
+        menuButton.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
         menuButton.setGraphic(icon);
         menuButton.getStyleClass().addAll("deck-icon-btn", "deck-more-btn");
         menuButton.setTooltip(new Tooltip(resources.getString("main.deck.action.more")));

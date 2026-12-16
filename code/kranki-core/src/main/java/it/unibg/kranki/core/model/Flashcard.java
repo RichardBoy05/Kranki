@@ -29,7 +29,7 @@ import it.unibg.kranki.core.types.CardType;
 public final class Flashcard {
 
     private static final String LOGICAL_TODAY_NOT_NULL_MSG = "logicalToday must not be null";
-    
+
     private final String id;
     private String front;
     private String back;
@@ -196,20 +196,19 @@ public final class Flashcard {
     public Set<String> getTags() {
         return tags;
     }
-    
+
     /**
      * Checks whether this flashcard has a tag matching {@code tag} after trimming
-     * whitespace and ignoring letter case.
+     * whitespace (case-sensitive).
      *
      * @param tag tag text to check (returns {@code false} if {@code null} or blank)
-     * @return {@code true} if a matching tag is present, {@code false} otherwise
+     * @return {@code true} if the exact tag is present, {@code false} otherwise
      */
-    public boolean hasTagIgnoreCase(String tag) {
+    public boolean hasTag(String tag) {
         if (tag == null || tag.isBlank()) {
             return false;
         }
-        String normalized = tag.strip();
-        return tags.stream().anyMatch(existing -> existing.equalsIgnoreCase(normalized));
+        return tags.contains(tag.strip());
     }
 
     /**
@@ -220,7 +219,7 @@ public final class Flashcard {
     public Optional<String> getLinkedCardId() {
         return Optional.ofNullable(linkedCardId);
     }
-    
+
     /**
      * Replaces the scheduling progress of this flashcard during administrative
      * rescheduling (such as exam-deadline realignment), without altering
@@ -364,7 +363,7 @@ public final class Flashcard {
     void unlinkTwinCard() {
         this.linkedCardId = null;
     }
-    
+
     /**
      * Indefinitely suspends this flashcard (REQ-17).
      *
@@ -477,9 +476,9 @@ public final class Flashcard {
      *
      * @param tag tag to add (must not be {@code null} or blank)
      * @return {@code true} if the tag was added, {@code false} if already present
-     * @throws ValidationException if {@code tag} is {@code null} or blank
+     * @throws IllegalArgumentException if {@code tag} is {@code null} or blank
      */
-    boolean addTag(String tag) throws ValidationException {
+    boolean addTag(String tag) {
         String normalized = validateAndNormalizeTag(tag);
         if (this.tags.contains(normalized)) {
             return false;
@@ -514,18 +513,15 @@ public final class Flashcard {
     /**
      * Replaces all tags on this flashcard (REQ-17).
      *
-     * @param tags new set of tags (must not be {@code null} or contain blank entries)
+     * @param tags new set of tags (must not be {@code null} or contain blank
+     *             entries)
      * @return {@code true} if the tag set changed, {@code false} otherwise
-     * @throws ValidationException  if any tag entry is {@code null} or blank
-     * @throws NullPointerException if {@code tags} is {@code null}
+     * @throws IllegalArgumentException if any tag entry is {@code null} or blank
+     * @throws NullPointerException     if {@code tags} is {@code null}
      */
-    boolean setTags(Set<String> tags) throws ValidationException {
+    boolean setTags(Set<String> tags) {
         Objects.requireNonNull(tags, "tags must not be null");
-        Set<String> updated = new LinkedHashSet<>();
-        for (String tag : tags) {
-            updated.add(validateAndNormalizeTag(tag));
-        }
-        Set<String> normalized = updated.isEmpty() ? Set.of() : Collections.unmodifiableSet(updated);
+        Set<String> normalized = normalizeTags(tags);
         if (this.tags.equals(normalized)) {
             return false;
         }
@@ -573,10 +569,10 @@ public final class Flashcard {
         }
         return normalized;
     }
-    
-    private static String validateAndNormalizeTag(String candidateTag) throws ValidationException {
+
+    private static String validateAndNormalizeTag(String candidateTag) {
         if (candidateTag == null || candidateTag.isBlank()) {
-            throw new ValidationException(ErrorCode.CARD_TAG_EMPTY, "Flashcard tag must not be null or blank");
+            throw new IllegalArgumentException("Tag must not be null or blank");
         }
         return candidateTag.strip();
     }
@@ -587,10 +583,7 @@ public final class Flashcard {
         }
         Set<String> normalized = new LinkedHashSet<>();
         for (String tag : candidateTags) {
-            if (tag == null || tag.isBlank()) {
-                throw new IllegalArgumentException("Tag must not be null or blank");
-            }
-            normalized.add(tag.strip());
+            normalized.add(validateAndNormalizeTag(tag));
         }
         return Collections.unmodifiableSet(normalized);
     }

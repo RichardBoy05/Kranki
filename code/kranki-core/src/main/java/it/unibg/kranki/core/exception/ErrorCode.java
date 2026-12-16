@@ -35,9 +35,6 @@ public enum ErrorCode {
     /** Manually forced due date is invalid or null. */
     CARD_INVALID_DUE_DATE,
 
-    /** Flashcard tag is null or blank. */
-    CARD_TAG_EMPTY,
-    
     /** Email address provided for authentication is null or blank. */
     AUTH_EMAIL_EMPTY,
 
@@ -88,5 +85,5 @@ public enum ErrorCode {
 
     /** Failed to write exported deck data to the selected local file. */
     EXPORT_FAILED,
-    
+
 }

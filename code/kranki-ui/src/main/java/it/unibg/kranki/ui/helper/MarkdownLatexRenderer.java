@@ -1,10 +1,16 @@
 package it.unibg.kranki.ui.helper;
 
+import java.io.File;
+import java.io.IOException;
 import java.net.URL;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -49,6 +55,7 @@ public final class MarkdownLatexRenderer {
     private static final String TOKEN_MARKER = "KM";
 
     private static final String SHELL_HTML_PATH = "/web/card-shell.html";
+    private static final String INSTANCE_DIR_PREFIX = "instance-";
     private static final Color WEBVIEW_PAGE_FILL = Color.web("#101D33");
 
     private static final List<Extension> GITHUB_EXTENSIONS = GitHubExtensions.create();
@@ -56,6 +63,8 @@ public final class MarkdownLatexRenderer {
     private static final HtmlRenderer HTML_RENDERER = HtmlRenderer.builder().extensions(GITHUB_EXTENSIONS)
             .escapeHtml(true).sanitizeUrls(true).softbreak("<br />\n")
             .nodeRendererFactory(MarkdownLatexRenderer::createCommentFilteringRenderer).build();
+
+    private static Path processWebViewDataDir;
 
     private MarkdownLatexRenderer() {
         // utility class
@@ -82,8 +91,8 @@ public final class MarkdownLatexRenderer {
     }
 
     /**
-     * Renders a single card side inside the target {@link WebView} (e.g., the
-     * question face before revealing the answer during a study session).
+     * Renders a single card side inside the target {@link WebView} without reveal
+     * animation.
      *
      * @param webView           target WebView component
      * @param sectionLabel      localized section heading
@@ -93,12 +102,54 @@ public final class MarkdownLatexRenderer {
      */
     public static void renderSingleSide(WebView webView, String sectionLabel, String markdownSource,
             String emptyFallbackText) {
+        renderSingleSide(webView, sectionLabel, markdownSource, emptyFallbackText, false);
+    }
+
+    /**
+     * Renders a single card side inside the target {@link WebView} (e.g., the
+     * question face before revealing the answer during a study session).
+     *
+     * @param webView           target WebView component
+     * @param sectionLabel      localized section heading
+     * @param markdownSource    raw Markdown/LaTeX content for the section
+     * @param emptyFallbackText localized placeholder shown when the content is
+     *                          blank
+     * @param animateReveal     {@code true} to play a subtle fade-in on the
+     *                          rendered section
+     */
+    public static void renderSingleSide(WebView webView, String sectionLabel, String markdownSource,
+            String emptyFallbackText, boolean animateReveal) {
         Objects.requireNonNull(webView, "WebView must not be null");
         Objects.requireNonNull(sectionLabel, "Section label must not be null");
         Objects.requireNonNull(emptyFallbackText, "Empty fallback text must not be null");
 
-        String bodyHtml = buildSectionHtml(SECTION_TOP_ID, sectionLabel, null, markdownSource, emptyFallbackText);
+        String bodyHtml = buildSectionHtml(SECTION_TOP_ID, sectionLabel, null, markdownSource, emptyFallbackText,
+                animateReveal);
         renderBodyHtml(webView, bodyHtml, null);
+    }
+
+    /**
+     * Renders two card sections separated by a divider inside the target
+     * {@link WebView} without reveal animation.
+     *
+     * @param webView               target WebView component
+     * @param topLabel              localized heading for the top section
+     * @param topMarkdown           raw Markdown/LaTeX content for the top section
+     * @param bottomLabel           localized heading for the bottom section
+     * @param bottomMarkdown        raw Markdown/LaTeX content for the bottom
+     *                              section
+     * @param badgeText             optional badge displayed alongside the top
+     *                              heading, or {@code null}
+     * @param emptyFallbackText     localized placeholder for empty sections or when
+     *                              both sides are blank
+     * @param scrollToBottomSection {@code true} to scroll the bottom section into
+     *                              view at its start, {@code false} to scroll to
+     *                              the top
+     */
+    public static void renderTwoSides(WebView webView, String topLabel, String topMarkdown, String bottomLabel,
+            String bottomMarkdown, String badgeText, String emptyFallbackText, boolean scrollToBottomSection) {
+        renderTwoSides(webView, topLabel, topMarkdown, bottomLabel, bottomMarkdown, badgeText, emptyFallbackText,
+                scrollToBottomSection, false);
     }
 
     /**
@@ -118,9 +169,13 @@ public final class MarkdownLatexRenderer {
      * @param scrollToBottomSection {@code true} to scroll the bottom section into
      *                              view at its start, {@code false} to scroll to
      *                              the top
+     * @param animateBottomReveal   {@code true} to fade in the divider and bottom
+     *                              answer section while keeping the top section
+     *                              steady
      */
     public static void renderTwoSides(WebView webView, String topLabel, String topMarkdown, String bottomLabel,
-            String bottomMarkdown, String badgeText, String emptyFallbackText, boolean scrollToBottomSection) {
+            String bottomMarkdown, String badgeText, String emptyFallbackText, boolean scrollToBottomSection,
+            boolean animateBottomReveal) {
         Objects.requireNonNull(webView, "WebView must not be null");
         Objects.requireNonNull(topLabel, "Top label must not be null");
         Objects.requireNonNull(bottomLabel, "Bottom label must not be null");
@@ -135,9 +190,11 @@ public final class MarkdownLatexRenderer {
         }
 
         StringBuilder body = new StringBuilder();
-        body.append(buildSectionHtml(SECTION_TOP_ID, topLabel, badgeText, topMarkdown, emptyFallbackText));
-        body.append("<hr class=\"section-divider\" />");
-        body.append(buildSectionHtml(SECTION_BOTTOM_ID, bottomLabel, null, bottomMarkdown, emptyFallbackText));
+        body.append(buildSectionHtml(SECTION_TOP_ID, topLabel, badgeText, topMarkdown, emptyFallbackText, false));
+        body.append(animateBottomReveal ? "<hr class=\"section-divider reveal-animate\" />"
+                : "<hr class=\"section-divider\" />");
+        body.append(buildSectionHtml(SECTION_BOTTOM_ID, bottomLabel, null, bottomMarkdown, emptyFallbackText,
+                animateBottomReveal));
 
         String scrollTargetId = scrollToBottomSection ? SECTION_BOTTOM_ID : null;
         renderBodyHtml(webView, body.toString(), scrollTargetId);
@@ -151,12 +208,14 @@ public final class MarkdownLatexRenderer {
      * @param badgeText         optional pill badge text, or {@code null}
      * @param markdownSource    raw Markdown/LaTeX content
      * @param emptyFallbackText localized text rendered when content is blank
+     * @param animateReveal     {@code true} to attach the reveal fade-in class
      * @return rendered HTML block for the section
      */
     private static String buildSectionHtml(String sectionId, String label, String badgeText, String markdownSource,
-            String emptyFallbackText) {
+            String emptyFallbackText, boolean animateReveal) {
         StringBuilder section = new StringBuilder();
-        section.append("<section id=\"").append(sectionId).append("\" class=\"card-section\">");
+        section.append("<section id=\"").append(sectionId).append("\" class=\"card-section")
+                .append(animateReveal ? " reveal-animate" : "").append("\">");
         section.append("<div class=\"section-header\">");
         section.append("<span class=\"section-label\">").append(escapeHtmlText(label)).append("</span>");
         if (badgeText != null && !badgeText.isBlank()) {
@@ -265,6 +324,11 @@ public final class MarkdownLatexRenderer {
         webView.setContextMenuEnabled(false);
 
         WebEngine engine = webView.getEngine();
+        File userDataDir = resolveProcessWebViewDataDir();
+        if (userDataDir != null) {
+            engine.setUserDataDirectory(userDataDir);
+        }
+
         engine.setOnError(event -> LOG.error("WebEngine error while rendering card preview: {}", event.getMessage(),
                 event.getException()));
         engine.getLoadWorker().exceptionProperty().addListener((_, _, error) -> {
@@ -274,21 +338,31 @@ public final class MarkdownLatexRenderer {
         });
         engine.getLoadWorker().stateProperty().addListener((_, _, newState) -> {
             if (newState == Worker.State.SUCCEEDED) {
-                Object katexReady = engine
-                        .executeScript("typeof katex !== 'undefined' && typeof renderMathInElement === 'function'");
-                if (!Boolean.TRUE.equals(katexReady)) {
-                    LOG.error("KaTeX assets did not initialize properly from '{}'", SHELL_HTML_PATH);
-                }
-                webView.getProperties().put(READY_KEY, Boolean.TRUE);
-                Object pendingHtml = webView.getProperties().remove(PENDING_HTML_KEY);
-                Object pendingScroll = webView.getProperties().remove(PENDING_SCROLL_KEY);
-                if (pendingHtml != null) {
-                    applyBodyHtml(webView, pendingHtml.toString(),
-                            pendingScroll == null ? null : pendingScroll.toString());
-                }
+                onShellLoaded(webView, engine);
             }
         });
         engine.load(shellUrl.toExternalForm());
+    }
+
+    /**
+     * Verifies KaTeX availability once the HTML shell finishes loading and flushes
+     * any queued card body HTML.
+     *
+     * @param webView initialized WebView
+     * @param engine  associated WebEngine
+     */
+    private static void onShellLoaded(WebView webView, WebEngine engine) {
+        Object katexReady = engine
+                .executeScript("typeof katex !== 'undefined' && typeof renderMathInElement === 'function'");
+        if (!Boolean.TRUE.equals(katexReady)) {
+            LOG.error("KaTeX assets did not initialize properly from '{}'", SHELL_HTML_PATH);
+        }
+        webView.getProperties().put(READY_KEY, Boolean.TRUE);
+        Object pendingHtml = webView.getProperties().remove(PENDING_HTML_KEY);
+        Object pendingScroll = webView.getProperties().remove(PENDING_SCROLL_KEY);
+        if (pendingHtml != null) {
+            applyBodyHtml(webView, pendingHtml.toString(), pendingScroll == null ? null : pendingScroll.toString());
+        }
     }
 
     /**
@@ -761,4 +835,97 @@ public final class MarkdownLatexRenderer {
         return literal.toString();
     }
 
+    /**
+     * Lazily creates and returns a per-JVM-process directory under the user's
+     * private {@code .kranki/webview} folder so multiple simultaneous application
+     * instances do not contend on the default shared directory lock, while cleaning
+     * up stale directories left behind by terminated runs.
+     *
+     * @return writable per-process directory, or {@code null} if creation fails
+     */
+    private static synchronized File resolveProcessWebViewDataDir() {
+        if (processWebViewDataDir != null && Files.isDirectory(processWebViewDataDir)) {
+            return processWebViewDataDir.toFile();
+        }
+        String userHome = System.getProperty("user.home");
+        if (userHome == null || userHome.isBlank()) {
+            return null;
+        }
+        try {
+            Path webviewRoot = Path.of(userHome, ".kranki", "webview");
+            Path instanceDir = webviewRoot.resolve(INSTANCE_DIR_PREFIX + ProcessHandle.current().pid());
+            Files.createDirectories(instanceDir);
+            cleanupStaleWebViewDirs(webviewRoot, instanceDir);
+            processWebViewDataDir = instanceDir;
+            Runtime.getRuntime()
+                    .addShutdownHook(new Thread(() -> deleteDirectoryQuietly(instanceDir), "kranki-webview-cleanup"));
+            return instanceDir.toFile();
+        } catch (IOException e) {
+            LOG.warn("Unable to create isolated WebView user-data directory; using JavaFX default", e);
+            return null;
+        }
+    }
+
+    /**
+     * Removes stale {@code instance-<pid>} directories left behind by previous
+     * terminated JVM runs while skipping the current process and any live sibling
+     * instances.
+     *
+     * @param parentDir          shared {@code .kranki/webview} parent directory
+     * @param currentInstanceDir active directory belonging to this JVM process
+     */
+    private static void cleanupStaleWebViewDirs(Path parentDir, Path currentInstanceDir) {
+        try (Stream<Path> entries = Files.list(parentDir)) {
+            entries.filter(Files::isDirectory).filter(dir -> isStaleInstanceDirectory(dir, currentInstanceDir))
+                    .forEach(MarkdownLatexRenderer::deleteDirectoryQuietly);
+        } catch (IOException e) {
+            LOG.debug("Unable to scan stale WebView directories in '{}'", parentDir, e);
+        }
+    }
+
+    /**
+     * Checks whether {@code dir} belongs to a terminated application instance and
+     * can be safely removed.
+     *
+     * @param dir                candidate subdirectory under
+     *                           {@code .kranki/webview}
+     * @param currentInstanceDir active directory belonging to this JVM process
+     * @return {@code true} only for {@code instance-<pid>} folders whose owning
+     *         process is no longer alive
+     */
+    private static boolean isStaleInstanceDirectory(Path dir, Path currentInstanceDir) {
+        if (dir.equals(currentInstanceDir)) {
+            return false;
+        }
+        String name = dir.getFileName().toString();
+        if (!name.startsWith(INSTANCE_DIR_PREFIX)) {
+            return false;
+        }
+        try {
+            long pid = Long.parseLong(name.substring(INSTANCE_DIR_PREFIX.length()));
+            return ProcessHandle.of(pid).filter(ProcessHandle::isAlive).isEmpty();
+        } catch (NumberFormatException _) {
+            return false;
+        }
+    }
+
+    /**
+     * Best-effort recursive deletion of the temporary WebView user-data directory
+     * at JVM shutdown.
+     *
+     * @param root directory to remove
+     */
+    private static void deleteDirectoryQuietly(Path root) {
+        try (Stream<Path> paths = Files.walk(root)) {
+            paths.sorted(Comparator.reverseOrder()).forEach(path -> {
+                try {
+                    Files.deleteIfExists(path);
+                } catch (IOException e) {
+                    LOG.debug("Skipping locked temporary WebView file '{}'", path, e);
+                }
+            });
+        } catch (IOException e) {
+            LOG.debug("Unable to clean up temporary WebView directory '{}'", root, e);
+        }
+    }
 }

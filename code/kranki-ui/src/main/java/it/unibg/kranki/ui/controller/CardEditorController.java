@@ -349,7 +349,8 @@ public class CardEditorController {
             if (editingCardId == null) {
                 CardType selectedType = cardTypeCombo.getValue() != null ? cardTypeCombo.getValue() : CardType.BASIC;
                 deckService.createCard(currentDeckId, selectedType, front, back, cardTags);
-                resetForNextCreation();
+                int addedCards = selectedType == CardType.REVERSED ? 2 : 1;
+                resetForNextCreation(addedCards);
             } else {
                 deckService.updateCard(currentDeckId, editingCardId, front, back, cardTags);
                 navigator.closeModal();
@@ -360,6 +361,20 @@ public class CardEditorController {
             LOG.error("Storage error while saving flashcard in deck {}", currentDeckId, e);
             DialogHelper.showError(root, resources, e);
         }
+    }
+
+    private void resetForNextCreation(int addedCards) {
+        createdInSessionCount += addedCards;
+        frontArea.clear();
+        backArea.clear();
+        tagInputField.clear();
+        clearTagChips();
+        clearValidationErrors();
+        if (previewPane.isVisible()) {
+            viewModeGroup.selectToggle(editModeButton);
+        }
+        showSavedFeedback();
+        Platform.runLater(frontArea::requestFocus);
     }
 
     @FXML
@@ -610,24 +625,6 @@ public class CardEditorController {
         frontArea.getStyleClass().remove(FIELD_ERROR_CLASS);
         backArea.getStyleClass().remove(FIELD_ERROR_CLASS);
         errorBannerContainer.setVisible(false);
-    }
-
-    /**
-     * Clears card content and tags after a successful creation while keeping the
-     * selected card type for rapid serial card entry.
-     */
-    private void resetForNextCreation() {
-        createdInSessionCount++;
-        frontArea.clear();
-        backArea.clear();
-        tagInputField.clear();
-        clearTagChips();
-        clearValidationErrors();
-        if (previewPane.isVisible()) {
-            viewModeGroup.selectToggle(editModeButton);
-        }
-        showSavedFeedback();
-        Platform.runLater(frontArea::requestFocus);
     }
 
     /**
