@@ -459,8 +459,9 @@ public class StudyService {
      *                               archived
      */
     private ActiveContext requireActiveContext() throws ValidationException {
-        Workspace workspace = appSession.requireWorkspace();
-        if (activeSession == null || !Objects.equals(activeSessionWorkspace, workspace)) {
+        Workspace workspace = Objects.requireNonNull(appSession.requireWorkspace(),
+                "Active workspace must not be null");
+        if (activeSession == null || !appSession.isActiveWorkspace(activeSessionWorkspace)) {
             clearActiveSession(false);
             throw new IllegalStateException("No active study session");
         }
