@@ -259,6 +259,7 @@ Le procedure di rilascio e consegna del progetto al committente seguiranno rigor
 | **1.0** | 04/11/2026 | Pullano Gabriele | Redazione della prima versione completa del documento *Gestione del progetto*. |
 | **1.1** | 29/11/2026 | Rapetti Giorgio | Aggiunta della prima versione del diagramma delle classi, utilizzata per l'applicazione dell'approccio MDA. |
 | **1.2** | 30/11/2026 | Pullano Gabriele | Descrizione dell'obiettivo dello _Sprint 1_, ridefinizione dello scope di applicazione dell'approccio MDA. |
+| **1.3** | 17/12/2026 | Berardi Francesco | Descrizione dell'obiettivo dello _Sprint 2_. |
 
 ## 2.1 Ciclo di vita del software
 
@@ -271,7 +272,7 @@ La fase di stesura del codice è vincolata all'interno di *Sprint* di durata fis
 | Iterazione   | Data Inizio      | Data Fine        | Obiettivo Principale |
 | :----------- | :--------------- | :--------------- | :------------------- |
 | **Sprint 1** | 19 Novembre 2026 | 03 Dicembre 2026 | Entità di dominio, algoritmo di scheduling, autenticazione, UI e documentazione.   |
-| **Sprint 2** | 03 Dicembre 2026 | 17 Dicembre 2026 | TODO - da definire   |
+| **Sprint 2** | 03 Dicembre 2026 | 17 Dicembre 2026 | Meccanismo di serializzazione, persistenza locale e remota, import ed export dei mazzi, algoritmo Exam Mode, sessione di studio, UI e diagrammi UML.   |
 | **Sprint 3** | 17 Dicembre 2026 | 31 Dicembre 2026 | TODO - da definire   |
 | **Sprint 4** | 31 Dicembre 2026 | 14 Gennaio 2027  | TODO - da definire   |
 
@@ -354,7 +355,7 @@ Il seguente glossario contiene le definizioni dei termini tecnici di dominio uti
 | *Cloze*              | Tipologia di *Flashcard* basata su un testo con una o più lacune da completare.                                      |
 | *CORE*               | Modulo architettonico dedicato alla logica applicativa e alle regole di dominio.                                |
 | *DB*                 | Modulo architettonico dedicato all'accesso ai dati e alla loro persistenza.                                     |                           |
-| *Exam Mode*          | Algoritmo avanzato di compressione delle scadenze, che impone la revisione di tutte le *Flashcard* entro una data limite fissa. |
+| *Exam Mode*          | Algoritmo avanzato di compressione delle scadenze, che concentra i ripassi delle *Flashcard* entro la vigilia di una data limite fissa. |
 | *Flag*               | Marcatore visivo utilizzabile per evidenziare una *Flashcard*.                                                  |
 | *Flashcard*          | L'unità base di studio dell'applicazione.                                                                       |
 | *Fronte*             | La parte della *Flashcard* contenente la domanda.                                                   |
@@ -416,7 +417,7 @@ Durante la fase di ingegneria dei requisiti sono stati inoltre realizzati alcuni
 | **REQ&#8209;11** | **Tipologie di _Flashcard_ speciali** <br>Il sistema potrebbe supportare alcune varianti di *Flashcard* diverse dal classico formato *Fronte*-*Retro*. Nello specifico, potrebbe implementare i modelli *Carta Invertita* e *Type in the Answer*. | In fase di creazione, l'utente può selezionare un modello speciale per la *Flashcard*. Durante una *Sessione di studio*, il sistema riconosce il modello e adatta l'interfaccia di conseguenza. | ![COULD](https://img.shields.io/badge/COULD-0E8A65?style=flat-square) | REQ&#8209;07 | [#60](https://github.com/RichardBoy05/Kranki/issues/60)&nbsp;[UI]<br> [#61](https://github.com/RichardBoy05/Kranki/issues/61)&nbsp;[CORE] | *TBD* | *TBD* |
 | **REQ&#8209;12** | **Tipologie di _Flashcard_ avanzate** <br>Il sistema potrebbe estendersi per supportare modelli di *Flashcard* di difficile implementazione, tra cui i modelli *Cloze* e *Image Occlusion*. | - | ![WON'T](https://img.shields.io/badge/WON'T-A9A9A9?style=flat-square) | REQ&#8209;07 | - | - | - |
 | **REQ&#8209;13** | **Algoritmo standard di _Spaced Repetition_** <br>Il sistema deve programmare dinamicamente gli intervalli di revisione per ciascuna delle *Flashcard*, basandosi sulla valutazione soggettiva espressa dall'utente durante i vari ripassi. Il motore logico consisterà in una versione adattata dell'algoritmo *SM-2*. | A seguito della valutazione di una *Flashcard* da parte dell'utente, i parametri interni e la data di scadenza della stessa vengono aggiornati secondo le regole matematiche dell'algoritmo. L'interfaccia grafica mostra correttamente un'anteprima del prossimo intervallo temporale di ripasso generato dall'algoritmo, per ciascun livello di valutazione disponibile. | ![MUST](https://img.shields.io/badge/MUST-b60205?style=flat-square) | REQ&#8209;07 | [#62](https://github.com/RichardBoy05/Kranki/issues/62)&nbsp;[CORE] | *TBD* | *TBD* |
-| **REQ&#8209;14** | **Algoritmo _Exam Mode_** <br>Il sistema deve fornire una modalità di programmazione dei ripassi alternativa all'algoritmo di base, ottimizzata per la gestione dello studio in presenza di scadenze inderogabili. Qualora l'utente assegni una data di scadenza a un determinato *Mazzo* (ad esempio, la data di un appello universitario), il motore algoritmico deve essere in grado di comprimere dinamicamente gli intervalli temporali di revisione, assicurandosi che tutte le *Flashcard* del *Mazzo* vengano riproposte prima del raggiungimento della data limite. | Impostata una scadenza per un *Mazzo*, a seguito di una qualsiasi valutazione su una *Flashcard*, la nuova data di revisione è matematicamente vincolata a verificarsi prima della data limite, sovrascrivendo la naturale dilazione dell'algoritmo base. | ![MUST](https://img.shields.io/badge/MUST-b60205?style=flat-square) | REQ&#8209;13 | [#63](https://github.com/RichardBoy05/Kranki/issues/63)&nbsp;[CORE] | *TBD* | *TBD* |
+| **REQ&#8209;14** | **Algoritmo _Exam Mode_** <br>Il sistema deve fornire una modalità di programmazione dei ripassi alternativa all'algoritmo di base, ottimizzata per la gestione dello studio in presenza di scadenze inderogabili. Qualora l'utente assegni una data di scadenza a un determinato *Mazzo* (strettamente successiva alla data logica corrente, ad esempio la data di un appello universitario), il sistema riporta entro la finestra pre-esame eventuali *Flashcard* già programmate oltre la vigilia e comprime dinamicamente gli intervalli di revisione affinché vengano riproposte al più tardi alla vigilia della scadenza. A partire dalla vigilia della data limite, il calcolo torna a delegare all'algoritmo di base *SM-2*, consentendo il completamento del ripasso pre-esame senza sovraccaricare il giorno stesso dell'appello. | Impostata una scadenza per un *Mazzo* (almeno il giorno successivo alla data logica corrente), eventuali *Flashcard* già schedulate oltre la vigilia vengono riallineate entro il giorno precedente alla data limite. Finché la data logica precede la vigilia della scadenza, qualsiasi valutazione su una *Flashcard* produce una nuova data di revisione strettamente precedente alla data limite (al più tardi alla vigilia), sovrascrivendo la naturale dilazione dell'algoritmo base. A partire dalla vigilia, le valutazioni delegano all'algoritmo *SM-2* standard (riaccodando in giornata solo le carte non ricordate e programmando quelle superate secondo la normale dilazione). | ![MUST](https://img.shields.io/badge/MUST-b60205?style=flat-square) | REQ&#8209;13 | [#63](https://github.com/RichardBoy05/Kranki/issues/63)&nbsp;[CORE] | *TBD* | *TBD* |
 | **REQ&#8209;15** | **Algoritmi di scheduling avanzati** <br>Il sistema potrebbe estendersi per accogliere logiche matematiche aggiuntive di ottimizzazione dei ripassi, tra cui l'algoritmo *FSRS*. | - | ![WON'T](https://img.shields.io/badge/WON'T-A9A9A9?style=flat-square) | REQ&#8209;07 | - | - | - |
 | **REQ&#8209;16** | **Esecuzione della _Sessione di studio_** <br>Il sistema deve permettere all'utente di avviare una *Sessione di studio* relativa a un determinato *Mazzo*. L'interfaccia deve presentare inizialmente solo il *Fronte* della *Flashcard*. Su richiesta dell'utente, il sistema deve mostrare il *Retro* contestualmente ai pulsanti di autovalutazione, fungendo da innesco per il ricalcolo algoritmico. | Avviata una *Sessione di studio*, l'utente visualizza le *Flashcard* in scadenza, una alla volta. A seguito della pressione di un tasto di valutazione, la *Flashcard* corrente viene rimossa dalla visualizzazione, i dati vengono elaborati in background dall'algoritmo di *Spaced Repetition* e il sistema presenta la successiva *Flashcard* in coda. | ![MUST](https://img.shields.io/badge/MUST-b60205?style=flat-square) | REQ&#8209;13 | [#64](https://github.com/RichardBoy05/Kranki/issues/64)&nbsp;[UI]<br> [#65](https://github.com/RichardBoy05/Kranki/issues/65)&nbsp;[CORE] | *TBD* | *TBD* |
 | **REQ&#8209;17** | **Azioni di controllo avanzate sulle _Flashcard_** <br>Il sistema dovrebbe consentire all'utente di eseguire alcune azioni di controllo sulle singole *Flashcard*, sia durante una *Sessione di studio* che tramite l'interfaccia del *Browser*. Nello specifico, il sistema dovrebbe supportare le azioni di: *Sospensione*, *Seppellimento*, *Skip*, *Flag*, *Tag*, *Set Due Date* e *Reset*. | Le azioni eseguite dall'utente mutano con successo lo stato e i metadati della *Flashcard* selezionata. Durante una *Sessione di studio*, il sistema di accodamento rispetta tali variazioni, escludendo dalla visualizzazione le *Flashcard* che subiscono una *Sospensione* o un *Seppellimento*, e riproponendo solo al termine della sessione quelle marcate con *Skip*. | ![SHOULD](https://img.shields.io/badge/SHOULD-E9963E?style=flat-square) | REQ&#8209;08, REQ&#8209;16 | [#66](https://github.com/RichardBoy05/Kranki/issues/66)&nbsp;[UI]<br> [#67](https://github.com/RichardBoy05/Kranki/issues/67)&nbsp;[CORE] | *TBD* | *TBD* |
@@ -468,6 +469,7 @@ Questa categoria valuta l'adattabilità del software ai cambiamenti ambientali e
 | **0.1** | 17/11/2026 | Meoli Richard, Rapetti Giorgio | Stesura dell'introduzione relativa alle viste architettoniche, secondo il modello di *Krutchen*. |
 | **0.2** | 18/11/2026 | Berardi Francesco, Meoli Richard | Stesura della parte del documento relativa allo stile architettonico e alle più importanti decisioni di progetto. |
 | **1.0** | 26/11/2026 | Berardi Francesco, Meoli Richard | Annessione della sezione relativa ai design pattern utilizzati nel sistema. |
+| **1.1** | 17/12/2026 | Berardi Francesco, Pullano Gabriele, Rapetti Giorgio| Creazione del diagramma di sequenza e del diagramma degli stati. |
 
 ## 4.1 Architettura del software
 
@@ -476,7 +478,7 @@ Questa categoria valuta l'adattabilità del software ai cambiamenti ambientali e
 La struttura del sistema si configura come un'architettura a **3 strati rigida**, le cui relazioni di dipendenza statica e la mappatura rispetto al modello *Model-View-Controller* (MVC) sono rappresentate nello schema seguente.
 
 <p align="center">
- <img src="https://github.com/RichardBoy05/Kranki/blob/main/docs/04-design/resources/stile_architettonico_kranki.png?raw=true"
+ <img src="https://github.com/RichardBoy05/Kranki/blob/main/docs/04-design/resources/stile-architettonico-kranki.png?raw=true"
  alt="Schema dello stile architettonico" width=500>
  </p>
 
@@ -551,7 +553,7 @@ La documentazione dell'architettura di un sistema software richiede l'adozione d
 #### Punto di vista logico
 Descrive il sistema sotto il profilo concettuale, evidenziando gli elementi di progettazione principali del dominio applicativo e le loro relazioni. Tale vista è rivolta principalmente a illustrare come l'architettura soddisfi i requisiti funzionali attesi dall'utente finale.
 * Diagramma delle classi: [link immagine](), [link file]()
-* Diagramma di stato: [link immagine](), [link file]()
+* Diagramma di stato: [link immagine](https://github.com/RichardBoy05/Kranki/blob/main/docs/04-design/resources/state-machine-diagram.jpg), [link file](https://github.com/RichardBoy05/Kranki/blob/main/docs/04-design/resources/state-machine-diagram.mdj)
 
 #### Punto di vista dell'implementazione
 Fornisce una visione statica orientata agli sviluppatori e alla gestione del codice sorgente, illustrando la scomposizione del sistema in termini di moduli, pacchetti e livelli architetturali.
@@ -560,7 +562,7 @@ Fornisce una visione statica orientata agli sviluppatori e alla gestione del cod
 
 #### Punto di vista del processo
 Rappresenta il comportamento dinamico del sistema in fase di esecuzione, focalizzandosi sul flusso delle attività, sui processi e sulle dinamiche di interazione e comunicazione temporale tra gli oggetti.
-* Diagramma di sequenza: [link immagine](), [link file]()
+* Diagramma di sequenza: [link immagine "Login"](https://github.com/RichardBoy05/Kranki/blob/main/docs/04-design/resources/sequence-diagram-login.jpg), [link immagine "Avvio e autenticazione"](https://github.com/RichardBoy05/Kranki/blob/main/docs/04-design/resources/sequence-diagram-avvio-e-autenticazione.jpg), [link file](https://github.com/RichardBoy05/Kranki/blob/main/docs/04-design/resources/sequence-diagram.mdj)
 * Diagramma di attività: [link immagine](), [link file]()
 * Diagramma di comunicazione: [link immagine](), [link file]()
 

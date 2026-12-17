@@ -9,6 +9,7 @@
 | **1.0** | 04/11/2026 | Pullano Gabriele | Redazione della prima versione completa del documento *Gestione del progetto*. |
 | **1.1** | 29/11/2026 | Rapetti Giorgio | Aggiunta della prima versione del diagramma delle classi, utilizzata per l'applicazione dell'approccio MDA. |
 | **1.2** | 30/11/2026 | Pullano Gabriele | Descrizione dell'obiettivo dello _Sprint 1_, ridefinizione dello scope di applicazione dell'approccio MDA. |
+| **1.3** | 17/12/2026 | Berardi Francesco | Descrizione dell'obiettivo dello _Sprint 2_. |
 
 ## 2.1 Ciclo di vita del software
 
@@ -21,7 +22,7 @@ La fase di stesura del codice è vincolata all'interno di *Sprint* di durata fis
 | Iterazione   | Data Inizio      | Data Fine        | Obiettivo Principale |
 | :----------- | :--------------- | :--------------- | :------------------- |
 | **Sprint 1** | 19 Novembre 2026 | 03 Dicembre 2026 | Entità di dominio, algoritmo di scheduling, autenticazione, UI e documentazione.   |
-| **Sprint 2** | 03 Dicembre 2026 | 17 Dicembre 2026 | TODO - da definire   |
+| **Sprint 2** | 03 Dicembre 2026 | 17 Dicembre 2026 | Meccanismo di serializzazione, persistenza locale e remota, import ed export dei mazzi, algoritmo Exam Mode, sessione di studio, UI e diagrammi UML.   |
 | **Sprint 3** | 17 Dicembre 2026 | 31 Dicembre 2026 | TODO - da definire   |
 | **Sprint 4** | 31 Dicembre 2026 | 14 Gennaio 2027  | TODO - da definire   |
 

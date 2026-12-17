@@ -9,6 +9,7 @@
 | **0.1** | 17/11/2026 | Meoli Richard, Rapetti Giorgio | Stesura dell'introduzione relativa alle viste architettoniche, secondo il modello di *Krutchen*. |
 | **0.2** | 18/11/2026 | Berardi Francesco, Meoli Richard | Stesura della parte del documento relativa allo stile architettonico e alle più importanti decisioni di progetto. |
 | **1.0** | 26/11/2026 | Berardi Francesco, Meoli Richard | Annessione della sezione relativa ai design pattern utilizzati nel sistema. |
+| **1.1** | 17/12/2026 | Berardi Francesco, Pullano Gabriele, Rapetti Giorgio| Creazione del diagramma di sequenza e del diagramma degli stati. |
 
 ## 4.1 Architettura del software
 
@@ -17,7 +18,7 @@
 La struttura del sistema si configura come un'architettura a **3 strati rigida**, le cui relazioni di dipendenza statica e la mappatura rispetto al modello *Model-View-Controller* (MVC) sono rappresentate nello schema seguente.
 
 <p align="center">
- <img src="https://github.com/RichardBoy05/Kranki/blob/main/docs/04-design/resources/stile_architettonico_kranki.png?raw=true"
+ <img src="https://github.com/RichardBoy05/Kranki/blob/main/docs/04-design/resources/stile-architettonico-kranki.png?raw=true"
  alt="Schema dello stile architettonico" width=500>
  </p>
 
@@ -92,7 +93,7 @@ La documentazione dell'architettura di un sistema software richiede l'adozione d
 #### Punto di vista logico
 Descrive il sistema sotto il profilo concettuale, evidenziando gli elementi di progettazione principali del dominio applicativo e le loro relazioni. Tale vista è rivolta principalmente a illustrare come l'architettura soddisfi i requisiti funzionali attesi dall'utente finale.
 * Diagramma delle classi: [link immagine](), [link file]()
-* Diagramma di stato: [link immagine](), [link file]()
+* Diagramma di stato: [link immagine](https://github.com/RichardBoy05/Kranki/blob/main/docs/04-design/resources/state-machine-diagram.jpg), [link file](https://github.com/RichardBoy05/Kranki/blob/main/docs/04-design/resources/state-machine-diagram.mdj)
 
 #### Punto di vista dell'implementazione
 Fornisce una visione statica orientata agli sviluppatori e alla gestione del codice sorgente, illustrando la scomposizione del sistema in termini di moduli, pacchetti e livelli architetturali.
@@ -101,7 +102,7 @@ Fornisce una visione statica orientata agli sviluppatori e alla gestione del cod
 
 #### Punto di vista del processo
 Rappresenta il comportamento dinamico del sistema in fase di esecuzione, focalizzandosi sul flusso delle attività, sui processi e sulle dinamiche di interazione e comunicazione temporale tra gli oggetti.
-* Diagramma di sequenza: [link immagine](), [link file]()
+* Diagramma di sequenza: [link immagine "Login"](https://github.com/RichardBoy05/Kranki/blob/main/docs/04-design/resources/sequence-diagram-login.jpg), [link immagine "Avvio e autenticazione"](https://github.com/RichardBoy05/Kranki/blob/main/docs/04-design/resources/sequence-diagram-avvio-e-autenticazione.jpg), [link file](https://github.com/RichardBoy05/Kranki/blob/main/docs/04-design/resources/sequence-diagram.mdj)
 * Diagramma di attività: [link immagine](), [link file]()
 * Diagramma di comunicazione: [link immagine](), [link file]()
 
