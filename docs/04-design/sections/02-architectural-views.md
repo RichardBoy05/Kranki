@@ -14,7 +14,7 @@ Fornisce una visione statica orientata agli sviluppatori e alla gestione del cod
 
 #### Punto di vista del processo
 Rappresenta il comportamento dinamico del sistema in fase di esecuzione, focalizzandosi sul flusso delle attività, sui processi e sulle dinamiche di interazione e comunicazione temporale tra gli oggetti.
-* Diagramma di sequenza: [link immagine "login"](https://github.com/RichardBoy05/Kranki/blob/main/docs/04-design/resources/sequence-diagram-login.jpg), [link immagine "avvio e autenticazione"](https://github.com/RichardBoy05/Kranki/blob/main/docs/04-design/resources/sequence-diagram-avvio-e-autenticazione.jpg), [link file](https://github.com/RichardBoy05/Kranki/blob/main/docs/04-design/resources/sequence-diagram.mdj)
+* Diagramma di sequenza: [link immagine "Login"](https://github.com/RichardBoy05/Kranki/blob/main/docs/04-design/resources/sequence-diagram-login.jpg), [link immagine "Avvio e autenticazione"](https://github.com/RichardBoy05/Kranki/blob/main/docs/04-design/resources/sequence-diagram-avvio-e-autenticazione.jpg), [link file](https://github.com/RichardBoy05/Kranki/blob/main/docs/04-design/resources/sequence-diagram.mdj)
 * Diagramma di attività: [link immagine](), [link file]()
 * Diagramma di comunicazione: [link immagine](), [link file]()
 
