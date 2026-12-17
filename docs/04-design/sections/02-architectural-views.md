@@ -5,7 +5,7 @@ La documentazione dell'architettura di un sistema software richiede l'adozione d
 #### Punto di vista logico
 Descrive il sistema sotto il profilo concettuale, evidenziando gli elementi di progettazione principali del dominio applicativo e le loro relazioni. Tale vista è rivolta principalmente a illustrare come l'architettura soddisfi i requisiti funzionali attesi dall'utente finale.
 * Diagramma delle classi: [link immagine](), [link file]()
-* Diagramma di stato: [link immagine](), [link file]()
+* Diagramma di stato: [link immagine](https://github.com/RichardBoy05/Kranki/blob/main/docs/04-design/resources/state-machine-diagram.jpg), [link file](https://github.com/RichardBoy05/Kranki/blob/main/docs/04-design/resources/state-machine-diagram.mdj)
 
 #### Punto di vista dell'implementazione
 Fornisce una visione statica orientata agli sviluppatori e alla gestione del codice sorgente, illustrando la scomposizione del sistema in termini di moduli, pacchetti e livelli architetturali.
@@ -14,7 +14,7 @@ Fornisce una visione statica orientata agli sviluppatori e alla gestione del cod
 
 #### Punto di vista del processo
 Rappresenta il comportamento dinamico del sistema in fase di esecuzione, focalizzandosi sul flusso delle attività, sui processi e sulle dinamiche di interazione e comunicazione temporale tra gli oggetti.
-* Diagramma di sequenza: [link immagine](), [link file]()
+* Diagramma di sequenza: [link immagine "Login"](https://github.com/RichardBoy05/Kranki/blob/main/docs/04-design/resources/sequence-diagram-login.jpg), [link immagine "Avvio e autenticazione"](https://github.com/RichardBoy05/Kranki/blob/main/docs/04-design/resources/sequence-diagram-avvio-e-autenticazione.jpg), [link file](https://github.com/RichardBoy05/Kranki/blob/main/docs/04-design/resources/sequence-diagram.mdj)
 * Diagramma di attività: [link immagine](), [link file]()
 * Diagramma di comunicazione: [link immagine](), [link file]()
 

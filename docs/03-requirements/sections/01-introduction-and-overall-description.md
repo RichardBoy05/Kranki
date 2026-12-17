@@ -17,7 +17,7 @@ Il seguente glossario contiene le definizioni dei termini tecnici di dominio uti
 | *Cloze*              | Tipologia di *Flashcard* basata su un testo con una o più lacune da completare.                                      |
 | *CORE*               | Modulo architettonico dedicato alla logica applicativa e alle regole di dominio.                                |
 | *DB*                 | Modulo architettonico dedicato all'accesso ai dati e alla loro persistenza.                                     |                           |
-| *Exam Mode*          | Algoritmo avanzato di compressione delle scadenze, che impone la revisione di tutte le *Flashcard* entro una data limite fissa. |
+| *Exam Mode*          | Algoritmo avanzato di compressione delle scadenze, che concentra i ripassi delle *Flashcard* entro la vigilia di una data limite fissa. |
 | *Flag*               | Marcatore visivo utilizzabile per evidenziare una *Flashcard*.                                                  |
 | *Flashcard*          | L'unità base di studio dell'applicazione.                                                                       |
 | *Fronte*             | La parte della *Flashcard* contenente la domanda.                                                   |
