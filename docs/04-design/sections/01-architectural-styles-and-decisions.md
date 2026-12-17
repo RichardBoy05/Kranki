@@ -5,7 +5,7 @@
 La struttura del sistema si configura come un'architettura a **3 strati rigida**, le cui relazioni di dipendenza statica e la mappatura rispetto al modello *Model-View-Controller* (MVC) sono rappresentate nello schema seguente.
 
 <p align="center">
- <img src="https://github.com/RichardBoy05/Kranki/blob/main/docs/04-design/resources/stile_architettonico_kranki.png?raw=true"
+ <img src="https://github.com/RichardBoy05/Kranki/blob/main/docs/04-design/resources/stile-architettonico-kranki.png?raw=true"
  alt="Schema dello stile architettonico" width=500>
  </p>
 
