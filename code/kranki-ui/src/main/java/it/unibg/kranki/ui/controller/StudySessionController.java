@@ -1,5 +1,7 @@
 package it.unibg.kranki.ui.controller;
 
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.text.MessageFormat;
 import java.time.Duration;
 import java.time.LocalDate;
@@ -60,6 +62,11 @@ public class StudySessionController implements WorkspaceObserver {
     private static final Logger LOG = LogManager.getLogger(StudySessionController.class);
     private static final String FLAG_ICON_PATH = "M3 2.5a.75.75 0 0 1 1.5 0V3h7.75a.75.75 0 0 1 .6 1.2L10.94 6.75l1.91 2.55a.75.75 0 0 1-.6 1.2H4.5v3.25a.75.75 0 0 1-1.5 0v-11.25z";
     private static final long EXAM_URGENT_THRESHOLD_DAYS = 7L;
+    private static final double DAYS_PER_MONTH = 365.25 / 12.0;
+    private static final double DAYS_PER_YEAR = 365.25;
+    private static final int DAYS_BEFORE_MONTHS = 30;
+    private static final int DAYS_BEFORE_YEARS = 365;
+    private static final long MAX_MONTH_TENTHS = 119L;
 
     private final StudyService studyService;
     private final WorkspaceService workspaceService;
@@ -782,24 +789,46 @@ public class StudySessionController implements WorkspaceObserver {
      * Formats a review interval {@link Duration} into a localized compact string.
      *
      * @param duration projected review interval
-     * @return localized interval text (e.g., {@code "In sessione"}, {@code "4 g"})
+     * @return localized interval text (e.g., {@code "In sessione"}, {@code "4 g"},
+     *         {@code "1,5 mesi"})
      */
     private String formatInterval(Duration duration) {
         long totalDays = duration.toDays();
         if (totalDays <= 0) {
             return resources.getString("study.interval.same_session");
         }
-        if (totalDays < 30) {
+        if (totalDays < DAYS_BEFORE_MONTHS) {
             return MessageFormat.format(resources.getString("study.interval.days"), totalDays);
         }
-        if (totalDays < 345) {
-            long months = Math.max(1L, Math.round(totalDays / 30.0));
-            return months == 1 ? resources.getString("study.interval.month_one")
-                    : MessageFormat.format(resources.getString("study.interval.months"), months);
+        if (totalDays < DAYS_BEFORE_YEARS) {
+            long monthTenths = Math.clamp(Math.round((totalDays / DAYS_PER_MONTH) * 10.0), 10L, MAX_MONTH_TENTHS);
+            return formatScaledInterval(monthTenths, "study.interval.month_one", "study.interval.months");
         }
-        long years = Math.max(1L, Math.round(totalDays / 365.0));
-        return years == 1 ? resources.getString("study.interval.year_one")
-                : MessageFormat.format(resources.getString("study.interval.years"), years);
+        long yearTenths = Math.max(10L, Math.round((totalDays / DAYS_PER_YEAR) * 10.0));
+        return formatScaledInterval(yearTenths, "study.interval.year_one", "study.interval.years");
+    }
+
+    /**
+     * Formats a month or year interval given in tenths, omitting trailing
+     * {@code .0} decimals and using the active locale's decimal separator.
+     *
+     * @param tenths  interval scaled by 10 (at least {@code 10})
+     * @param oneKey  i18n key for an exact value of {@code 1}
+     * @param manyKey i18n pattern key for values other than {@code 1}
+     * @return formatted localized interval string
+     */
+    private String formatScaledInterval(long tenths, String oneKey, String manyKey) {
+        if (tenths == 10L) {
+            return resources.getString(oneKey);
+        }
+        String formattedValue;
+        if (tenths % 10L == 0L) {
+            formattedValue = Long.toString(tenths / 10L);
+        } else {
+            DecimalFormat formatter = new DecimalFormat("0.0", DecimalFormatSymbols.getInstance(resources.getLocale()));
+            formattedValue = formatter.format(tenths / 10.0);
+        }
+        return MessageFormat.format(resources.getString(manyKey), formattedValue);
     }
 
     /**

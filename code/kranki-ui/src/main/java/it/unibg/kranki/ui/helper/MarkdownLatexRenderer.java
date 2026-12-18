@@ -26,6 +26,10 @@ import org.commonmark.renderer.html.HtmlNodeRendererContext;
 import org.commonmark.renderer.html.HtmlRenderer;
 
 import javafx.concurrent.Worker;
+import javafx.event.EventHandler;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.input.ScrollEvent;
 import javafx.scene.paint.Color;
 import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
@@ -57,6 +61,12 @@ public final class MarkdownLatexRenderer {
     private static final String SHELL_HTML_PATH = "/web/card-shell.html";
     private static final String INSTANCE_DIR_PREFIX = "instance-";
     private static final Color WEBVIEW_PAGE_FILL = Color.web("#101D33");
+
+    private static final double MIN_ZOOM = 0.70;
+    private static final double MAX_ZOOM = 2.00;
+    private static final double DEFAULT_ZOOM = 1.00;
+    private static final double KEY_ZOOM_STEP = 0.10;
+    private static final double SCROLL_ZOOM_DIVISOR = 400.0;
 
     private static final List<Extension> GITHUB_EXTENSIONS = GitHubExtensions.create();
     private static final Parser MARKDOWN_PARSER = Parser.builder().extensions(GITHUB_EXTENSIONS).build();
@@ -322,6 +332,7 @@ public final class MarkdownLatexRenderer {
 
         webView.setPageFill(WEBVIEW_PAGE_FILL);
         webView.setContextMenuEnabled(false);
+        installZoomSupport(webView);
 
         WebEngine engine = webView.getEngine();
         File userDataDir = resolveProcessWebViewDataDir();
@@ -927,5 +938,104 @@ public final class MarkdownLatexRenderer {
         } catch (IOException e) {
             LOG.debug("Unable to clean up temporary WebView directory '{}'", root, e);
         }
+    }
+
+    /**
+     * Attaches session-scoped zoom controls to {@code webView} supporting both
+     * {@code Ctrl/Cmd + Scroll} and {@code Ctrl/Cmd + +/-/0} shortcuts while the
+     * WebView is visibly attached to a scene.
+     *
+     * @param webView target WebView component
+     */
+    private static void installZoomSupport(WebView webView) {
+        webView.addEventFilter(ScrollEvent.SCROLL, event -> handleZoomScroll(webView, event));
+
+        EventHandler<KeyEvent> keyFilter = event -> handleZoomKey(webView, event);
+        if (webView.getScene() != null) {
+            webView.getScene().addEventFilter(KeyEvent.KEY_PRESSED, keyFilter);
+        }
+        webView.sceneProperty().addListener((_, oldScene, newScene) -> {
+            if (oldScene != null) {
+                oldScene.removeEventFilter(KeyEvent.KEY_PRESSED, keyFilter);
+            }
+            if (newScene != null) {
+                newScene.addEventFilter(KeyEvent.KEY_PRESSED, keyFilter);
+            }
+        });
+    }
+
+    /**
+     * Applies smooth zoom adjustments when scrolling with the platform shortcut
+     * modifier held down.
+     *
+     * @param webView target WebView component
+     * @param event   intercepted scroll event
+     */
+    private static void handleZoomScroll(WebView webView, ScrollEvent event) {
+        if (!event.isShortcutDown() || event.getDeltaY() == 0.0) {
+            return;
+        }
+        double delta = Math.clamp(event.getDeltaY() / SCROLL_ZOOM_DIVISOR, -0.20, 0.20);
+        adjustZoom(webView, delta, false);
+        event.consume();
+    }
+
+    /**
+     * Applies keyboard zoom shortcuts ({@code Ctrl/Cmd + +}, {@code -}, {@code 0})
+     * across international layouts when {@code webView} and its ancestors are
+     * visible.
+     *
+     * @param webView target WebView component
+     * @param event   intercepted key-pressed event
+     */
+    private static void handleZoomKey(WebView webView, KeyEvent event) {
+        if (!event.isShortcutDown() || event.isAltDown() || !isEffectivelyVisible(webView)) {
+            return;
+        }
+        KeyCode code = event.getCode();
+        String text = event.getText();
+        if (code == KeyCode.PLUS || code == KeyCode.EQUALS || code == KeyCode.ADD || "+".equals(text)) {
+            adjustZoom(webView, KEY_ZOOM_STEP, true);
+            event.consume();
+        } else if (code == KeyCode.MINUS || code == KeyCode.SUBTRACT || "-".equals(text)) {
+            adjustZoom(webView, -KEY_ZOOM_STEP, true);
+            event.consume();
+        } else if (code == KeyCode.DIGIT0 || code == KeyCode.NUMPAD0 || "0".equals(text)) {
+            webView.setZoom(DEFAULT_ZOOM);
+            event.consume();
+        }
+    }
+
+    /**
+     * Updates the WebView zoom factor within {@code [MIN_ZOOM, MAX_ZOOM]}.
+     *
+     * @param webView     target WebView component
+     * @param delta       zoom delta to add
+     * @param snapToTenth {@code true} to snap keyboard increments to multiples of
+     *                    {@code 0.1}
+     */
+    private static void adjustZoom(WebView webView, double delta, boolean snapToTenth) {
+        double nextZoom = Math.clamp(webView.getZoom() + delta, MIN_ZOOM, MAX_ZOOM);
+        if (snapToTenth) {
+            nextZoom = Math.round(nextZoom * 10.0) / 10.0;
+        }
+        webView.setZoom(nextZoom);
+    }
+
+    /**
+     * Checks whether {@code node} and all of its scene-graph ancestors are visible,
+     * preventing keyboard zoom shortcuts from firing while a preview pane is
+     * hidden.
+     *
+     * @param node target node to inspect
+     * @return {@code true} if the node and every ancestor are visible
+     */
+    private static boolean isEffectivelyVisible(javafx.scene.Node node) {
+        for (javafx.scene.Node current = node; current != null; current = current.getParent()) {
+            if (!current.isVisible()) {
+                return false;
+            }
+        }
+        return true;
     }
 }
