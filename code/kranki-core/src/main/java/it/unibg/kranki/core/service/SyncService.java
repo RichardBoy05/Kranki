@@ -43,7 +43,6 @@ import it.unibg.kranki.core.types.SyncStatus;
 public class SyncService {
 
     private static final Logger LOG = LogManager.getLogger(SyncService.class);
-    private static final String SESSION_CLOSED_MSG = "Session closed during synchronization";
 
     private final AppSession appSession;
     private final WorkspaceNotifier notifier;
@@ -493,7 +492,7 @@ public class SyncService {
 
     private void ensureActiveSession(Workspace expectedWorkspace) throws AuthException {
         if (!appSession.isActiveWorkspace(expectedWorkspace)) {
-            throw new AuthException(ErrorCode.AUTH_SESSION_EXPIRED, SESSION_CLOSED_MSG);
+            throw new AuthException(ErrorCode.AUTH_SESSION_EXPIRED, "Session closed during synchronization");
         }
     }
 

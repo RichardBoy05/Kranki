@@ -8,6 +8,7 @@ package it.unibg.kranki.core.model;
 import java.time.LocalDate;
 import java.util.Collections;
 import java.util.LinkedHashSet;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -16,6 +17,7 @@ import java.util.UUID;
 import it.unibg.kranki.core.exception.ErrorCode;
 import it.unibg.kranki.core.exception.ValidationException;
 import it.unibg.kranki.core.types.CardFlag;
+import it.unibg.kranki.core.types.CardScheduleState;
 import it.unibg.kranki.core.types.CardStatus;
 import it.unibg.kranki.core.types.CardType;
 
@@ -27,8 +29,6 @@ import it.unibg.kranki.core.types.CardType;
  * </p>
  */
 public final class Flashcard {
-
-    private static final String LOGICAL_TODAY_NOT_NULL_MSG = "logicalToday must not be null";
 
     private final String id;
     private String front;
@@ -212,6 +212,36 @@ public final class Flashcard {
     }
 
     /**
+     * Checks whether this flashcard matches the supplied free-text search query
+     * against its front or back content using case-insensitive substring matching.
+     * A {@code null} or blank query matches every flashcard.
+     *
+     * @param query raw search query text (may be {@code null} or blank)
+     * @return {@code true} if the query is blank or appears in {@code front} or
+     *         {@code back}
+     */
+    public boolean matchesSearch(String query) {
+        if (query == null || query.isBlank()) {
+            return true;
+        }
+        return matchesNormalizedQuery(query.strip().toLowerCase(Locale.ROOT));
+    }
+
+    /**
+     * Matches an already-trimmed, lower-cased query substring against this card's
+     * front and back content. Package-private so {@link Deck} normalizes the query
+     * once per search pass.
+     *
+     * @param normalizedQuery non-blank lower-case substring using
+     *                        {@link Locale#ROOT}
+     * @return {@code true} if either side contains {@code normalizedQuery}
+     */
+    boolean matchesNormalizedQuery(String normalizedQuery) {
+        return front.toLowerCase(Locale.ROOT).contains(normalizedQuery)
+                || back.toLowerCase(Locale.ROOT).contains(normalizedQuery);
+    }
+
+    /**
      * Returns the identifier of the linked reversed twin flashcard, if any.
      *
      * @return an {@link Optional} containing the twin card UUID
@@ -254,6 +284,28 @@ public final class Flashcard {
             return CardStatus.ACTIVE;
         }
         return status;
+    }
+
+    /**
+     * Classifies the scheduling phase of this flashcard on {@code logicalToday}
+     * solely from its {@link ReviewProgress}, independent of its lifecycle
+     * {@link CardStatus}.
+     *
+     * @param logicalToday current logical study date (must not be {@code null})
+     * @return disjoint {@link CardScheduleState} ({@code NEW}, {@code OVERDUE},
+     *         {@code DUE_TODAY}, or {@code SCHEDULED})
+     * @throws NullPointerException if {@code logicalToday} is {@code null}
+     */
+    public CardScheduleState getScheduleState(LocalDate logicalToday) {
+        Objects.requireNonNull(logicalToday, "logicalToday must not be null");
+        if (progress.isNew()) {
+            return CardScheduleState.NEW;
+        }
+        LocalDate dueDate = progress.getDueDate().orElseThrow();
+        if (dueDate.isBefore(logicalToday)) {
+            return CardScheduleState.OVERDUE;
+        }
+        return dueDate.equals(logicalToday) ? CardScheduleState.DUE_TODAY : CardScheduleState.SCHEDULED;
     }
 
     /**
@@ -380,14 +432,19 @@ public final class Flashcard {
 
     /**
      * Temporarily buries this flashcard for {@code logicalToday} (REQ-17).
+     * Suspended flashcards are left unchanged so burying never accidentally
+     * reactivates an indefinitely suspended card on a subsequent day.
      *
      * @param logicalToday current logical study date (must not be {@code null})
-     * @return {@code true} if state changed, {@code false} if already buried on
-     *         {@code logicalToday}
+     * @return {@code true} if state changed, {@code false} if suspended or already
+     *         buried on {@code logicalToday}
      * @throws NullPointerException if {@code logicalToday} is {@code null}
      */
     boolean bury(LocalDate logicalToday) {
-        Objects.requireNonNull(logicalToday, LOGICAL_TODAY_NOT_NULL_MSG);
+        Objects.requireNonNull(logicalToday, "logicalToday must not be null");
+        if (this.status == CardStatus.SUSPENDED) {
+            return false;
+        }
         if (this.status == CardStatus.BURIED && logicalToday.equals(this.buriedLogicalDate)) {
             return false;
         }
@@ -424,7 +481,7 @@ public final class Flashcard {
      * @throws NullPointerException if {@code logicalToday} is {@code null}
      */
     boolean setDueDate(LocalDate newDueDate, LocalDate logicalToday) throws ValidationException {
-        Objects.requireNonNull(logicalToday, LOGICAL_TODAY_NOT_NULL_MSG);
+        Objects.requireNonNull(logicalToday, "logicalToday must not be null");
         if (newDueDate == null || newDueDate.isBefore(logicalToday)) {
             throw new ValidationException(ErrorCode.CARD_INVALID_DUE_DATE,
                     "Forced due date must not be null or before the current logical date");

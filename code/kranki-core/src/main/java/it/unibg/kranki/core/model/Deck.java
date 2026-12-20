@@ -10,8 +10,10 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -21,6 +23,7 @@ import java.util.UUID;
 import it.unibg.kranki.core.exception.ErrorCode;
 import it.unibg.kranki.core.exception.ValidationException;
 import it.unibg.kranki.core.types.CardFlag;
+import it.unibg.kranki.core.types.CardScheduleState;
 import it.unibg.kranki.core.types.CardStatus;
 import it.unibg.kranki.core.types.CardType;
 
@@ -35,9 +38,6 @@ import it.unibg.kranki.core.types.CardType;
  */
 public final class Deck {
 
-    private static final String LOGICAL_TODAY_NOT_NULL_MSG = "logicalToday must not be null";
-    private static final String NOW_NOT_NULL_MSG = "now must not be null";
-    private static final String REQ_08_NOT_IMPLEMENTED = "Not implemented yet (REQ-08)";
     private static final int MIN_RESCHEDULED_INTERVAL_DAYS = 1;
 
     private final String id;
@@ -285,7 +285,7 @@ public final class Deck {
      * @throws NullPointerException if {@code logicalToday} is {@code null}
      */
     public int getNewCardsStudiedToday(LocalDate logicalToday) {
-        Objects.requireNonNull(logicalToday, LOGICAL_TODAY_NOT_NULL_MSG);
+        Objects.requireNonNull(logicalToday, "logicalToday must not be null");
         return logicalToday.equals(newCardsCounterDate) ? newCardsStudiedToday : 0;
     }
 
@@ -299,7 +299,7 @@ public final class Deck {
      * @throws NullPointerException if {@code logicalToday} is {@code null}
      */
     public Optional<Integer> getRemainingNewCardsLimit(LocalDate logicalToday) {
-        Objects.requireNonNull(logicalToday, LOGICAL_TODAY_NOT_NULL_MSG);
+        Objects.requireNonNull(logicalToday, "logicalToday must not be null");
         if (dailyNewCardsLimit == null) {
             return Optional.empty();
         }
@@ -348,7 +348,7 @@ public final class Deck {
      * @throws NullPointerException if {@code logicalToday} is {@code null}
      */
     public int countDueCards(LocalDate logicalToday) {
-        Objects.requireNonNull(logicalToday, LOGICAL_TODAY_NOT_NULL_MSG);
+        Objects.requireNonNull(logicalToday, "logicalToday must not be null");
         if (archived) {
             return 0;
         }
@@ -365,7 +365,7 @@ public final class Deck {
      * @throws NullPointerException if {@code logicalToday} is {@code null}
      */
     public int countNewCards(LocalDate logicalToday) {
-        Objects.requireNonNull(logicalToday, LOGICAL_TODAY_NOT_NULL_MSG);
+        Objects.requireNonNull(logicalToday, "logicalToday must not be null");
         if (archived) {
             return 0;
         }
@@ -386,7 +386,7 @@ public final class Deck {
      * @throws NullPointerException if {@code logicalToday} is {@code null}
      */
     public List<Flashcard> selectCardsForStudy(LocalDate logicalToday) {
-        Objects.requireNonNull(logicalToday, LOGICAL_TODAY_NOT_NULL_MSG);
+        Objects.requireNonNull(logicalToday, "logicalToday must not be null");
         if (archived) {
             return List.of();
         }
@@ -410,35 +410,85 @@ public final class Deck {
     }
 
     /**
-     * Searches flashcards in this deck matching the given query text (REQ-08).
+     * Searches flashcards in this deck matching the given free-text query against
+     * their front or back content (case-insensitive substring match, REQ-08). A
+     * {@code null} or blank query returns all flashcards in deck order.
      *
-     * @param query text query to match against flashcard contents
-     * @return matching flashcards
-     * @throws UnsupportedOperationException because REQ-08 search is not
-     *                                       implemented yet
+     * @param query text query to match against flashcard contents (may be
+     *              {@code null} or blank)
+     * @return unmodifiable list of matching flashcards in deck order
      */
     public List<Flashcard> searchCards(String query) {
-        throw new UnsupportedOperationException(REQ_08_NOT_IMPLEMENTED);
+        String normalizedQuery = normalizeSearchQuery(query);
+        if (normalizedQuery == null) {
+            return List.copyOf(cards.values());
+        }
+        return cards.values().stream().filter(card -> card.matchesNormalizedQuery(normalizedQuery)).toList();
     }
 
     /**
-     * Filters flashcards in this deck by effective status, flag, and/or tag
-     * (REQ-17). Any {@code null} (or blank for {@code tag}) filter argument is
-     * treated as unconstrained.
+     * Filters flashcards in this deck using free-text search and multi-criteria
+     * domain filters (REQ-08 / REQ-17).
      *
-     * @param status       optional effective status filter (may be {@code null})
-     * @param flag         optional flag filter (may be {@code null})
-     * @param tag          optional case-sensitive tag filter (may be {@code null}
-     *                     or blank)
-     * @param logicalToday current logical study date (must not be {@code null})
+     * <p>
+     * Dimensions are combined with logical {@code AND}, whereas multiple entries
+     * inside the same set use logical {@code OR}. Any {@code null} or empty set
+     * imposes no constraint. Within the tag dimension, {@code includeUntagged} is
+     * combined with {@code tags} via logical {@code OR}.
+     *
+     * @param query           optional case-insensitive substring matched against
+     *                        front and back (may be {@code null} or blank)
+     * @param statuses        optional allowed effective {@link CardStatus} values
+     *                        (may be {@code null} or empty)
+     * @param scheduleStates  optional allowed {@link CardScheduleState} values (may
+     *                        be {@code null} or empty)
+     * @param flags           optional allowed {@link CardFlag} values (may be
+     *                        {@code null} or empty)
+     * @param tags            optional allowed case-sensitive tags (may be
+     *                        {@code null} or empty)
+     * @param includeUntagged {@code true} to include cards without tags in the tag
+     *                        filter group
+     * @param logicalToday    current logical study date (must not be {@code null})
      * @return unmodifiable list of matching flashcards in deck order
      * @throws NullPointerException if {@code logicalToday} is {@code null}
      */
-    public List<Flashcard> filterCards(CardStatus status, CardFlag flag, String tag, LocalDate logicalToday) {
-        Objects.requireNonNull(logicalToday, LOGICAL_TODAY_NOT_NULL_MSG);
-        String normalizedTag = (tag == null || tag.isBlank()) ? null : tag.strip();
-        return cards.values().stream().filter(card -> matchesFilter(card, status, flag, normalizedTag, logicalToday))
-                .toList();
+    public List<Flashcard> filterCards(String query, Set<CardStatus> statuses, Set<CardScheduleState> scheduleStates,
+            Set<CardFlag> flags, Set<String> tags, boolean includeUntagged, LocalDate logicalToday) {
+        Objects.requireNonNull(logicalToday, "logicalToday must not be null");
+        String normalizedQuery = normalizeSearchQuery(query);
+        Set<CardStatus> allowedStatuses = nullToEmpty(statuses);
+        Set<CardScheduleState> allowedSchedules = nullToEmpty(scheduleStates);
+        Set<CardFlag> allowedFlags = nullToEmpty(flags);
+        Set<String> allowedTags = normalizeTagFilter(tags);
+
+        List<Flashcard> matches = new ArrayList<>();
+        for (Flashcard card : cards.values()) {
+            if (normalizedQuery != null && !card.matchesNormalizedQuery(normalizedQuery)) {
+                continue;
+            }
+            if (!matchesAny(allowedStatuses, card.getEffectiveStatus(logicalToday))
+                    || !matchesAny(allowedSchedules, card.getScheduleState(logicalToday))
+                    || !matchesAny(allowedFlags, card.getFlag())
+                    || !matchesTagFilter(card, allowedTags, includeUntagged)) {
+                continue;
+            }
+            matches.add(card);
+        }
+        return List.copyOf(matches);
+    }
+
+    /**
+     * Returns an immutable set of distinct tags currently assigned across all
+     * flashcards in this deck (case-sensitive, matching {@link Flashcard#hasTag}).
+     *
+     * @return immutable set of distinct tag strings
+     */
+    public Set<String> getAvailableTags() {
+        Set<String> available = new HashSet<>();
+        for (Flashcard card : cards.values()) {
+            available.addAll(card.getTags());
+        }
+        return Set.copyOf(available);
     }
 
     /**
@@ -460,7 +510,7 @@ public final class Deck {
      * @throws NullPointerException if {@code now} is {@code null}
      */
     public void archive(Instant now) {
-        Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
+        Objects.requireNonNull(now, "now must not be null");
         if (this.archived) {
             return;
         }
@@ -476,7 +526,7 @@ public final class Deck {
      * @throws NullPointerException if {@code now} is {@code null}
      */
     public void unarchive(Instant now) {
-        Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
+        Objects.requireNonNull(now, "now must not be null");
         if (!this.archived) {
             return;
         }
@@ -494,7 +544,7 @@ public final class Deck {
      * @throws NullPointerException     if {@code now} is {@code null}
      */
     public void setDailyNewCardsLimit(int limit, Instant now) {
-        Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
+        Objects.requireNonNull(now, "now must not be null");
         Integer validatedLimit = validateDailyNewCardsLimit(limit);
         if (validatedLimit.equals(this.dailyNewCardsLimit)) {
             return;
@@ -511,7 +561,7 @@ public final class Deck {
      * @throws NullPointerException if {@code now} is {@code null}
      */
     public void clearDailyNewCardsLimit(Instant now) {
-        Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
+        Objects.requireNonNull(now, "now must not be null");
         if (this.dailyNewCardsLimit == null) {
             return;
         }
@@ -536,8 +586,8 @@ public final class Deck {
     public void setExamDeadline(LocalDate examDeadline, LocalDate logicalToday, Instant now)
             throws ValidationException {
         Objects.requireNonNull(examDeadline, "examDeadline must not be null");
-        Objects.requireNonNull(logicalToday, LOGICAL_TODAY_NOT_NULL_MSG);
-        Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
+        Objects.requireNonNull(logicalToday, "logicalToday must not be null");
+        Objects.requireNonNull(now, "now must not be null");
         if (!examDeadline.isAfter(logicalToday)) {
             throw new ValidationException(ErrorCode.DECK_INVALID_EXAM_DEADLINE,
                     "Exam deadline must be strictly after the current logical date");
@@ -558,7 +608,7 @@ public final class Deck {
      * @throws NullPointerException if {@code now} is {@code null}
      */
     public void clearExamDeadline(Instant now) {
-        Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
+        Objects.requireNonNull(now, "now must not be null");
         if (this.examDeadline == null) {
             return;
         }
@@ -590,8 +640,8 @@ public final class Deck {
     public void recordCardReview(String cardId, ReviewProgress newProgress, LocalDate logicalToday, Instant now)
             throws ValidationException {
         Objects.requireNonNull(newProgress, "newProgress must not be null");
-        Objects.requireNonNull(logicalToday, LOGICAL_TODAY_NOT_NULL_MSG);
-        Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
+        Objects.requireNonNull(logicalToday, "logicalToday must not be null");
+        Objects.requireNonNull(now, "now must not be null");
         if (archived) {
             throw new IllegalStateException("Cannot record a review on an archived deck: " + id);
         }
@@ -627,7 +677,7 @@ public final class Deck {
      */
     public List<Flashcard> addCard(String front, String back, CardType type, Instant now) throws ValidationException {
         Objects.requireNonNull(type, "type must not be null");
-        Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
+        Objects.requireNonNull(now, "now must not be null");
         if (type == CardType.REVERSED) {
             Flashcard primary = new Flashcard(front, back, CardType.REVERSED);
             Flashcard reversed = new Flashcard(back, front, CardType.REVERSED);
@@ -659,7 +709,7 @@ public final class Deck {
      * @throws NullPointerException if {@code now} is {@code null}
      */
     public void updateCardContent(String cardId, String front, String back, Instant now) throws ValidationException {
-        Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
+        Objects.requireNonNull(now, "now must not be null");
         Flashcard card = getCardOrThrow(cardId);
         Optional<Flashcard> twin = card.getLinkedCardId().flatMap(this::findCard);
 
@@ -682,7 +732,7 @@ public final class Deck {
      * @throws NullPointerException if {@code now} is {@code null}
      */
     public void removeCard(String cardId, Instant now) throws ValidationException {
-        Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
+        Objects.requireNonNull(now, "now must not be null");
         Flashcard existing = getCardOrThrow(cardId);
         cards.remove(existing.getId());
         existing.getLinkedCardId().map(cards::get).ifPresent(Flashcard::unlinkTwinCard);
@@ -695,37 +745,46 @@ public final class Deck {
      *
      * @param cardId identifier of the flashcard to suspend
      * @param now    modification timestamp (must not be {@code null})
+     * @return {@code true} if the deck was modified, {@code false} if already
+     *         suspended
      * @throws ValidationException  if no flashcard with {@code cardId} exists in
      *                              this deck
      * @throws NullPointerException if {@code now} is {@code null}
      */
-    public void suspendCard(String cardId, Instant now) throws ValidationException {
-        Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
+    public boolean suspendCard(String cardId, Instant now) throws ValidationException {
+        Objects.requireNonNull(now, "now must not be null");
         Flashcard card = getCardOrThrow(cardId);
         if (card.suspend()) {
             touch(now);
+            return true;
         }
+        return false;
     }
 
     /**
      * Temporarily buries a flashcard in this deck for {@code logicalToday}
-     * (REQ-17), updating the modification timestamp if its state changed.
+     * (REQ-17), leaving suspended cards unchanged and updating the modification
+     * timestamp if its state changed.
      *
      * @param cardId       identifier of the flashcard to bury
      * @param logicalToday current logical study date (must not be {@code null})
      * @param now          modification timestamp (must not be {@code null})
+     * @return {@code true} if the deck was modified, {@code false} if suspended or
+     *         already buried on {@code logicalToday}
      * @throws ValidationException  if no flashcard with {@code cardId} exists in
      *                              this deck
      * @throws NullPointerException if {@code logicalToday} or {@code now} is
      *                              {@code null}
      */
-    public void buryCard(String cardId, LocalDate logicalToday, Instant now) throws ValidationException {
-        Objects.requireNonNull(logicalToday, LOGICAL_TODAY_NOT_NULL_MSG);
-        Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
+    public boolean buryCard(String cardId, LocalDate logicalToday, Instant now) throws ValidationException {
+        Objects.requireNonNull(logicalToday, "logicalToday must not be null");
+        Objects.requireNonNull(now, "now must not be null");
         Flashcard card = getCardOrThrow(cardId);
         if (card.bury(logicalToday)) {
             touch(now);
+            return true;
         }
+        return false;
     }
 
     /**
@@ -734,16 +793,20 @@ public final class Deck {
      *
      * @param cardId identifier of the flashcard to activate
      * @param now    modification timestamp (must not be {@code null})
+     * @return {@code true} if the deck was modified, {@code false} if already
+     *         active
      * @throws ValidationException  if no flashcard with {@code cardId} exists in
      *                              this deck
      * @throws NullPointerException if {@code now} is {@code null}
      */
-    public void activateCard(String cardId, Instant now) throws ValidationException {
-        Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
+    public boolean activateCard(String cardId, Instant now) throws ValidationException {
+        Objects.requireNonNull(now, "now must not be null");
         Flashcard card = getCardOrThrow(cardId);
         if (card.activate()) {
             touch(now);
+            return true;
         }
+        return false;
     }
 
     /**
@@ -755,19 +818,23 @@ public final class Deck {
      *                     {@code logicalToday})
      * @param logicalToday current logical study date (must not be {@code null})
      * @param now          modification timestamp (must not be {@code null})
+     * @return {@code true} if the deck was modified, {@code false} if progress was
+     *         unchanged
      * @throws ValidationException  if the card is not found or {@code newDueDate}
      *                              is {@code null} or before {@code logicalToday}
      * @throws NullPointerException if {@code logicalToday} or {@code now} is
      *                              {@code null}
      */
-    public void setCardDueDate(String cardId, LocalDate newDueDate, LocalDate logicalToday, Instant now)
+    public boolean setCardDueDate(String cardId, LocalDate newDueDate, LocalDate logicalToday, Instant now)
             throws ValidationException {
-        Objects.requireNonNull(logicalToday, LOGICAL_TODAY_NOT_NULL_MSG);
-        Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
+        Objects.requireNonNull(logicalToday, "logicalToday must not be null");
+        Objects.requireNonNull(now, "now must not be null");
         Flashcard card = getCardOrThrow(cardId);
         if (card.setDueDate(newDueDate, logicalToday)) {
             touch(now);
+            return true;
         }
+        return false;
     }
 
     /**
@@ -776,16 +843,20 @@ public final class Deck {
      *
      * @param cardId identifier of the flashcard to reset
      * @param now    modification timestamp (must not be {@code null})
+     * @return {@code true} if the deck was modified, {@code false} if already reset
+     *         and active
      * @throws ValidationException  if no flashcard with {@code cardId} exists in
      *                              this deck
      * @throws NullPointerException if {@code now} is {@code null}
      */
-    public void resetCard(String cardId, Instant now) throws ValidationException {
-        Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
+    public boolean resetCard(String cardId, Instant now) throws ValidationException {
+        Objects.requireNonNull(now, "now must not be null");
         Flashcard card = getCardOrThrow(cardId);
         if (card.reset()) {
             touch(now);
+            return true;
         }
+        return false;
     }
 
     /**
@@ -795,17 +866,21 @@ public final class Deck {
      * @param cardId identifier of the flashcard to update
      * @param flag   flag to assign (must not be {@code null})
      * @param now    modification timestamp (must not be {@code null})
+     * @return {@code true} if the deck was modified, {@code false} if the flag was
+     *         unchanged
      * @throws ValidationException  if no flashcard with {@code cardId} exists in
      *                              this deck
      * @throws NullPointerException if {@code flag} or {@code now} is {@code null}
      */
-    public void setCardFlag(String cardId, CardFlag flag, Instant now) throws ValidationException {
+    public boolean setCardFlag(String cardId, CardFlag flag, Instant now) throws ValidationException {
         Objects.requireNonNull(flag, "flag must not be null");
-        Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
+        Objects.requireNonNull(now, "now must not be null");
         Flashcard card = getCardOrThrow(cardId);
         if (card.setFlag(flag)) {
             touch(now);
+            return true;
         }
+        return false;
     }
 
     /**
@@ -822,7 +897,7 @@ public final class Deck {
      * @throws NullPointerException     if {@code now} is {@code null}
      */
     public void addCardTag(String cardId, String tag, Instant now) throws ValidationException {
-        Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
+        Objects.requireNonNull(now, "now must not be null");
         Flashcard card = getCardOrThrow(cardId);
         Optional<Flashcard> twin = card.getLinkedCardId().flatMap(this::findCard);
 
@@ -847,7 +922,7 @@ public final class Deck {
      * @throws NullPointerException if {@code now} is {@code null}
      */
     public void removeCardTag(String cardId, String tag, Instant now) throws ValidationException {
-        Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
+        Objects.requireNonNull(now, "now must not be null");
         Flashcard card = getCardOrThrow(cardId);
         Optional<Flashcard> twin = card.getLinkedCardId().flatMap(this::findCard);
 
@@ -876,7 +951,7 @@ public final class Deck {
      */
     public void setCardTags(String cardId, Set<String> tags, Instant now) throws ValidationException {
         Objects.requireNonNull(tags, "tags must not be null");
-        Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
+        Objects.requireNonNull(now, "now must not be null");
         Flashcard card = getCardOrThrow(cardId);
         Optional<Flashcard> twin = card.getLinkedCardId().flatMap(this::findCard);
 
@@ -900,7 +975,7 @@ public final class Deck {
      */
     void rename(String newName, Instant now) throws ValidationException {
         String normalizedName = validateAndNormalizeName(newName);
-        Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
+        Objects.requireNonNull(now, "now must not be null");
         if (this.name.equals(normalizedName)) {
             return;
         }
@@ -909,18 +984,90 @@ public final class Deck {
     }
 
     private void touch(Instant now) {
-        this.updatedAt = Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
+        this.updatedAt = Objects.requireNonNull(now, "now must not be null");
     }
 
-    private static boolean matchesFilter(Flashcard card, CardStatus status, CardFlag flag, String normalizedTag,
-            LocalDate logicalToday) {
-        if (status != null && card.getEffectiveStatus(logicalToday) != status) {
-            return false;
+    /**
+     * Trims and lower-cases an optional free-text search query using
+     * {@link Locale#ROOT}, returning {@code null} when unconstrained.
+     *
+     * @param query raw search text (may be {@code null} or blank)
+     * @return normalized lower-case query or {@code null}
+     */
+    private static String normalizeSearchQuery(String query) {
+        if (query == null || query.isBlank()) {
+            return null;
         }
-        if (flag != null && card.getFlag() != flag) {
-            return false;
+        return query.strip().toLowerCase(Locale.ROOT);
+    }
+
+    /**
+     * Normalizes an optional tag filter set by trimming entries and discarding
+     * {@code null} or blank strings.
+     *
+     * @param tags raw tag set (may be {@code null})
+     * @return immutable set of non-blank trimmed tags
+     */
+    private static Set<String> normalizeTagFilter(Set<String> tags) {
+        if (tags == null || tags.isEmpty()) {
+            return Set.of();
         }
-        return normalizedTag == null || card.hasTag(normalizedTag);
+        Set<String> normalized = HashSet.newHashSet(tags.size());
+        for (String tag : tags) {
+            if (tag != null && !tag.isBlank()) {
+                normalized.add(tag.strip());
+            }
+        }
+        return Set.copyOf(normalized);
+    }
+
+    /**
+     * Evaluates the tag dimension using logical {@code OR} between
+     * {@code includeUntagged} and {@code allowedTags}. An empty tag set with
+     * {@code includeUntagged == false} imposes no constraint.
+     *
+     * @param card            candidate flashcard
+     * @param allowedTags     normalized non-blank tag filter entries
+     * @param includeUntagged whether untagged cards match the tag dimension
+     * @return {@code true} if the card satisfies the tag filter
+     */
+    private static boolean matchesTagFilter(Flashcard card, Set<String> allowedTags, boolean includeUntagged) {
+        if (!includeUntagged && allowedTags.isEmpty()) {
+            return true;
+        }
+        if (includeUntagged && card.getTags().isEmpty()) {
+            return true;
+        }
+        for (String tag : allowedTags) {
+            if (card.hasTag(tag)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Checks whether {@code value} satisfies an optional set constraint where an
+     * empty set imposes no filter.
+     *
+     * @param <T>     constrained value type
+     * @param allowed allowed values (empty means unconstrained)
+     * @param value   candidate value
+     * @return {@code true} if unconstrained or contained in {@code allowed}
+     */
+    private static <T> boolean matchesAny(Set<T> allowed, T value) {
+        return allowed.isEmpty() || allowed.contains(value);
+    }
+
+    /**
+     * Replaces a {@code null} set reference with an empty immutable set.
+     *
+     * @param <T>    element type
+     * @param values candidate set (may be {@code null})
+     * @return {@code values} if non-null, otherwise {@link Set#of()}
+     */
+    private static <T> Set<T> nullToEmpty(Set<T> values) {
+        return values == null ? Set.of() : values;
     }
 
     /**

@@ -7,7 +7,10 @@ import java.time.LocalDate;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -18,6 +21,9 @@ import java.util.UUID;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import it.unibg.kranki.core.dto.BrowserCardView;
+import it.unibg.kranki.core.dto.CardQuery;
+import it.unibg.kranki.core.dto.CardRef;
 import it.unibg.kranki.core.dto.CardSummary;
 import it.unibg.kranki.core.dto.DeckSummary;
 import it.unibg.kranki.core.exception.ErrorCode;
@@ -439,6 +445,211 @@ public class DeckService {
         LOG.info("Exported clean copy of deck '{}' to {}", shareableCopy.getName(), targetFile.getFileName());
     }
 
+    /**
+     * Searches and filters flashcards across either a single deck or the entire
+     * workspace (including archived decks) using the criteria in {@code query}
+     * (REQ-08 / REQ-17).
+     *
+     * @param query immutable search and multi-criteria filter specification (must
+     *              not be {@code null})
+     * @return immutable list of {@link BrowserCardView} projections in workspace
+     *         and deck order
+     * @throws ValidationException if {@code query.deckId()} is non-null and does
+     *                             not exist in the active workspace
+     */
+    public List<BrowserCardView> searchCards(CardQuery query) throws ValidationException {
+        Objects.requireNonNull(query, "Card query must not be null");
+        synchronized (appSession) {
+            Workspace workspace = appSession.requireWorkspace();
+            LocalDate logicalToday = currentLogicalToday(workspace);
+            List<Deck> scopedDecks = resolveScopedDecks(workspace, query.deckId());
+
+            List<BrowserCardView> results = new ArrayList<>();
+            for (Deck deck : scopedDecks) {
+                List<Flashcard> matches = deck.filterCards(query.text(), query.statuses(), query.scheduleStates(),
+                        query.flags(), query.tags(), query.includeUntagged(), logicalToday);
+                for (Flashcard card : matches) {
+                    results.add(toBrowserCardView(deck, card, logicalToday));
+                }
+            }
+            return List.copyOf(results);
+        }
+    }
+
+    /**
+     * Returns the total number of flashcards within the specified deck, or across
+     * the entire workspace (including archived decks) when {@code deckId} is
+     * {@code null}.
+     *
+     * @param deckId target deck identifier, or {@code null} for all decks (must not
+     *               be blank if non-null)
+     * @return total flashcard count in scope
+     * @throws ValidationException      if {@code deckId} is non-null and does not
+     *                                  exist
+     * @throws IllegalArgumentException if {@code deckId} is non-null and blank
+     */
+    public int countCards(String deckId) throws ValidationException {
+        synchronized (appSession) {
+            Workspace workspace = appSession.requireWorkspace();
+            int total = 0;
+            for (Deck deck : resolveScopedDecks(workspace, deckId)) {
+                total += deck.getTotalCardCount();
+            }
+            return total;
+        }
+    }
+
+    /**
+     * Returns all distinct case-sensitive tags present in the specified deck (or
+     * across the entire workspace when {@code deckId} is {@code null}), sorted
+     * alphabetically ignoring case with natural-order tie-breaking.
+     *
+     * @param deckId target deck identifier, or {@code null} for all decks (must not
+     *               be blank if non-null)
+     * @return immutable sorted list of distinct tags
+     * @throws ValidationException      if {@code deckId} is non-null and does not
+     *                                  exist
+     * @throws IllegalArgumentException if {@code deckId} is non-null and blank
+     */
+    public List<String> getAvailableTags(String deckId) throws ValidationException {
+        synchronized (appSession) {
+            Workspace workspace = appSession.requireWorkspace();
+            Set<String> distinctTags = new HashSet<>();
+            for (Deck deck : resolveScopedDecks(workspace, deckId)) {
+                distinctTags.addAll(deck.getAvailableTags());
+            }
+            return distinctTags.stream().sorted(String.CASE_INSENSITIVE_ORDER.thenComparing(Comparator.naturalOrder()))
+                    .toList();
+        }
+    }
+
+    /**
+     * Temporarily buries one or more flashcards for the current logical day,
+     * leaving suspended cards unchanged, saving each modified deck once, and
+     * emitting a single {@link WorkspaceEventType#CARDS_CHANGED} event.
+     *
+     * @param cards references of target flashcards (empty list is a no-op)
+     * @throws ValidationException if any deck or card reference does not exist (no
+     *                             card is mutated in that case)
+     * @throws StorageException    if saving a modified deck fails (that deck is
+     *                             rolled back in memory; previously saved decks
+     *                             stay committed and are notified)
+     */
+    public void buryCards(List<CardRef> cards) throws ValidationException, StorageException {
+        applyBatchMutation(cards, "bury",
+                (deck, cardId, logicalToday, now) -> deck.buryCard(cardId, logicalToday, now));
+    }
+
+    /**
+     * Indefinitely suspends one or more flashcards, saving each modified deck once,
+     * and emitting a single {@link WorkspaceEventType#CARDS_CHANGED} event.
+     *
+     * @param cards references of target flashcards (empty list is a no-op)
+     * @throws ValidationException if any deck or card reference does not exist (no
+     *                             card is mutated in that case)
+     * @throws StorageException    if saving a modified deck fails (that deck is
+     *                             rolled back in memory; previously saved decks
+     *                             stay committed and are notified)
+     */
+    public void suspendCards(List<CardRef> cards) throws ValidationException, StorageException {
+        applyBatchMutation(cards, "suspend", (deck, cardId, _, now) -> deck.suspendCard(cardId, now));
+    }
+
+    /**
+     * Restores one or more suspended or buried flashcards to active status, saving
+     * each modified deck once, and emitting a single
+     * {@link WorkspaceEventType#CARDS_CHANGED} event.
+     *
+     * @param cards references of target flashcards (empty list is a no-op)
+     * @throws ValidationException if any deck or card reference does not exist (no
+     *                             card is mutated in that case)
+     * @throws StorageException    if saving a modified deck fails (that deck is
+     *                             rolled back in memory; previously saved decks
+     *                             stay committed and are notified)
+     */
+    public void activateCards(List<CardRef> cards) throws ValidationException, StorageException {
+        applyBatchMutation(cards, "activate", (deck, cardId, _, now) -> deck.activateCard(cardId, now));
+    }
+
+    /**
+     * Assigns the given visual {@link CardFlag} to one or more flashcards, saving
+     * each modified deck once, and emitting a single
+     * {@link WorkspaceEventType#CARDS_CHANGED} event.
+     *
+     * @param cards references of target flashcards (empty list is a no-op)
+     * @param flag  flag to assign (must not be {@code null})
+     * @throws ValidationException if any deck or card reference does not exist (no
+     *                             card is mutated in that case)
+     * @throws StorageException    if saving a modified deck fails (that deck is
+     *                             rolled back in memory; previously saved decks
+     *                             stay committed and are notified)
+     */
+    public void setCardsFlag(List<CardRef> cards, CardFlag flag) throws ValidationException, StorageException {
+        Objects.requireNonNull(flag, "Card flag must not be null");
+        applyBatchMutation(cards, "setFlag", (deck, cardId, _, now) -> deck.setCardFlag(cardId, flag, now));
+    }
+
+    /**
+     * Overrides the due date of one or more flashcards by a non-negative offset in
+     * logical days from today (bounded by
+     * {@link StudyService#MAX_DUE_DATE_OFFSET_DAYS}), saving each modified deck
+     * once, and emitting a single {@link WorkspaceEventType#CARDS_CHANGED} event.
+     *
+     * @param cards         references of target flashcards (empty list is a no-op)
+     * @param daysFromToday logical day offset ({@code 0} = today, {@code 1} =
+     *                      tomorrow)
+     * @throws ValidationException if {@code daysFromToday} is out of range
+     *                             ({@link ErrorCode#CARD_INVALID_DUE_DATE}), or any
+     *                             deck/card reference does not exist (no card is
+     *                             mutated in that case)
+     * @throws StorageException    if saving a modified deck fails (that deck is
+     *                             rolled back in memory; previously saved decks
+     *                             stay committed and are notified)
+     */
+    public void setCardsDueDate(List<CardRef> cards, int daysFromToday) throws ValidationException, StorageException {
+        if (daysFromToday < 0 || daysFromToday > StudyService.MAX_DUE_DATE_OFFSET_DAYS) {
+            throw new ValidationException(ErrorCode.CARD_INVALID_DUE_DATE,
+                    "Due date offset must be between 0 and " + StudyService.MAX_DUE_DATE_OFFSET_DAYS + " days");
+        }
+        applyBatchMutation(cards, "setDueDate", (deck, cardId, logicalToday, now) -> deck.setCardDueDate(cardId,
+                logicalToday.plusDays(daysFromToday), logicalToday, now));
+    }
+
+    /**
+     * Resets all spaced-repetition learning progress and restores active status for
+     * one or more flashcards, saving each modified deck once, and emitting a single
+     * {@link WorkspaceEventType#CARDS_CHANGED} event.
+     *
+     * @param cards references of target flashcards (empty list is a no-op)
+     * @throws ValidationException if any deck or card reference does not exist (no
+     *                             card is mutated in that case)
+     * @throws StorageException    if saving a modified deck fails (that deck is
+     *                             rolled back in memory; previously saved decks
+     *                             stay committed and are notified)
+     */
+    public void resetCards(List<CardRef> cards) throws ValidationException, StorageException {
+        applyBatchMutation(cards, "reset", (deck, cardId, _, now) -> deck.resetCard(cardId, now));
+    }
+
+    /**
+     * Permanently deletes one or more flashcards (unlinking any surviving
+     * {@code REVERSED} twins), saving each modified deck once, and emitting a
+     * single {@link WorkspaceEventType#CARDS_CHANGED} event.
+     *
+     * @param cards references of target flashcards (empty list is a no-op)
+     * @throws ValidationException if any deck or card reference does not exist (no
+     *                             card is mutated in that case)
+     * @throws StorageException    if saving a modified deck fails (that deck is
+     *                             rolled back in memory; previously saved decks
+     *                             stay committed and are notified)
+     */
+    public void deleteCards(List<CardRef> cards) throws ValidationException, StorageException {
+        applyBatchMutation(cards, "delete", (deck, cardId, _, now) -> {
+            deck.removeCard(cardId, now);
+            return true;
+        });
+    }
+
     private LocalDate currentLogicalToday(Workspace workspace) {
         return workspace.computeLogicalDate(ZonedDateTime.now(clock));
     }
@@ -568,5 +779,215 @@ public class DeckService {
         if (value.isBlank()) {
             throw new IllegalArgumentException(fieldName + " must not be blank");
         }
+    }
+
+    /**
+     * Validates all target references upfront, mutates each affected deck
+     * atomically in memory with per-deck rollback on save failure, persists each
+     * modified deck once, and broadcasts a single
+     * {@link WorkspaceEventType#CARDS_CHANGED} event outside
+     * {@code synchronized (appSession)}.
+     *
+     * @param cards         target card references
+     * @param operationName diagnostic label used in logging
+     * @param mutation      card-level mutation returning {@code true} when state
+     *                      changed
+     * @throws ValidationException if any referenced deck or card does not exist
+     * @throws StorageException    if persisting a modified deck fails
+     */
+    private void applyBatchMutation(List<CardRef> cards, String operationName, CardMutation mutation)
+            throws ValidationException, StorageException {
+        Objects.requireNonNull(cards, "Card references must not be null");
+        if (cards.isEmpty()) {
+            return;
+        }
+        Map<String, Set<String>> groupedRefs = groupCardRefs(cards);
+        List<String> changedDeckIds = new ArrayList<>();
+        int totalChangedCards = 0;
+
+        try {
+            synchronized (appSession) {
+                Workspace workspace = appSession.requireWorkspace();
+                validateGroupedTargets(workspace, groupedRefs);
+                LocalDate logicalToday = currentLogicalToday(workspace);
+                Instant now = clock.instant();
+
+                for (Map.Entry<String, Set<String>> entry : groupedRefs.entrySet()) {
+                    Deck deck = workspace.getDeckOrThrow(entry.getKey());
+                    int deckChanges = applyDeckBatch(workspace, deck, entry.getValue(), logicalToday, now, mutation);
+                    if (deckChanges > 0) {
+                        changedDeckIds.add(deck.getId());
+                        totalChangedCards += deckChanges;
+                    }
+                }
+            }
+        } finally {
+            notifyCardsChanged(changedDeckIds);
+        }
+
+        if (totalChangedCards > 0) {
+            LOG.info("Completed batch {} on {} card(s) across {} deck(s)", operationName, totalChangedCards,
+                    changedDeckIds.size());
+        }
+    }
+
+    /**
+     * Applies {@code mutation} across deduplicated cards in a single deck, saving
+     * once if modified and restoring the pre-batch deck snapshot in memory if
+     * persistence or an unexpected validation error aborts the commit.
+     *
+     * @param workspace    active workspace owning {@code deck}
+     * @param deck         target deck instance
+     * @param cardIds      deduplicated card identifiers belonging to {@code deck}
+     * @param logicalToday current logical study date
+     * @param now          operation timestamp
+     * @param mutation     card-level mutation operation
+     * @return count of cards whose state changed
+     * @throws ValidationException if a card operation rejects the mutation
+     * @throws StorageException    if persisting {@code deck} fails
+     */
+    private int applyDeckBatch(Workspace workspace, Deck deck, Set<String> cardIds, LocalDate logicalToday, Instant now,
+            CardMutation mutation) throws ValidationException, StorageException {
+        Deck backup = cloneDeckSnapshot(deck);
+        int modifiedCount = 0;
+        boolean committed = false;
+        try {
+            for (String cardId : cardIds) {
+                if (mutation.apply(deck, cardId, logicalToday, now)) {
+                    modifiedCount++;
+                }
+            }
+            if (modifiedCount > 0) {
+                localRepository.saveDeck(deck);
+            }
+            committed = true;
+            return modifiedCount;
+        } finally {
+            if (!committed && modifiedCount > 0) {
+                restoreDeckSnapshot(workspace, backup);
+            }
+        }
+    }
+
+    /**
+     * Resolves all decks in scope: every workspace deck when {@code deckId} is
+     * {@code null}, or the single validated deck otherwise.
+     *
+     * @param workspace active workspace
+     * @param deckId    optional deck identifier ({@code null} for all decks)
+     * @return list of decks matching the requested scope
+     * @throws ValidationException      if {@code deckId} does not exist
+     * @throws IllegalArgumentException if {@code deckId} is non-null and blank
+     */
+    private static List<Deck> resolveScopedDecks(Workspace workspace, String deckId) throws ValidationException {
+        if (deckId == null) {
+            return workspace.getDecks();
+        }
+        if (deckId.isBlank()) {
+            throw new IllegalArgumentException("Deck id must not be blank");
+        }
+        return List.of(workspace.getDeckOrThrow(deckId));
+    }
+
+    /**
+     * Groups card references by deck identifier preserving encounter order and
+     * deduplicating repeated card identifiers.
+     *
+     * @param cards raw list of card references
+     * @return ordered map from {@code deckId} to deduplicated {@code cardId} sets
+     */
+    private static Map<String, Set<String>> groupCardRefs(List<CardRef> cards) {
+        Map<String, Set<String>> grouped = new LinkedHashMap<>();
+        for (CardRef ref : cards) {
+            Objects.requireNonNull(ref, "Card reference must not be null");
+            grouped.computeIfAbsent(ref.deckId(), _ -> new LinkedHashSet<>()).add(ref.cardId());
+        }
+        return grouped;
+    }
+
+    /**
+     * Verifies upfront that every referenced deck and flashcard exists before any
+     * mutation runs.
+     *
+     * @param workspace   active workspace
+     * @param groupedRefs grouped card references
+     * @throws ValidationException if any deck or card identifier does not exist
+     */
+    private static void validateGroupedTargets(Workspace workspace, Map<String, Set<String>> groupedRefs)
+            throws ValidationException {
+        for (Map.Entry<String, Set<String>> entry : groupedRefs.entrySet()) {
+            Deck deck = workspace.getDeckOrThrow(entry.getKey());
+            for (String cardId : entry.getValue()) {
+                deck.getCardOrThrow(cardId);
+            }
+        }
+    }
+
+    /**
+     * Creates an isolated deep snapshot of {@code source} preserving all
+     * identifiers, twin links, progress, and sync timestamps for per-deck rollback.
+     *
+     * @param source deck to snapshot
+     * @return cloned {@link Deck} instance
+     * @throws ValidationException if deck or card invariants fail
+     */
+    private static Deck cloneDeckSnapshot(Deck source) throws ValidationException {
+        List<Flashcard> copiedCards = new ArrayList<>(source.getTotalCardCount());
+        for (Flashcard card : source.getCards()) {
+            copiedCards.add(Flashcard.restore(card.getId(), card.getFront(), card.getBack(), card.getProgress(),
+                    card.getType(), card.getStatus(), card.getBuriedLogicalDate().orElse(null), card.getFlag(),
+                    card.getTags(), card.getLinkedCardId().orElse(null)));
+        }
+        return Deck.restore(source.getId(), source.getName(), copiedCards, source.getUpdatedAt(),
+                source.getLastSyncedAt().orElse(null), source.getExamDeadline().orElse(null), source.isArchived(),
+                source.getDailyNewCardsLimit().orElse(null), source.getPersistedNewCardsStudiedToday(),
+                source.getNewCardsCounterDate().orElse(null));
+    }
+
+    /**
+     * Restores a previously cloned deck snapshot into the active workspace after a
+     * failed save. Safe only when no {@code StudySession} holds a direct reference
+     * to the replaced {@link Deck} instance.
+     *
+     * @param workspace active workspace
+     * @param backup    pre-mutation deck snapshot
+     */
+    private static void restoreDeckSnapshot(Workspace workspace, Deck backup) {
+        try {
+            workspace.applySyncedDeck(backup);
+        } catch (ValidationException ex) {
+            LOG.error("Failed to roll back deck {} after aborted batch update", backup.getId(), ex);
+            throw new IllegalStateException("Unable to roll back deck after failed save: " + backup.getId(), ex);
+        }
+    }
+
+    /**
+     * Emits a single scoped {@link WorkspaceEventType#CARDS_CHANGED} event when one
+     * deck changed, or a global event when multiple decks changed. Must be called
+     * outside {@code synchronized (appSession)}.
+     *
+     * @param changedDeckIds identifiers of decks successfully persisted
+     */
+    private void notifyCardsChanged(List<String> changedDeckIds) {
+        if (changedDeckIds.isEmpty()) {
+            return;
+        }
+        if (changedDeckIds.size() == 1) {
+            notifier.notifyObservers(WorkspaceEventType.CARDS_CHANGED, changedDeckIds.getFirst());
+        } else {
+            notifier.notifyObservers(WorkspaceEventType.CARDS_CHANGED);
+        }
+    }
+
+    private static BrowserCardView toBrowserCardView(Deck deck, Flashcard card, LocalDate logicalToday) {
+        ReviewProgress progress = card.getProgress();
+        return new BrowserCardView(toCardSummary(deck.getId(), card), deck.getName(), deck.isArchived(),
+                card.getEffectiveStatus(logicalToday), card.getFlag(), progress.getDueDate().orElse(null),
+                progress.getIntervalDays(), progress.getRepetitions(), progress.getLapses(), progress.getEaseFactor());
+    }
+
+    @FunctionalInterface
+    private interface CardMutation {
+        boolean apply(Deck deck, String cardId, LocalDate logicalToday, Instant now) throws ValidationException;
     }
 }
