@@ -3,8 +3,6 @@ package it.unibg.kranki.ui.controller;
 import java.text.MessageFormat;
 import java.time.Duration;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.time.format.FormatStyle;
 import java.time.temporal.ChronoUnit;
 import java.util.Locale;
 import java.util.Map;
@@ -27,6 +25,7 @@ import it.unibg.kranki.core.types.CardFlag;
 import it.unibg.kranki.core.types.ReviewRating;
 import it.unibg.kranki.ui.helper.AnimationHelper;
 import it.unibg.kranki.ui.helper.DialogHelper;
+import it.unibg.kranki.ui.helper.FormatHelper;
 import it.unibg.kranki.ui.helper.MarkdownLatexRenderer;
 import it.unibg.kranki.ui.helper.ShortcutRegistry;
 import it.unibg.kranki.ui.navigation.Navigator;
@@ -683,8 +682,7 @@ public class StudySessionController implements WorkspaceObserver {
                     .add(daysRemaining <= EXAM_URGENT_THRESHOLD_DAYS ? "exam-badge-soon" : "exam-badge-normal");
         }
 
-        String formattedDate = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(resources.getLocale())
-                .format(deadline);
+        String formattedDate = FormatHelper.formatDate(deadline, resources.getLocale());
         examBadgeLabel.setTooltip(
                 new Tooltip(MessageFormat.format(resources.getString("main.deck.badge.exam_tooltip"), formattedDate)));
         examBadgeLabel.setVisible(true);
@@ -772,34 +770,10 @@ public class StudySessionController implements WorkspaceObserver {
      */
     private void updateRatingIntervals(StudyCardView card) {
         Map<ReviewRating, Duration> previews = card.intervalPreviews();
-        againIntervalLabel.setText(formatInterval(previews.get(ReviewRating.AGAIN)));
-        hardIntervalLabel.setText(formatInterval(previews.get(ReviewRating.HARD)));
-        goodIntervalLabel.setText(formatInterval(previews.get(ReviewRating.GOOD)));
-        easyIntervalLabel.setText(formatInterval(previews.get(ReviewRating.EASY)));
-    }
-
-    /**
-     * Formats a review interval {@link Duration} into a localized compact string.
-     *
-     * @param duration projected review interval
-     * @return localized interval text (e.g., {@code "In sessione"}, {@code "4 g"})
-     */
-    private String formatInterval(Duration duration) {
-        long totalDays = duration.toDays();
-        if (totalDays <= 0) {
-            return resources.getString("study.interval.same_session");
-        }
-        if (totalDays < 30) {
-            return MessageFormat.format(resources.getString("study.interval.days"), totalDays);
-        }
-        if (totalDays < 345) {
-            long months = Math.max(1L, Math.round(totalDays / 30.0));
-            return months == 1 ? resources.getString("study.interval.month_one")
-                    : MessageFormat.format(resources.getString("study.interval.months"), months);
-        }
-        long years = Math.max(1L, Math.round(totalDays / 365.0));
-        return years == 1 ? resources.getString("study.interval.year_one")
-                : MessageFormat.format(resources.getString("study.interval.years"), years);
+        againIntervalLabel.setText(FormatHelper.formatInterval(previews.get(ReviewRating.AGAIN).toDays(), resources));
+        hardIntervalLabel.setText(FormatHelper.formatInterval(previews.get(ReviewRating.HARD).toDays(), resources));
+        goodIntervalLabel.setText(FormatHelper.formatInterval(previews.get(ReviewRating.GOOD).toDays(), resources));
+        easyIntervalLabel.setText(FormatHelper.formatInterval(previews.get(ReviewRating.EASY).toDays(), resources));
     }
 
     /**

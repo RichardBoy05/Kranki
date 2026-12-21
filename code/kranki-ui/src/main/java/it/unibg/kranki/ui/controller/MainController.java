@@ -5,8 +5,6 @@ import java.io.InputStream;
 import java.nio.file.Path;
 import java.text.MessageFormat;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.time.format.FormatStyle;
 import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
 import java.util.List;
@@ -14,7 +12,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.ResourceBundle;
-import java.util.StringJoiner;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -40,6 +37,7 @@ import it.unibg.kranki.core.service.WorkspaceService;
 import it.unibg.kranki.core.types.SyncStatus;
 import it.unibg.kranki.ui.helper.AnimationHelper;
 import it.unibg.kranki.ui.helper.DialogHelper;
+import it.unibg.kranki.ui.helper.FormatHelper;
 import it.unibg.kranki.ui.helper.ShortcutRegistry;
 import it.unibg.kranki.ui.navigation.Navigator;
 import it.unibg.kranki.ui.navigation.Screen;
@@ -394,47 +392,22 @@ public class MainController implements WorkspaceObserver {
     }
 
     /**
-     * Formats today's reviewed card count and active study duration for the main
-     * decks overview subtitle.
+     * Formats today's studied flashcard count, active study duration, and average
+     * active time per card for the main decks overview subtitle.
      *
      * @param dailyStudy today's study activity snapshot
      * @return formatted localized summary segment
      */
     private String formatTodayStudySegment(DailyStudySummary dailyStudy) {
-        String durationText = formatStudyDuration(dailyStudy.studyTimeTodayMillis());
-        if (dailyStudy.reviewedToday() == 1) {
-            return formatPattern("main.today_summary.one", durationText);
+        String durationText = FormatHelper.formatStudyDuration(dailyStudy.studyTimeTodayMillis());
+        String baseSummary = dailyStudy.reviewedToday() == 1 ? formatPattern("main.today_summary.one", durationText)
+                : formatPattern("main.today_summary.many", dailyStudy.reviewedToday(), durationText);
+        if (dailyStudy.reviewedToday() <= 0) {
+            return baseSummary;
         }
-        return formatPattern("main.today_summary.many", dailyStudy.reviewedToday(), durationText);
-    }
-
-    /**
-     * Formats an active daily study duration into a compact localized text using
-     * {@code h}, {@code m}, and {@code s} units.
-     *
-     * @param millis total study duration in milliseconds
-     * @return formatted duration string (e.g. {@code "9m 45s"}, {@code "45s"})
-     */
-    private String formatStudyDuration(long millis) {
-        if (millis <= 0) {
-            return "0s";
-        }
-        long totalSeconds = Math.max(1L, millis / 1_000L);
-        long hours = totalSeconds / 3_600L;
-        long minutes = (totalSeconds % 3_600L) / 60L;
-        long seconds = totalSeconds % 60L;
-
-        StringJoiner joiner = new StringJoiner(" ");
-        if (hours > 0) {
-            joiner.add(hours + "h");
-        }
-        if (minutes > 0) {
-            joiner.add(minutes + "m");
-        }
-        if (seconds > 0) {
-            joiner.add(seconds + "s");
-        }
-        return joiner.toString();
+        String avgDuration = FormatHelper.formatAverageCardDuration(dailyStudy.studyTimeTodayMillis(),
+                dailyStudy.reviewedToday(), resources.getLocale());
+        return baseSummary + " " + formatPattern("main.today_summary.per_card", avgDuration);
     }
 
     /**
@@ -786,7 +759,10 @@ public class MainController implements WorkspaceObserver {
      */
     private void handleRemoteTaskError(KrankiException exception) {
         setWorkspaceBusy(false);
+
+        LOG.warn("Remote task failed [{}]: {}", exception.getErrorCode(), exception.getMessage(), exception);
         DialogHelper.showError(root, resources, exception);
+
         if (exception.getErrorCode() == ErrorCode.AUTH_SESSION_EXPIRED) {
             authService.logout();
             navigator.goTo(Screen.LOGIN);
@@ -932,7 +908,7 @@ public class MainController implements WorkspaceObserver {
         Label badge = new Label(text);
         badge.setMinWidth(Region.USE_PREF_SIZE);
         badge.getStyleClass().addAll("exam-badge", urgencyClass);
-        String formattedDate = examDeadline.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM));
+        String formattedDate = FormatHelper.formatDate(examDeadline, resources.getLocale());
         badge.setTooltip(new Tooltip(formatPattern("main.deck.badge.exam_tooltip", formattedDate)));
         return badge;
     }

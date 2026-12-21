@@ -120,6 +120,14 @@
 	-kranki-rating-fg: -color-fg-default;
 	-kranki-rating-border: -color-border-default;
 	-kranki-rating-hover-bg: -color-bg-subtle;
+	
+	/* --- browser table row states and selection overlay --- */
+	-kranki-row-suspended-bg: #7A7240;
+	-kranki-row-buried-bg: #5A3B28;
+	-kranki-row-hover-overlay: rgba(255, 255, 255, 0.07);
+	-kranki-row-selected-overlay: rgba(56, 189, 248, 0.30);
+	-kranki-row-selected-border: rgba(56, 189, 248, 0.65);
+	-kranki-row-selected-inner-border: rgba(56, 189, 248, 0.22);
 }
 
 /* ==========================================================================
@@ -1300,4 +1308,454 @@
     -fx-font-size: 14px;
     -fx-font-weight: bold;
     -fx-text-fill: -kranki-rating-fg;
+}
+
+/* ==========================================================================
+ * Browser view (header, filter bar, split pane, card table, preview panel)
+ * ========================================================================== */
+
+.browser-header .nav-btn {
+    -fx-padding: 6px 11px;
+}
+
+.browser-header .icon-btn {
+    -fx-min-width: 32px;
+    -fx-min-height: 32px;
+    -fx-pref-width: 32px;
+    -fx-pref-height: 32px;
+    -fx-padding: 6px;
+}
+
+.browser-count-pill {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-muted;
+    -fx-background-color: -color-neutral-subtle;
+    -fx-border-color: -color-border-muted;
+    -fx-border-width: 1px;
+    -fx-background-radius: 999px;
+    -fx-border-radius: 999px;
+    -fx-padding: 3px 9px;
+}
+
+.browser-filter-bar {
+    -fx-background-color: -color-bg-default;
+    -fx-border-color: transparent transparent -color-border-muted transparent;
+    -fx-border-width: 0 0 1px 0;
+}
+
+.browser-search-field {
+    -fx-font-size: 13px;
+    -fx-min-height: 34px;
+    -fx-pref-height: 34px;
+    -fx-max-height: 34px;
+    -fx-padding: 0 30px 0 32px;
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+}
+
+.search-icon {
+    -fx-fill: -color-fg-subtle;
+}
+
+.search-clear-btn {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-background-radius: 6px;
+    -fx-padding: 4px;
+    -fx-cursor: hand;
+}
+
+.search-clear-btn:hover {
+    -fx-background-color: -color-neutral-subtle;
+}
+
+.search-clear-btn:hover .btn-icon {
+    -fx-fill: -color-fg-default;
+}
+
+.browser-deck-combo {
+    -fx-font-size: 13px;
+    -fx-min-height: 34px;
+    -fx-pref-height: 34px;
+    -fx-max-height: 34px;
+    -fx-border-color: -color-border-default;
+    -fx-border-width: 1px;
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+    -fx-background-insets: 0;
+}
+
+.browser-filter-btn {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-min-height: 34px;
+    -fx-pref-height: 34px;
+    -fx-max-height: 34px;
+    -fx-text-fill: -color-fg-default;
+    -fx-background-color: -color-bg-overlay;
+    -fx-border-color: -color-border-default;
+    -fx-border-width: 1px;
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+    -fx-padding: 0 4px 0 4px;
+    -fx-cursor: hand;
+}
+
+.browser-filter-btn:hover {
+    -fx-background-color: -color-bg-subtle;
+}
+
+.browser-filter-btn > .arrow-button > .arrow {
+    -fx-background-color: -color-fg-muted;
+}
+
+.browser-filter-btn.filter-btn-active {
+    -fx-background-color: -kranki-teal-subtle;
+    -fx-border-color: -kranki-teal;
+    -fx-text-fill: -kranki-teal;
+}
+
+.browser-filter-btn.filter-btn-active > .label {
+    -fx-text-fill: -kranki-teal;
+}
+
+.browser-filter-btn.filter-btn-active > .arrow-button > .arrow {
+    -fx-background-color: -kranki-teal;
+}
+
+.browser-reset-btn {
+    -fx-font-size: 12.5px;
+    -fx-min-height: 34px;
+    -fx-pref-height: 34px;
+    -fx-max-height: 34px;
+    -fx-padding: 0 12px 0 12px;
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+    -fx-graphic-text-gap: 6px;
+}
+
+/* --- Split pane --- */
+
+.browser-split-pane,
+.browser-split-pane:focused {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.browser-split-pane.split-pane:horizontal > .split-pane-divider,
+.browser-split-pane.split-pane:horizontal > .split-pane-divider:hover,
+.browser-split-pane.split-pane:horizontal > .split-pane-divider:pressed,
+.browser-split-pane:focused.split-pane:horizontal > .split-pane-divider {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-padding: 0;
+    -fx-opacity: 1.0;
+    -fx-effect: null;
+    -fx-cursor: h-resize;
+}
+
+.browser-split-pane.split-pane:horizontal > .split-pane-divider > .horizontal-grabber,
+.browser-split-pane.split-pane:horizontal > .split-pane-divider > .vertical-grabber,
+.browser-split-pane.split-pane:horizontal > .split-pane-divider:hover > .horizontal-grabber,
+.browser-split-pane.split-pane:horizontal > .split-pane-divider:hover > .vertical-grabber,
+.browser-split-pane.split-pane:horizontal > .split-pane-divider:pressed > .horizontal-grabber,
+.browser-split-pane.split-pane:horizontal > .split-pane-divider:pressed > .vertical-grabber,
+.browser-split-pane:focused.split-pane:horizontal > .split-pane-divider > .horizontal-grabber,
+.browser-split-pane:focused.split-pane:horizontal > .split-pane-divider > .vertical-grabber {
+    -fx-background-color: -color-fg-subtle;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-padding: 0;
+    -fx-opacity: 1.0;
+    -fx-effect: null;
+    -fx-cache-shape: false;
+    -fx-scale-shape: false;
+	-fx-shape: "M0 0h2v2H0z M4 0h2v2H4z M8 0h2v2H8z M0 4h2v2H0z M4 4h2v2H4z M8 4h2v2H8z M0 8h2v2H0z M4 8h2v2H4z M8 8h2v2H8z M0 12h2v2H0z M4 12h2v2H4z M8 12h2v2H8z";
+	-fx-min-width: 10px;
+	-fx-pref-width: 10px;
+	-fx-max-width: 10px;
+	-fx-min-height: 14px;
+	-fx-pref-height: 14px;
+	-fx-max-height: 14px;
+}
+
+/* --- Card table --- */
+
+.browser-table-card,
+.browser-preview-card {
+    -fx-padding: 1px;
+    -fx-effect: none;
+}
+
+.browser-table,
+.browser-table:focused {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+    -fx-background-radius: 13px;
+}
+
+.browser-table .column-header-background {
+    -fx-background-color: -color-bg-inset;
+    -fx-background-radius: 12px 12px 0 0;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent transparent -color-border-muted transparent;
+    -fx-border-width: 0 0 1px 0;
+    -fx-padding: 0;
+}
+
+.browser-table .column-header-background .filler,
+.browser-table .column-header-background .nested-column-header {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+}
+
+.browser-table .column-header {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent -color-border-subtle transparent transparent;
+    -fx-border-width: 0 1px 0 0;
+    -fx-padding: 0 6px 0 6px;
+    -fx-size: 38px;
+}
+
+.browser-table .column-header > .label {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-muted;
+    -fx-alignment: center;
+    -fx-padding: 0;
+}
+
+.browser-table .column-header > .label .label {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-muted;
+    -fx-padding: 0;
+}
+
+.browser-table .column-header.browser-col-sorted > .label {
+    -fx-padding: 0 4px 0 10px;
+}
+
+.browser-table .corner {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+}
+
+.browser-table .column-overlay {
+    -fx-background-color: transparent;
+}
+
+.browser-table .column-resize-line {
+    -fx-background-color: -kranki-teal-muted;
+    -fx-padding: 0 0.75px 0 0.75px;
+}
+
+.browser-table .column-drag-header {
+    -fx-background-color: -color-bg-subtle;
+    -fx-border-color: -color-border-default;
+    -fx-border-width: 1px;
+    -fx-opacity: 0.92;
+}
+
+.browser-table .virtual-flow .clipped-container .sheet .table-row-cell {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent -color-border-subtle transparent;
+    -fx-border-width: 1px 0 1px 0;
+    -fx-cell-size: 38px;
+    -fx-padding: 0;
+}
+
+.browser-table .virtual-flow .clipped-container .sheet .table-row-cell:empty,
+.browser-table .virtual-flow .clipped-container .sheet .table-row-cell:empty:hover {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+}
+
+.browser-table .virtual-flow .clipped-container .sheet .table-row-cell:suspended {
+    -fx-background-color: -kranki-row-suspended-bg;
+}
+
+.browser-table .virtual-flow .clipped-container .sheet .table-row-cell:buried {
+    -fx-background-color: -kranki-row-buried-bg;
+}
+
+.browser-table .virtual-flow .clipped-container .sheet .table-row-cell:filled:hover {
+    -fx-background-color: -color-bg-subtle;
+}
+
+.browser-table .virtual-flow .clipped-container .sheet .table-row-cell:suspended:hover {
+    -fx-background-color: -kranki-row-suspended-bg, -kranki-row-hover-overlay;
+}
+
+.browser-table .virtual-flow .clipped-container .sheet .table-row-cell:buried:hover {
+    -fx-background-color: -kranki-row-buried-bg, -kranki-row-hover-overlay;
+}
+
+.browser-table .virtual-flow .clipped-container .sheet .table-row-cell:filled:selected,
+.browser-table:focused .virtual-flow .clipped-container .sheet .table-row-cell:filled:selected {
+    -fx-background-color: -kranki-row-selected-overlay;
+    -fx-border-color: transparent transparent -kranki-row-selected-inner-border transparent;
+    -fx-border-width: 1px 0 1px 0;
+}
+
+.browser-table .virtual-flow .clipped-container .sheet .table-row-cell:filled:selected:selected-top,
+.browser-table:focused .virtual-flow .clipped-container .sheet .table-row-cell:filled:selected:selected-top {
+    -fx-border-color: -kranki-row-selected-border transparent -kranki-row-selected-inner-border transparent;
+}
+
+.browser-table .virtual-flow .clipped-container .sheet .table-row-cell:filled:selected:selected-bottom,
+.browser-table:focused .virtual-flow .clipped-container .sheet .table-row-cell:filled:selected:selected-bottom {
+    -fx-border-color: transparent transparent -kranki-row-selected-border transparent;
+}
+
+.browser-table .virtual-flow .clipped-container .sheet .table-row-cell:filled:selected:selected-top:selected-bottom,
+.browser-table:focused .virtual-flow .clipped-container .sheet .table-row-cell:filled:selected:selected-top:selected-bottom {
+    -fx-border-color: -kranki-row-selected-border transparent -kranki-row-selected-border transparent;
+}
+
+.browser-table .virtual-flow .clipped-container .sheet .table-row-cell:suspended:selected,
+.browser-table:focused .virtual-flow .clipped-container .sheet .table-row-cell:suspended:selected {
+    -fx-background-color: -kranki-row-suspended-bg, -kranki-row-selected-overlay;
+}
+
+.browser-table .virtual-flow .clipped-container .sheet .table-row-cell:buried:selected,
+.browser-table:focused .virtual-flow .clipped-container .sheet .table-row-cell:buried:selected {
+    -fx-background-color: -kranki-row-buried-bg, -kranki-row-selected-overlay;
+}
+
+.browser-table .table-cell {
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-text-fill: -color-fg-default;
+    -fx-font-size: 13px;
+    -fx-alignment: center-left;
+    -fx-padding: 0 10px 0 10px;
+}
+
+.browser-table .virtual-flow .clipped-container .sheet .table-row-cell:filled .table-cell {
+    -fx-border-color: transparent -color-border-subtle transparent transparent;
+    -fx-border-width: 0 1px 0 0;
+}
+
+.browser-table .column-header.browser-col-last,
+.browser-table .virtual-flow .clipped-container .sheet .table-row-cell:filled .table-cell.browser-col-last {
+    -fx-border-width: 0;
+}
+
+.browser-table .virtual-flow .clipped-container .sheet .table-row-cell:empty .table-cell {
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+}
+
+.browser-table .table-cell.browser-col-center {
+    -fx-alignment: center;
+}
+
+.browser-table .table-cell.count-new {
+    -fx-text-fill: -color-accent-fg;
+    -fx-font-weight: bold;
+}
+
+.browser-table .table-cell.count-due {
+    -fx-text-fill: -color-success-fg;
+    -fx-font-weight: bold;
+}
+
+.browser-table .table-cell.browser-due-overdue {
+    -fx-text-fill: -color-danger-fg;
+    -fx-font-weight: bold;
+}
+
+.browser-table .table-cell.browser-due-tomorrow {
+    -fx-text-fill: -color-fg-default;
+}
+
+.browser-table .table-cell.browser-due-future {
+    -fx-text-fill: -color-fg-muted;
+}
+
+.browser-table .table-row-cell:filled:selected .table-cell {
+    -fx-text-fill: -color-fg-emphasis;
+}
+
+.browser-flag-cell-icon {
+    -fx-scale-x: 1.18;
+    -fx-scale-y: 1.18;
+}
+
+.browser-table .table-cell.browser-flag-empty {
+    -fx-text-fill: -color-fg-subtle;
+}
+
+.browser-deck-lock-icon {
+    -fx-fill: -color-fg-subtle;
+}
+
+/* --- Preview panel --- */
+
+.browser-preview-header {
+    -fx-background-color: -color-bg-inset;
+    -fx-background-radius: 12px 12px 0 0;
+    -fx-border-color: transparent transparent -color-border-muted transparent;
+    -fx-border-width: 0 0 1px 0;
+}
+
+.browser-webview-shell {
+    -fx-padding: 6px 8px 0 8px;
+}
+
+.browser-tags-section {
+    -fx-background-color: -color-bg-inset;
+    -fx-background-radius: 0 0 12px 12px;
+    -fx-border-color: -color-border-muted transparent transparent transparent;
+    -fx-border-width: 1px 0 0 0;
+}
+
+.tag-chip-readonly {
+    -fx-background-color: -color-accent-subtle;
+    -fx-border-color: -color-accent-muted;
+    -fx-border-width: 1px;
+    -fx-background-radius: 999px;
+    -fx-border-radius: 999px;
+    -fx-text-fill: -color-accent-fg;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 3px 11px;
+    -fx-min-height: 24px;
+    -fx-pref-height: 24px;
+}
+
+.browser-tags-box {
+    -fx-padding: 2px 8px 2px 8px;
+    -fx-min-height: 32px;
+    -fx-pref-height: 44px;
+    -fx-max-height: 44px;
+}
+
+.browser-tags-box .tags-container {
+    -fx-padding: 0 0 2px 0;
+}
+
+.browser-tags-box:compact .tags-container {
+    -fx-padding: 0 0 1px 0;
+}
+
+.browser-tags-box:compact .tag-chip-readonly {
+    -fx-font-size: 11px;
+    -fx-padding: 1px 9px;
+    -fx-min-height: 20px;
+    -fx-pref-height: 20px;
 }
