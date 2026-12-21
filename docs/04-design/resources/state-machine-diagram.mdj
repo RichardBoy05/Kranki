@@ -2190,7 +2190,7 @@
 									"left": 984,
 									"top": 584,
 									"width": 225,
-									"height": 241,
+									"height": 217,
 									"nameCompartment": {
 										"$ref": "AAAAAAGigM2cIZTEmp8="
 									},
@@ -2780,7 +2780,7 @@
 											},
 											"font": "Arial;13;0",
 											"left": 544,
-											"top": 663,
+											"top": 657,
 											"width": 505.806640625,
 											"height": 13,
 											"alpha": -1.06153094826878,
@@ -2803,7 +2803,7 @@
 											"visible": null,
 											"font": "Arial;13;0",
 											"left": 793,
-											"top": 610,
+											"top": 604,
 											"height": 13,
 											"alpha": 1.5707963267948966,
 											"distance": 30,
@@ -2824,7 +2824,7 @@
 											"visible": false,
 											"font": "Arial;13;0",
 											"left": 785,
-											"top": 654,
+											"top": 648,
 											"height": 13,
 											"alpha": -1.5707963267948966,
 											"distance": 15,
@@ -2842,7 +2842,7 @@
 										"$ref": "AAAAAAGigM0YiJSbZB8="
 									},
 									"lineStyle": 1,
-									"points": "593:610;983:683",
+									"points": "593:608;983:673",
 									"showVisibility": true,
 									"nameLabel": {
 										"$ref": "AAAAAAGigPuIfZdzM/w="
@@ -4911,12 +4911,12 @@
 												"$ref": "AAAAAAGimeQw6LLrD/8="
 											},
 											"font": "Arial;13;0",
-											"left": 128,
+											"left": 248,
 											"top": 831,
 											"width": 427.11474609375,
 											"height": 13,
-											"alpha": -1.6389830794609863,
-											"distance": 205.47749268472205,
+											"alpha": -1.613846580165002,
+											"distance": 325.3013987058771,
 											"hostEdge": {
 												"$ref": "AAAAAAGimeQw6LLsuC0="
 											},
@@ -4971,9 +4971,9 @@
 										"$ref": "AAAAAAGigMwqj5Qk47Q="
 									},
 									"tail": {
-										"$ref": "AAAAAAGigMwqj5Qk47Q="
+										"$ref": "AAAAAAGigE0Z65KZj5k="
 									},
-									"points": "388:808;388:824;136:824;136:636;152:636",
+									"points": "784:816;784:824;136:824;136:636;152:636",
 									"showVisibility": true,
 									"nameLabel": {
 										"$ref": "AAAAAAGimeQw6LLtu/A="
@@ -5899,7 +5899,7 @@
 									},
 									"name": "imposta scadenza [nuova scadenza >= giorno logico] / aggiorna scadenza",
 									"source": {
-										"$ref": "AAAAAAGigMwqj5Qioqg="
+										"$ref": "AAAAAAGigE0Z65KXrSE="
 									},
 									"target": {
 										"$ref": "AAAAAAGigMwqj5Qioqg="
