@@ -39,6 +39,7 @@ public final class AnimationHelper {
     private static final Map<Region, Timeline> ACTIVE_TIMELINES = new WeakHashMap<>();
     private static final Map<Node, Animation> ACTIVE_FEEDBACK = new WeakHashMap<>();
     private static final Map<Node, Animation> ACTIVE_FADES = new WeakHashMap<>();
+    private static final Map<Node, PauseTransition> ACTIVE_DELAYS = new WeakHashMap<>();
 
     private AnimationHelper() {
         // utility class
@@ -320,6 +321,44 @@ public final class AnimationHelper {
             active.stop();
         }
         target.setOpacity(1.0);
+    }
+
+    /**
+     * Schedules {@code action} to run on the JavaFX Application Thread after
+     * {@code delay}, restarting the timer if a previous delayed action is already
+     * pending for {@code owner}. Useful for debouncing rapid input or selection
+     * events without exposing transition objects to controllers.
+     *
+     * @param owner  node identifying the debounce slot (weakly referenced)
+     * @param delay  wait duration before invoking {@code action}
+     * @param action callback executed once the delay elapses without restarts
+     */
+    public static void restartDelayed(Node owner, Duration delay, Runnable action) {
+        Objects.requireNonNull(owner, "Owner node must not be null");
+        Objects.requireNonNull(delay, "Delay duration must not be null");
+        Objects.requireNonNull(action, "Action callback must not be null");
+
+        cancelDelayed(owner);
+        PauseTransition pause = new PauseTransition(delay);
+        pause.setOnFinished(_ -> {
+            ACTIVE_DELAYS.remove(owner, pause);
+            action.run();
+        });
+        ACTIVE_DELAYS.put(owner, pause);
+        pause.play();
+    }
+
+    /**
+     * Cancels any pending delayed callback registered for {@code owner}.
+     *
+     * @param owner node identifying the debounce slot
+     */
+    public static void cancelDelayed(Node owner) {
+        Objects.requireNonNull(owner, "Owner node must not be null");
+        PauseTransition pending = ACTIVE_DELAYS.remove(owner);
+        if (pending != null) {
+            pending.stop();
+        }
     }
 
     /**

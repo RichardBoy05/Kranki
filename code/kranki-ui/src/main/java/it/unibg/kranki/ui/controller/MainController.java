@@ -3,12 +3,8 @@ package it.unibg.kranki.ui.controller;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Path;
-import java.text.DecimalFormat;
-import java.text.DecimalFormatSymbols;
 import java.text.MessageFormat;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.time.format.FormatStyle;
 import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
 import java.util.List;
@@ -41,6 +37,7 @@ import it.unibg.kranki.core.service.WorkspaceService;
 import it.unibg.kranki.core.types.SyncStatus;
 import it.unibg.kranki.ui.helper.AnimationHelper;
 import it.unibg.kranki.ui.helper.DialogHelper;
+import it.unibg.kranki.ui.helper.FormatHelper;
 import it.unibg.kranki.ui.helper.ShortcutRegistry;
 import it.unibg.kranki.ui.navigation.Navigator;
 import it.unibg.kranki.ui.navigation.Screen;
@@ -402,66 +399,15 @@ public class MainController implements WorkspaceObserver {
      * @return formatted localized summary segment
      */
     private String formatTodayStudySegment(DailyStudySummary dailyStudy) {
-        String durationText = formatStudyDuration(dailyStudy.studyTimeTodayMillis());
+        String durationText = FormatHelper.formatStudyDuration(dailyStudy.studyTimeTodayMillis());
         String baseSummary = dailyStudy.reviewedToday() == 1 ? formatPattern("main.today_summary.one", durationText)
                 : formatPattern("main.today_summary.many", dailyStudy.reviewedToday(), durationText);
         if (dailyStudy.reviewedToday() <= 0) {
             return baseSummary;
         }
-        String avgDuration = formatAverageCardDuration(dailyStudy.studyTimeTodayMillis(), dailyStudy.reviewedToday());
+        String avgDuration = FormatHelper.formatAverageCardDuration(dailyStudy.studyTimeTodayMillis(),
+                dailyStudy.reviewedToday(), resources.getLocale());
         return baseSummary + " " + formatPattern("main.today_summary.per_card", avgDuration);
-    }
-
-    /**
-     * Formats an active daily study duration using at most two units ({@code h m}
-     * from one hour onward, {@code m s} below one hour), omitting zero trailing
-     * sub-units.
-     *
-     * @param millis total study duration in milliseconds
-     * @return formatted duration string (e.g., {@code "45s"}, {@code "9m"},
-     *         {@code "9m 45s"}, {@code "1h 25m"})
-     */
-    private String formatStudyDuration(long millis) {
-        if (millis <= 0) {
-            return "0s";
-        }
-        long totalSeconds = Math.max(1L, millis / 1_000L);
-        long hours = totalSeconds / 3_600L;
-        long minutes = (totalSeconds % 3_600L) / 60L;
-        long seconds = totalSeconds % 60L;
-
-        if (hours > 0) {
-            return minutes > 0 ? hours + "h " + minutes + "m" : hours + "h";
-        }
-        if (minutes > 0) {
-            return seconds > 0 ? minutes + "m " + seconds + "s" : minutes + "m";
-        }
-        return seconds + "s";
-    }
-
-    /**
-     * Formats the average study duration per card, showing one localized decimal
-     * below one minute and delegating to {@link #formatStudyDuration(long)} from
-     * one minute upward.
-     *
-     * @param totalMillis   total active study time in milliseconds
-     * @param reviewedCount positive count of reviewed flashcards
-     * @return compact average duration per card
-     */
-    private String formatAverageCardDuration(long totalMillis, int reviewedCount) {
-        if (totalMillis <= 0) {
-            return "0s";
-        }
-        double avgMillis = (double) totalMillis / reviewedCount;
-        long tenthsOfSeconds = Math.max(1L, Math.round((avgMillis / 1_000.0) * 10.0));
-        if (tenthsOfSeconds >= 600L) {
-            return formatStudyDuration(Math.round(avgMillis));
-        }
-        if (tenthsOfSeconds % 10L == 0L) {
-            return (tenthsOfSeconds / 10L) + "s";
-        }
-        DecimalFormat formatter = new DecimalFormat("0.0", DecimalFormatSymbols.getInstance(resources.getLocale()));
-        return formatter.format(tenthsOfSeconds / 10.0) + "s";
     }
 
     /**
@@ -962,7 +908,7 @@ public class MainController implements WorkspaceObserver {
         Label badge = new Label(text);
         badge.setMinWidth(Region.USE_PREF_SIZE);
         badge.getStyleClass().addAll("exam-badge", urgencyClass);
-        String formattedDate = examDeadline.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM));
+        String formattedDate = FormatHelper.formatDate(examDeadline, resources.getLocale());
         badge.setTooltip(new Tooltip(formatPattern("main.deck.badge.exam_tooltip", formattedDate)));
         return badge;
     }

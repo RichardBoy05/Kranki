@@ -117,6 +117,51 @@ public final class ShortcutRegistry {
     /** Resets learning progress for the current flashcard. */
     public static final KeyCombination STUDY_RESET = new KeyCodeCombination(KeyCode.R, KeyCombination.SHORTCUT_DOWN);
 
+    /**
+     * Exits the card browser back to the main workspace (or clears search first).
+     */
+    public static final KeyCombination BROWSER_EXIT = new KeyCodeCombination(KeyCode.ESCAPE);
+
+    /** Focuses and selects text in the browser search field. */
+    public static final KeyCombination BROWSER_SEARCH = new KeyCodeCombination(KeyCode.F, KeyCombination.SHORTCUT_DOWN);
+
+    /** Opens the card editor for the single selected flashcard in the browser. */
+    public static final KeyCombination BROWSER_EDIT = new KeyCodeCombination(KeyCode.E);
+
+    /** Deletes the selected flashcards in the browser. */
+    public static final KeyCombination BROWSER_DELETE = new KeyCodeCombination(KeyCode.DELETE);
+
+    /** Alternative delete shortcut (Backspace, useful on macOS keyboards). */
+    public static final KeyCombination BROWSER_DELETE_ALT = new KeyCodeCombination(KeyCode.BACK_SPACE);
+
+    /** Opens the flag selector menu for the selected flashcards in the browser. */
+    public static final KeyCombination BROWSER_FLAG = new KeyCodeCombination(KeyCode.F);
+
+    /**
+     * Buries the selected flashcards in the browser for the current logical day.
+     */
+    public static final KeyCombination BROWSER_BURY = new KeyCodeCombination(KeyCode.B, KeyCombination.SHORTCUT_DOWN);
+
+    /**
+     * Suspends the selected flashcards in the browser until manually reactivated.
+     */
+    public static final KeyCombination BROWSER_SUSPEND = new KeyCodeCombination(KeyCode.S,
+            KeyCombination.SHORTCUT_DOWN);
+
+    /** Reactivates selected suspended or buried flashcards in the browser. */
+    public static final KeyCombination BROWSER_ACTIVATE = new KeyCodeCombination(KeyCode.A,
+            KeyCombination.SHORTCUT_DOWN, KeyCombination.SHIFT_DOWN);
+
+    /**
+     * Opens the due-date override dialog for the selected flashcards in the
+     * browser.
+     */
+    public static final KeyCombination BROWSER_SET_DUE_DATE = new KeyCodeCombination(KeyCode.D,
+            KeyCombination.SHORTCUT_DOWN);
+
+    /** Resets learning progress for the selected flashcards in the browser. */
+    public static final KeyCombination BROWSER_RESET = new KeyCodeCombination(KeyCode.R, KeyCombination.SHORTCUT_DOWN);
+
     private ShortcutRegistry() {
         // utility class
     }

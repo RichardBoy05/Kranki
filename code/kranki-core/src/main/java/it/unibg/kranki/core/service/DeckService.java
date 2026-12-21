@@ -524,6 +524,19 @@ public class DeckService {
     }
 
     /**
+     * Returns the current logical study date derived from the active workspace's
+     * rollover preference and the injected {@link Clock}, keeping UI date labels
+     * aligned with domain filtering and scheduling.
+     *
+     * @return current logical {@link LocalDate}
+     */
+    public LocalDate getCurrentLogicalDate() {
+        synchronized (appSession) {
+            return currentLogicalToday(appSession.requireWorkspace());
+        }
+    }
+
+    /**
      * Temporarily buries one or more flashcards for the current logical day,
      * leaving suspended cards unchanged, saving each modified deck once, and
      * emitting a single {@link WorkspaceEventType#CARDS_CHANGED} event.
