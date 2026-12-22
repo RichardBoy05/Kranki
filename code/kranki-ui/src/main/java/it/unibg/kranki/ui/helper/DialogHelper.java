@@ -561,7 +561,7 @@ public final class DialogHelper {
 
     /**
      * Configures a non-editable {@link DatePicker} restricted to dates between
-     * tomorrow and 50 years ahead, opening the calendar popup when clicking
+     * tomorrow and 10 years ahead, opening the calendar popup when clicking
      * anywhere on the field and restoring prompt visibility when empty.
      *
      * @param picker     target date picker control
