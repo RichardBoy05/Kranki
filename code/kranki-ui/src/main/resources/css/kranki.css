@@ -1759,3 +1759,148 @@
     -fx-min-height: 20px;
     -fx-pref-height: 20px;
 }
+
+/* ==========================================================================
+ * Deck Settings modal view (portrait settings sheet, CSS toggle switches)
+ * ========================================================================== */
+
+.deck-settings-title-slot {
+    -fx-min-height: 32px;
+    -fx-pref-height: 32px;
+}
+
+.deck-settings-title-trigger {
+    -fx-cursor: hand;
+}
+
+.deck-settings-title-trigger:hover .header-brand {
+    -fx-text-fill: -color-accent-fg;
+}
+
+.deck-settings-title-btn {
+    -fx-min-width: 28px;
+    -fx-min-height: 28px;
+    -fx-pref-width: 28px;
+    -fx-pref-height: 28px;
+    -fx-padding: 4px;
+}
+
+.deck-settings-title-btn:hover .btn-icon {
+    -fx-fill: -color-accent-fg;
+}
+
+.deck-settings-name-field {
+    -fx-font-size: 14.5px;
+    -fx-font-weight: bold;
+    -fx-min-height: 32px;
+    -fx-pref-height: 32px;
+    -fx-max-height: 32px;
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+}
+
+.deck-settings-sheet {
+    -fx-border-color: -color-border-muted;
+    -fx-padding: 20px 24px;
+    -fx-effect: none;
+}
+
+.deck-settings-limit-field {
+    -fx-font-size: 13.5px;
+    -fx-min-height: 34px;
+    -fx-pref-height: 34px;
+    -fx-max-height: 34px;
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+}
+
+.deck-settings-date-picker {
+    -fx-font-size: 13.5px;
+    -fx-min-height: 34px;
+    -fx-pref-height: 34px;
+    -fx-max-height: 34px;
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+}
+
+.deck-settings-date-picker.field-error,
+.deck-settings-date-picker.field-error:focused {
+    -fx-border-color: -color-danger-emphasis;
+    -fx-border-width: 1.5px;
+    -fx-border-radius: 8px;
+}
+
+.deck-settings-limit-input:disabled,
+.deck-settings-date-picker:disabled {
+    -fx-opacity: 0.42;
+}
+
+/* --- Reusable pure CSS pill toggle switch on standard JavaFX CheckBox --- */
+
+.toggle-switch {
+    -fx-padding: 0;
+    -fx-label-padding: 0;
+    -fx-graphic-text-gap: 0;
+    -fx-cursor: hand;
+}
+
+.toggle-switch > .box {
+    -fx-background-color: -color-bg-inset;
+    -fx-border-color: -color-border-default;
+    -fx-border-width: 1px;
+    -fx-background-radius: 999px;
+    -fx-border-radius: 999px;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+    -fx-min-width: 40px;
+    -fx-pref-width: 40px;
+    -fx-max-width: 40px;
+    -fx-min-height: 22px;
+    -fx-pref-height: 22px;
+    -fx-max-height: 22px;
+    -fx-alignment: center;
+}
+
+.toggle-switch:hover > .box {
+    -fx-border-color: -color-neutral-emphasis-plus;
+}
+
+.toggle-switch:focused > .box {
+    -fx-border-color: -color-accent-fg;
+}
+
+.toggle-switch:selected > .box,
+.toggle-switch:selected:focused > .box {
+    -fx-background-color: -color-accent-emphasis;
+    -fx-border-color: -color-accent-emphasis;
+}
+
+.toggle-switch:selected:hover > .box {
+    -fx-background-color: -kranki-accent-hover;
+    -fx-border-color: -kranki-accent-hover;
+}
+
+.toggle-switch > .box > .mark {
+    -fx-shape: "M0,8 a8,8 0 1,0 16,0 a8,8 0 1,0 -16,0";
+    -fx-scale-shape: false;
+    -fx-cache-shape: false;
+    -fx-min-width: 16px;
+    -fx-pref-width: 16px;
+    -fx-max-width: 16px;
+    -fx-min-height: 16px;
+    -fx-pref-height: 16px;
+    -fx-max-height: 16px;
+    -fx-background-color: -color-fg-muted;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+    -fx-translate-x: -9px;
+}
+
+.toggle-switch:hover > .box > .mark {
+    -fx-background-color: -color-fg-default;
+}
+
+.toggle-switch:selected > .box > .mark {
+    -fx-background-color: -color-fg-emphasis;
+    -fx-translate-x: 9px;
+}

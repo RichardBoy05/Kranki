@@ -38,6 +38,7 @@ import it.unibg.kranki.core.types.CardType;
  */
 public final class Deck {
 
+    public static final int DEFAULT_DAILY_NEW_CARDS_LIMIT = 20;
     private static final int MIN_RESCHEDULED_INTERVAL_DAYS = 1;
 
     private final String id;
@@ -53,8 +54,9 @@ public final class Deck {
 
     /**
      * Creates a new empty, unarchived deck with a generated UUID, validated name,
-     * and unlimited daily new cards. Package-private so deck creation always passes
-     * through {@link Workspace} to enforce workspace-wide name uniqueness.
+     * and the default daily limit of {@value #DEFAULT_DAILY_NEW_CARDS_LIMIT} new
+     * cards. Package-private so deck creation always passes through
+     * {@link Workspace} to enforce workspace-wide name uniqueness.
      *
      * @param name deck name (must not be {@code null} or blank)
      * @param now  creation timestamp (must not be {@code null})
@@ -62,7 +64,7 @@ public final class Deck {
      * @throws NullPointerException if {@code now} is {@code null}
      */
     Deck(String name, Instant now) throws ValidationException {
-        this(UUID.randomUUID().toString(), name, now, null, null, false, null, 0, null);
+        this(UUID.randomUUID().toString(), name, now, null, null, false, DEFAULT_DAILY_NEW_CARDS_LIMIT, 0, null);
     }
 
     private Deck(String id, String name, Instant updatedAt, Instant lastSyncedAt, LocalDate examDeadline,
@@ -407,23 +409,6 @@ public final class Deck {
         }
         dueCards.addAll(newCards);
         return List.copyOf(dueCards);
-    }
-
-    /**
-     * Searches flashcards in this deck matching the given free-text query against
-     * their front or back content (case-insensitive substring match, REQ-08). A
-     * {@code null} or blank query returns all flashcards in deck order.
-     *
-     * @param query text query to match against flashcard contents (may be
-     *              {@code null} or blank)
-     * @return unmodifiable list of matching flashcards in deck order
-     */
-    public List<Flashcard> searchCards(String query) {
-        String normalizedQuery = normalizeSearchQuery(query);
-        if (normalizedQuery == null) {
-            return List.copyOf(cards.values());
-        }
-        return cards.values().stream().filter(card -> card.matchesNormalizedQuery(normalizedQuery)).toList();
     }
 
     /**

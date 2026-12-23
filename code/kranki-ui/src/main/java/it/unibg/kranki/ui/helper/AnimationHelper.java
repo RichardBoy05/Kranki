@@ -32,7 +32,7 @@ public final class AnimationHelper {
 
     private static final double ENTRANCE_OFFSET_Y = 14.0;
     private static final Duration ENTRANCE_SETTLE_DELAY = Duration.millis(60);
-    private static final Duration ENTRANCE_DURATION = Duration.millis(320);
+    private static final Duration ENTRANCE_DURATION = Duration.millis(250);
     private static final Duration FADE_REVEAL_DURATION = Duration.millis(200);
     private static final Duration EXPAND_DURATION = Duration.millis(220);
 

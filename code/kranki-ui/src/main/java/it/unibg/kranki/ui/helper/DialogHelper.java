@@ -410,14 +410,17 @@ public final class DialogHelper {
      * Displays a modal dialog to create a new deck with a required name and an
      * optional Exam Mode deadline date.
      *
-     * @param ownerRoot root node of the calling view
-     * @param bundle    active resource bundle
+     * @param ownerRoot      root node of the calling view
+     * @param bundle         active resource bundle
+     * @param referenceToday current logical date anchoring valid future deadlines
      * @return an {@link Optional} containing the entered deck name and optional
      *         exam deadline (nullable value) if confirmed, or empty if cancelled
      */
-    public static Optional<Pair<String, LocalDate>> promptNewDeck(Parent ownerRoot, ResourceBundle bundle) {
+    public static Optional<Pair<String, LocalDate>> promptNewDeck(Parent ownerRoot, ResourceBundle bundle,
+            LocalDate referenceToday) {
         Objects.requireNonNull(ownerRoot, NULL_OWNER_MSG);
         Objects.requireNonNull(bundle, NULL_BUNDLE_MSG);
+        Objects.requireNonNull(referenceToday, "Reference date must not be null");
 
         Dialog<Pair<String, LocalDate>> dialog = new Dialog<>();
         dialog.setTitle(resolveText(bundle, "main.dialog.create_deck.title"));
@@ -433,7 +436,7 @@ public final class DialogHelper {
         CheckBox examCheckBox = new CheckBox(resolveText(bundle, "main.dialog.create_deck.exam_toggle"));
         examCheckBox.getStyleClass().add("field-label");
 
-        DatePicker examDatePicker = createFutureDatePicker(bundle);
+        DatePicker examDatePicker = createFutureDatePicker(bundle, referenceToday);
         examDatePicker.disableProperty().bind(examCheckBox.selectedProperty().not());
 
         Label examHintLabel = new Label(resolveText(bundle, "main.dialog.create_deck.exam_hint"));
@@ -560,17 +563,20 @@ public final class DialogHelper {
     }
 
     /**
-     * Configures a non-editable {@link DatePicker} restricted to dates between
-     * tomorrow and 10 years ahead, opening the calendar popup when clicking
-     * anywhere on the field and restoring prompt visibility when empty.
+     * Configures a non-editable {@link DatePicker} restricted to dates between the
+     * day after {@code referenceToday} and 10 years ahead, opening the calendar
+     * popup when clicking anywhere on the field and restoring prompt visibility
+     * when empty.
      *
-     * @param picker     target date picker control
-     * @param promptText optional placeholder shown when no date is selected
+     * @param picker         target date picker control
+     * @param promptText     optional placeholder shown when no date is selected
+     * @param referenceToday current logical date anchoring the selectable range
      */
-    public static void configureFutureDatePicker(DatePicker picker, String promptText) {
+    public static void configureFutureDatePicker(DatePicker picker, String promptText, LocalDate referenceToday) {
         Objects.requireNonNull(picker, "Date picker must not be null");
-        LocalDate tomorrow = LocalDate.now().plusDays(1);
-        LocalDate maxDate = LocalDate.now().plusYears(10);
+        Objects.requireNonNull(referenceToday, "Reference date must not be null");
+        LocalDate tomorrow = referenceToday.plusDays(1);
+        LocalDate maxDate = referenceToday.plusYears(10);
 
         if (promptText != null) {
             picker.setPromptText(promptText);
@@ -603,9 +609,9 @@ public final class DialogHelper {
         });
     }
 
-    private static DatePicker createFutureDatePicker(ResourceBundle bundle) {
+    private static DatePicker createFutureDatePicker(ResourceBundle bundle, LocalDate referenceToday) {
         DatePicker picker = new DatePicker();
-        configureFutureDatePicker(picker, resolveText(bundle, "main.dialog.create_deck.exam_prompt"));
+        configureFutureDatePicker(picker, resolveText(bundle, "main.dialog.create_deck.exam_prompt"), referenceToday);
         return picker;
     }
 
