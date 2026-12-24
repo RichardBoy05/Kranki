@@ -605,7 +605,8 @@ public class MainController implements WorkspaceObserver {
      * deck creation to {@link DeckService}.
      */
     private void handleCreateDeck() {
-        Optional<Pair<String, LocalDate>> input = DialogHelper.promptNewDeck(root, resources);
+        Optional<Pair<String, LocalDate>> input = DialogHelper.promptNewDeck(root, resources,
+                deckService.getCurrentLogicalDate());
         if (input.isEmpty()) {
             return;
         }
@@ -888,7 +889,7 @@ public class MainController implements WorkspaceObserver {
      * @return styled exam badge label
      */
     private Label buildExamBadge(LocalDate examDeadline) {
-        long daysLeft = ChronoUnit.DAYS.between(LocalDate.now(), examDeadline);
+        long daysLeft = ChronoUnit.DAYS.between(deckService.getCurrentLogicalDate(), examDeadline);
         String text;
         String urgencyClass;
         if (daysLeft < 0) {

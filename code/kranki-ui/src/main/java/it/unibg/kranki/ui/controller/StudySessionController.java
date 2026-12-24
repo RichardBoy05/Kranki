@@ -669,7 +669,7 @@ public class StudySessionController implements WorkspaceObserver {
             return;
         }
 
-        long daysRemaining = ChronoUnit.DAYS.between(LocalDate.now(), deadline);
+        long daysRemaining = ChronoUnit.DAYS.between(card.logicalToday(), deadline);
         if (daysRemaining < 0) {
             examBadgeLabel.setText(resources.getString("main.deck.badge.exam_overdue"));
             examBadgeLabel.getStyleClass().add("exam-badge-urgent");

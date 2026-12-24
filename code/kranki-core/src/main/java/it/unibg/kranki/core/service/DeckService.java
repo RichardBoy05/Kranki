@@ -25,6 +25,7 @@ import it.unibg.kranki.core.dto.BrowserCardView;
 import it.unibg.kranki.core.dto.CardQuery;
 import it.unibg.kranki.core.dto.CardRef;
 import it.unibg.kranki.core.dto.CardSummary;
+import it.unibg.kranki.core.dto.DeckSettingsView;
 import it.unibg.kranki.core.dto.DeckSummary;
 import it.unibg.kranki.core.exception.ErrorCode;
 import it.unibg.kranki.core.exception.ImportExportException;
@@ -50,6 +51,7 @@ import it.unibg.kranki.core.types.CardType;
 public class DeckService {
 
     private static final Logger LOG = LogManager.getLogger(DeckService.class);
+    public static final int DEFAULT_DAILY_NEW_CARDS_LIMIT = Deck.DEFAULT_DAILY_NEW_CARDS_LIMIT;
     private static final String DECK_ID_FIELD = "Deck id";
     private static final String CARD_ID_FIELD = "Card id";
 
@@ -95,32 +97,22 @@ public class DeckService {
     }
 
     /**
-     * Returns an immutable projection of the requested deck.
+     * Returns an immutable projection of a deck's settings and daily new-card
+     * consumption evaluated on the current logical study date (REQ-19).
      *
-     * @param deckId identifier of the deck to retrieve
-     * @return immutable {@link DeckSummary} projection
+     * @param deckId identifier of the target deck
+     * @return immutable {@link DeckSettingsView} projection
      * @throws ValidationException if the deck identifier does not exist
      */
-    public DeckSummary getDeck(String deckId) throws ValidationException {
+    public DeckSettingsView getDeckSettings(String deckId) throws ValidationException {
         requireNonBlankId(deckId, DECK_ID_FIELD);
         synchronized (appSession) {
             Workspace workspace = appSession.requireWorkspace();
             Deck deck = workspace.getDeckOrThrow(deckId);
-            return toDeckSummary(deck, currentLogicalToday(workspace));
+            LocalDate logicalToday = currentLogicalToday(workspace);
+            return new DeckSettingsView(toDeckSummary(deck, logicalToday), deck.getDailyNewCardsLimit().orElse(null),
+                    deck.getNewCardsStudiedToday(logicalToday), logicalToday);
         }
-    }
-
-    /**
-     * Creates a new active deck with the given name and no exam deadline, persists
-     * it locally, and notifies workspace observers.
-     *
-     * @param name desired deck name (must be non-blank and unique,
-     *             case-insensitive)
-     * @throws ValidationException if the name is blank or already exists
-     * @throws StorageException    if persisting the deck fails
-     */
-    public void createDeck(String name) throws ValidationException, StorageException {
-        createDeck(name, null);
     }
 
     /**
@@ -244,33 +236,74 @@ public class DeckService {
     }
 
     /**
-     * Sets, updates, or clears the Exam Mode deadline of an existing deck, persists
-     * the change, and notifies workspace observers.
+     * Atomically updates a deck's name, daily new-card limit, optional Exam Mode
+     * deadline, and archive status in a single persistence operation and emits a
+     * single {@link WorkspaceEventType#DECKS_CHANGED} event if any field changed
+     * (REQ-19).
      *
-     * @param deckId       identifier of the target deck
-     * @param examDeadline new Exam Mode deadline strictly after the current logical
-     *                     date, or {@code null} to disable Exam Mode
-     * @throws ValidationException if the deck is not found or {@code examDeadline}
-     *                             is not strictly after the current logical date
-     *                             ({@link ErrorCode#DECK_INVALID_EXAM_DEADLINE})
-     * @throws StorageException    if persisting the updated deck fails
+     * <p>
+     * An existing exam deadline left unchanged is preserved even if it is today or
+     * already overdue; only a newly set or changed non-null deadline must be
+     * strictly after the current logical study date.
+     *
+     * @param deckId             identifier of the target deck
+     * @param newName            updated deck name (must be non-blank and unique,
+     *                           case-insensitive)
+     * @param dailyNewCardsLimit updated daily maximum of new flashcards, or
+     *                           {@code null} for unlimited
+     * @param examDeadline       updated Exam Mode deadline, or {@code null} to
+     *                           disable Exam Mode
+     * @param archived           desired archive status
+     * @throws ValidationException      if the deck is not found, {@code newName} is
+     *                                  blank or duplicated, or a changed non-null
+     *                                  {@code examDeadline} is not strictly after
+     *                                  the current logical date
+     * @throws StorageException         if persisting the updated deck fails (in
+     *                                  which case the deck is rolled back in
+     *                                  memory)
+     * @throws IllegalArgumentException if {@code deckId} is blank or
+     *                                  {@code dailyNewCardsLimit} is negative
      */
-    public void setExamDeadline(String deckId, LocalDate examDeadline) throws ValidationException, StorageException {
+    public void updateDeckSettings(String deckId, String newName, Integer dailyNewCardsLimit, LocalDate examDeadline,
+            boolean archived) throws ValidationException, StorageException {
         requireNonBlankId(deckId, DECK_ID_FIELD);
+        if (dailyNewCardsLimit != null && dailyNewCardsLimit < 0) {
+            throw new IllegalArgumentException(
+                    "Daily new cards limit must not be negative, got: " + dailyNewCardsLimit);
+        }
+
         String canonicalDeckId;
+        boolean modified = false;
         synchronized (appSession) {
             Workspace workspace = appSession.requireWorkspace();
             Deck deck = workspace.getDeckOrThrow(deckId);
-            Instant now = clock.instant();
-            if (examDeadline == null) {
-                deck.clearExamDeadline(now);
-            } else {
-                deck.setExamDeadline(examDeadline, currentLogicalToday(workspace), now);
-            }
-            localRepository.saveDeck(deck);
             canonicalDeckId = deck.getId();
+            LocalDate logicalToday = currentLogicalToday(workspace);
+            validateChangedExamDeadline(deck, examDeadline, logicalToday);
+
+            Deck backup = cloneDeckSnapshot(deck);
+            Instant now = clock.instant();
+            boolean committed = false;
+            try {
+                if (newName == null || !deck.getName().equals(newName.strip())) {
+                    workspace.renameDeck(canonicalDeckId, newName, now);
+                    modified = true;
+                }
+                if (applyDeckOptionChanges(deck, dailyNewCardsLimit, examDeadline, archived, logicalToday, now)) {
+                    modified = true;
+                }
+                if (!modified) {
+                    return;
+                }
+                localRepository.saveDeck(deck);
+                committed = true;
+            } finally {
+                if (!committed && modified) {
+                    restoreDeckSnapshot(workspace, backup);
+                }
+            }
         }
-        LOG.info("Set exam deadline {} on deck {}", examDeadline, canonicalDeckId);
+        LOG.info("Updated settings for deck {}", canonicalDeckId);
         notifier.notifyObservers(WorkspaceEventType.DECKS_CHANGED, canonicalDeckId);
     }
 
@@ -685,6 +718,71 @@ public class DeckService {
     }
 
     /**
+     * Validates an exam deadline only when it differs from the deck's persisted
+     * deadline, preserving unchanged today/overdue deadlines.
+     *
+     * @param deck         target deck instance
+     * @param examDeadline requested deadline (may be {@code null})
+     * @param logicalToday current logical study date
+     * @throws ValidationException if a changed non-null deadline is not strictly
+     *                             after {@code logicalToday}
+     */
+    private static void validateChangedExamDeadline(Deck deck, LocalDate examDeadline, LocalDate logicalToday)
+            throws ValidationException {
+        LocalDate currentDeadline = deck.getExamDeadline().orElse(null);
+        if (!Objects.equals(examDeadline, currentDeadline) && examDeadline != null
+                && !examDeadline.isAfter(logicalToday)) {
+            throw new ValidationException(ErrorCode.DECK_INVALID_EXAM_DEADLINE,
+                    "Exam deadline must be strictly after the current logical date");
+        }
+    }
+
+    /**
+     * Applies only the deck settings that differ from the current deck state.
+     *
+     * @param deck               target deck instance
+     * @param dailyNewCardsLimit desired daily new-card limit (nullable for
+     *                           unlimited)
+     * @param examDeadline       desired Exam Mode deadline (nullable to disable)
+     * @param archived           desired archive status
+     * @param logicalToday       current logical study date
+     * @param now                operation timestamp
+     * @return {@code true} if at least one setting changed
+     * @throws ValidationException if deadline validation fails unexpectedly
+     */
+    private static boolean applyDeckOptionChanges(Deck deck, Integer dailyNewCardsLimit, LocalDate examDeadline,
+            boolean archived, LocalDate logicalToday, Instant now) throws ValidationException {
+        boolean changed = false;
+        Integer currentLimit = deck.getDailyNewCardsLimit().orElse(null);
+        if (!Objects.equals(currentLimit, dailyNewCardsLimit)) {
+            if (dailyNewCardsLimit == null) {
+                deck.clearDailyNewCardsLimit(now);
+            } else {
+                deck.setDailyNewCardsLimit(dailyNewCardsLimit, now);
+            }
+            changed = true;
+        }
+        LocalDate currentDeadline = deck.getExamDeadline().orElse(null);
+        if (!Objects.equals(currentDeadline, examDeadline)) {
+            if (examDeadline == null) {
+                deck.clearExamDeadline(now);
+            } else {
+                deck.setExamDeadline(examDeadline, logicalToday, now);
+            }
+            changed = true;
+        }
+        if (deck.isArchived() != archived) {
+            if (archived) {
+                deck.archive(now);
+            } else {
+                deck.unarchive(now);
+            }
+            changed = true;
+        }
+        return changed;
+    }
+
+    /**
      * Builds a clean copy of {@code source} suitable for sharing via local export,
      * regenerating UUIDs and resetting scheduling, archive, and sync metadata.
      *
@@ -695,8 +793,8 @@ public class DeckService {
      */
     private static Deck buildShareableCopy(Deck source, Instant now) throws ValidationException {
         List<Flashcard> cleanedCards = remapCards(source.getCards(), true);
-        return Deck.restore(UUID.randomUUID().toString(), source.getName(), cleanedCards, now, null, null, false, null,
-                0, null);
+        return Deck.restore(UUID.randomUUID().toString(), source.getName(), cleanedCards, now, null, null, false,
+                Deck.DEFAULT_DAILY_NEW_CARDS_LIMIT, 0, null);
     }
 
     /**

@@ -551,8 +551,8 @@ public class StudyService {
     private static StudyCardView toStudyCardView(Deck deck, Flashcard card, StudySession session) {
         Map<ReviewRating, Duration> previews = toDurationPreviews(session.previewIntervals());
         return new StudyCardView(card.getId(), deck.getId(), deck.getName(), deck.getExamDeadline().orElse(null),
-                card.getFront(), card.getBack(), card.getFlag(), card.isNew(), session.getRemainingNewCount(),
-                session.getRemainingDueCount(), previews);
+                session.getLogicalToday(), card.getFront(), card.getBack(), card.getFlag(), card.isNew(),
+                session.getRemainingNewCount(), session.getRemainingDueCount(), previews);
     }
 
     private static Map<ReviewRating, Duration> toDurationPreviews(Map<ReviewRating, IntervalPreview> previews) {

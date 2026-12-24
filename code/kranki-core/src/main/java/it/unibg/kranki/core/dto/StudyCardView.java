@@ -17,6 +17,7 @@ import it.unibg.kranki.core.types.ReviewRating;
  * @param deckName          display name of the owning deck
  * @param examDeadline      optional Exam Mode deadline date, or {@code null} if
  *                          inactive
+ * @param logicalToday      logical study date active for the session
  * @param question          raw Markdown/LaTeX content shown as the question
  *                          side
  * @param answer            raw Markdown/LaTeX content shown as the answer side
@@ -32,9 +33,9 @@ import it.unibg.kranki.core.types.ReviewRating;
  * @param intervalPreviews  immutable mapping from each {@link ReviewRating} to
  *                          its projected next review interval
  */
-public record StudyCardView(String cardId, String deckId, String deckName, LocalDate examDeadline, String question,
-        String answer, CardFlag flag, boolean newCard, int remainingNewCount, int remainingDueCount,
-        Map<ReviewRating, Duration> intervalPreviews) {
+public record StudyCardView(String cardId, String deckId, String deckName, LocalDate examDeadline,
+        LocalDate logicalToday, String question, String answer, CardFlag flag, boolean newCard, int remainingNewCount,
+        int remainingDueCount, Map<ReviewRating, Duration> intervalPreviews) {
 
     /**
      * Validates and normalizes study card projection invariants upon construction.
@@ -52,6 +53,7 @@ public record StudyCardView(String cardId, String deckId, String deckName, Local
         if (deckName.isBlank()) {
             throw new IllegalArgumentException("Deck name must not be blank");
         }
+        Objects.requireNonNull(logicalToday, "Logical today must not be null");
         Objects.requireNonNull(question, "Question content must not be null");
         answer = answer == null ? "" : answer;
         Objects.requireNonNull(flag, "Card flag must not be null");
