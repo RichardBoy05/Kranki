@@ -56,7 +56,9 @@ public final class JsonCodec {
             cardMap.put(card.getId(), toCardPayload(card));
         }
         DeckPayload payload = new DeckPayload(deck.getId(), deck.getName(), deck.getUpdatedAt(),
-                deck.getLastSyncedAt().orElse(null), deck.getExamDeadline().orElse(null), cardMap);
+                deck.getLastSyncedAt().orElse(null), deck.getExamDeadline().orElse(null), deck.isArchived(),
+                deck.getDailyNewCardsLimit().orElse(null), deck.getPersistedNewCardsStudiedToday(),
+                deck.getNewCardsCounterDate().orElse(null), cardMap);
         return GSON.toJson(payload);
     }
 
@@ -76,7 +78,8 @@ public final class JsonCodec {
         }
         try {
             return Deck.restore(payload.id(), payload.name(), cards, payload.updatedAt(), payload.lastSyncedAt(),
-                    payload.examDeadline());
+                    payload.examDeadline(), payload.archived(), payload.dailyNewCardsLimit(),
+                    payload.newCardsStudiedToday(), payload.newCardsCounterDate());
         } catch (ValidationException | NullPointerException e) {
             throw new IllegalArgumentException("Invalid deck data in JSON", e);
         }
