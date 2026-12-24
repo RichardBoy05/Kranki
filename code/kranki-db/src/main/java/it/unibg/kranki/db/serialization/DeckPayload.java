@@ -10,6 +10,7 @@ import java.util.Map;
  * JSON serialization schema for {@link it.unibg.kranki.core.model.Deck}.
  */
 record DeckPayload(String id, String name, Instant updatedAt, Instant lastSyncedAt, LocalDate examDeadline,
+        boolean archived, Integer dailyNewCardsLimit, int newCardsStudiedToday, LocalDate newCardsCounterDate,
         Map<String, CardPayload> cards) {
 
     DeckPayload {

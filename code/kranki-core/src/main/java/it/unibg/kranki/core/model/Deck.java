@@ -85,34 +85,6 @@ public final class Deck {
     }
 
     /**
-     * Reconstructs a persisted {@link Deck} from legacy storage metadata using
-     * default REQ-19 settings (unarchived, unlimited daily new cards, zero new
-     * cards studied today).
-     *
-     * @param id           persisted deck UUID (must not be {@code null} or blank)
-     * @param name         persisted deck name (must not be {@code null} or blank)
-     * @param cards        persisted flashcards belonging to this deck (may be
-     *                     {@code null} or empty)
-     * @param updatedAt    persisted last-modification timestamp (must not be
-     *                     {@code null})
-     * @param lastSyncedAt persisted last remote-sync timestamp (may be
-     *                     {@code null})
-     * @param examDeadline persisted exam-mode deadline (may be {@code null}, and
-     *                     may be in the past if already elapsed since last save)
-     * @return the restored {@link Deck}
-     * @throws ValidationException      if {@code name} is invalid
-     * @throws IllegalArgumentException if {@code id} is blank or duplicate card IDs
-     *                                  are present
-     * @throws NullPointerException     if {@code updatedAt} is {@code null} or
-     *                                  {@code cards} contains {@code null} or a
-     *                                  card has {@code null} id
-     */
-    public static Deck restore(String id, String name, Collection<Flashcard> cards, Instant updatedAt,
-            Instant lastSyncedAt, LocalDate examDeadline) throws ValidationException {
-        return restore(id, name, cards, updatedAt, lastSyncedAt, examDeadline, false, null, 0, null);
-    }
-
-    /**
      * Reconstructs a persisted {@link Deck} from storage preserving its identifier,
      * cards, timestamps, optional exam deadline, archive state, and daily new-card
      * limit metadata.
