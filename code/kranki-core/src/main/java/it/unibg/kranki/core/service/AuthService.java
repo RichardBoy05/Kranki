@@ -10,6 +10,7 @@ import it.unibg.kranki.core.exception.AuthException;
 import it.unibg.kranki.core.exception.ErrorCode;
 import it.unibg.kranki.core.exception.StorageException;
 import it.unibg.kranki.core.exception.ValidationException;
+import it.unibg.kranki.core.model.StudyStats;
 import it.unibg.kranki.core.model.Workspace;
 import it.unibg.kranki.core.port.AuthGateway;
 import it.unibg.kranki.core.port.LocalRepository;
@@ -17,8 +18,8 @@ import it.unibg.kranki.core.port.LocalRepository;
 /**
  * Application service coordinating user registration, login, session
  * restoration, and logout, enforcing input validation before delegating to
- * {@link AuthGateway} and loading the user's {@link Workspace} into
- * {@link AppSession}.
+ * {@link AuthGateway} and loading the user's {@link Workspace} and
+ * {@link StudyStats} into {@link AppSession}.
  */
 public class AuthService {
 
@@ -33,11 +34,12 @@ public class AuthService {
      * Creates an authentication service backed by the given {@link AppSession},
      * {@link AuthGateway}, and {@link LocalRepository}.
      *
-     * @param appSession      shared session holder storing the authenticated user
-     *                        and active workspace
+     * @param appSession      shared session holder storing the authenticated user,
+     *                        active workspace, and study statistics
      * @param authGateway     port implementation handling persistence and remote
      *                        authentication
      * @param localRepository port implementation loading the user's local workspace
+     *                        and study statistics
      */
     public AuthService(AppSession appSession, AuthGateway authGateway, LocalRepository localRepository) {
         this.appSession = Objects.requireNonNull(appSession, "appSession must not be null");
@@ -47,14 +49,14 @@ public class AuthService {
 
     /**
      * Validates credentials, registers a new user account, loads the local
-     * workspace, and activates the session.
+     * workspace and study statistics, and activates the session.
      *
      * @param email    user email address
      * @param password chosen password (at least 6 characters)
      * @throws ValidationException if email or password fails domain validation
      *                             rules
      * @throws AuthException       if registration fails at the authentication
-     *                             provider or loading local workspace data fails
+     *                             provider or loading local data fails
      */
     public synchronized void register(String email, String password) throws ValidationException, AuthException {
         String normalizedEmail = validateAndNormalizeEmail(email);
@@ -66,14 +68,14 @@ public class AuthService {
 
     /**
      * Validates credentials, authenticates an existing user, loads the local
-     * workspace, and activates the session.
+     * workspace and study statistics, and activates the session.
      *
      * @param email    user email address
      * @param password user password
      * @throws ValidationException if email or password is blank or email format is
      *                             invalid
      * @throws AuthException       if authentication fails at the authentication
-     *                             provider or loading local workspace data fails
+     *                             provider or loading local data fails
      */
     public synchronized void login(String email, String password) throws ValidationException, AuthException {
         String normalizedEmail = validateAndNormalizeEmail(email);
@@ -85,8 +87,9 @@ public class AuthService {
 
     /**
      * Attempts to restore a previously persisted session at application startup and
-     * load its local workspace. If loading local workspace data fails, the failure
-     * is logged and the auto-login session is cleared without blocking startup.
+     * load its local workspace and study statistics. If loading local data fails,
+     * the failure is logged and the auto-login session is cleared without blocking
+     * startup.
      *
      * @return an {@link Optional} with the authenticated user's email if restored,
      *         or {@link Optional#empty()} otherwise
@@ -99,10 +102,11 @@ public class AuthService {
         }
         try {
             Workspace workspace = localRepository.loadWorkspace();
-            appSession.open(restoredEmail.get(), workspace);
+            StudyStats studyStats = localRepository.loadStudyStats();
+            appSession.open(restoredEmail.get(), workspace, studyStats);
             return restoredEmail;
         } catch (StorageException e) {
-            LOG.error("Failed to load local workspace during session restore; clearing restored session", e);
+            LOG.error("Failed to load local workspace or study statistics during session restore; clearing session", e);
             clearSessionState();
             return Optional.empty();
         }
@@ -136,20 +140,21 @@ public class AuthService {
     }
 
     /**
-     * Loads the active user's workspace from local storage and opens
-     * {@link AppSession}, rolling back authentication state if storage reading
-     * fails.
+     * Loads the active user's workspace and study statistics from local storage and
+     * opens {@link AppSession}, rolling back authentication state if storage
+     * reading fails.
      *
      * @param email authenticated user's normalized email
-     * @throws AuthException wrapping the underlying {@link ErrorCode} if local
-     *                       workspace loading fails
+     * @throws AuthException wrapping the underlying {@link ErrorCode} if local data
+     *                       loading fails
      */
     private void activateWorkspaceSession(String email) throws AuthException {
         try {
             Workspace workspace = localRepository.loadWorkspace();
-            appSession.open(email, workspace);
+            StudyStats studyStats = localRepository.loadStudyStats();
+            appSession.open(email, workspace, studyStats);
         } catch (StorageException e) {
-            LOG.error("Failed to load local workspace after authentication", e);
+            LOG.error("Failed to load local workspace or study statistics after authentication", e);
             clearSessionState();
             throw new AuthException(e.getErrorCode(), "Failed to load local workspace", e);
         }
