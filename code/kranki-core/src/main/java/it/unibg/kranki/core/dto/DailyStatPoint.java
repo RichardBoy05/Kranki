@@ -33,6 +33,9 @@ public record DailyStatPoint(LocalDate date, int againCount, int hardCount, int 
             throw new IllegalArgumentException("studyTimeMillis must not be negative, got: " + studyTimeMillis);
         }
         long total = (long) againCount + hardCount + goodCount + easyCount;
+        if (total > Integer.MAX_VALUE) {
+            throw new IllegalArgumentException("Total daily reviews exceed Integer.MAX_VALUE: " + total);
+        }
         if (streakQualified && total == 0L) {
             throw new IllegalArgumentException("A day with zero reviews cannot qualify for a streak");
         }

@@ -49,6 +49,12 @@ public record StatsOverview(DailyStudySummary today, GamificationSummary gamific
         }
         requireNonNegative(activeStudyDays, "activeStudyDays");
         ratingDistribution = validateRatingDistribution(ratingDistribution);
+        long ratingSum = (long) ratingDistribution.get(ReviewRating.AGAIN) + ratingDistribution.get(ReviewRating.HARD)
+                + ratingDistribution.get(ReviewRating.GOOD) + ratingDistribution.get(ReviewRating.EASY);
+        if (totalReviews != ratingSum) {
+            throw new IllegalArgumentException(
+                    "totalReviews (" + totalReviews + ") must equal ratingDistribution sum (" + ratingSum + ")");
+        }
         dailyHistory = dailyHistory == null ? List.of() : List.copyOf(dailyHistory);
         Objects.requireNonNull(collection, "Collection stats snapshot must not be null");
         volumeMilestoneThresholds = validateThresholds(volumeMilestoneThresholds, "volumeMilestoneThresholds");
@@ -117,7 +123,7 @@ public record StatsOverview(DailyStudySummary today, GamificationSummary gamific
 
     /**
      * Validates that a milestone threshold list is non-null, non-empty, and
-     * contains only positive integers, returning an immutable copy.
+     * contains strictly ascending positive integers, returning an immutable copy.
      *
      * @param thresholds candidate threshold list
      * @param fieldName  descriptive field name for error messages
@@ -129,10 +135,13 @@ public record StatsOverview(DailyStudySummary today, GamificationSummary gamific
             throw new IllegalArgumentException(fieldName + " must not be empty");
         }
         List<Integer> copy = List.copyOf(thresholds);
+        int previous = 0;
         for (int threshold : copy) {
-            if (threshold <= 0) {
-                throw new IllegalArgumentException(fieldName + " entries must be positive, got: " + threshold);
+            if (threshold <= previous) {
+                throw new IllegalArgumentException(
+                        fieldName + " entries must be positive and strictly ascending, got: " + threshold);
             }
+            previous = threshold;
         }
         return copy;
     }
