@@ -38,6 +38,9 @@ public record DailyStats(int againCount, int hardCount, int goodCount, int easyC
             throw new IllegalArgumentException("studyTimeMillis must not be negative, got: " + studyTimeMillis);
         }
         long total = (long) againCount + hardCount + goodCount + easyCount;
+        if (total > Integer.MAX_VALUE) {
+            throw new IllegalArgumentException("Total daily reviews exceed Integer.MAX_VALUE: " + total);
+        }
         if (streakQualified && total == 0L) {
             throw new IllegalArgumentException("A day with zero reviews cannot qualify for a streak");
         }
@@ -111,6 +114,8 @@ public record DailyStats(int againCount, int hardCount, int goodCount, int easyC
      *                        review
      * @return updated immutable {@link DailyStats}
      * @throws IllegalArgumentException if {@code elapsedMillis} is negative
+     * @throws ArithmeticException      if incrementing counters or accumulating
+     *                                  study time overflows
      * @throws NullPointerException     if {@code rating} is {@code null}
      */
     public DailyStats recordReview(ReviewRating rating, long elapsedMillis, boolean streakQualified) {
@@ -118,12 +123,16 @@ public record DailyStats(int againCount, int hardCount, int goodCount, int easyC
         if (elapsedMillis < 0L) {
             throw new IllegalArgumentException("elapsedMillis must not be negative, got: " + elapsedMillis);
         }
-        long nextTime = studyTimeMillis + elapsedMillis;
+        long nextTime = Math.addExact(studyTimeMillis, elapsedMillis);
         return switch (rating) {
-        case AGAIN -> new DailyStats(againCount + 1, hardCount, goodCount, easyCount, nextTime, streakQualified);
-        case HARD -> new DailyStats(againCount, hardCount + 1, goodCount, easyCount, nextTime, streakQualified);
-        case GOOD -> new DailyStats(againCount, hardCount, goodCount + 1, easyCount, nextTime, streakQualified);
-        case EASY -> new DailyStats(againCount, hardCount, goodCount, easyCount + 1, nextTime, streakQualified);
+        case AGAIN ->
+            new DailyStats(Math.incrementExact(againCount), hardCount, goodCount, easyCount, nextTime, streakQualified);
+        case HARD ->
+            new DailyStats(againCount, Math.incrementExact(hardCount), goodCount, easyCount, nextTime, streakQualified);
+        case GOOD ->
+            new DailyStats(againCount, hardCount, Math.incrementExact(goodCount), easyCount, nextTime, streakQualified);
+        case EASY ->
+            new DailyStats(againCount, hardCount, goodCount, Math.incrementExact(easyCount), nextTime, streakQualified);
         };
     }
 
