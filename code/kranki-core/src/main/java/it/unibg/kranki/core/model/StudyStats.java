@@ -85,7 +85,10 @@ public final class StudyStats {
      * @param streakQualified whether daily streak criteria are satisfied after this
      *                        review
      * @return updated immutable {@link DailyStats} for {@code logicalDate}
-     * @throws IllegalArgumentException if {@code elapsedMillis} is negative
+     * @throws IllegalArgumentException if {@code elapsedMillis} is negative or the
+     *                                  updated daily total exceeds
+     *                                  {@link Integer#MAX_VALUE}
+     * @throws ArithmeticException      if any daily counter or duration overflows
      * @throws NullPointerException     if {@code logicalDate} or {@code rating} is
      *                                  {@code null}
      */
@@ -139,7 +142,10 @@ public final class StudyStats {
      * @param streakQualified whether daily streak criteria are satisfied after this
      *                        review
      * @return unmodifiable chronologically ordered monthly partition preview
-     * @throws IllegalArgumentException if {@code elapsedMillis} is negative
+     * @throws IllegalArgumentException if {@code elapsedMillis} is negative or the
+     *                                  updated daily total exceeds
+     *                                  {@link Integer#MAX_VALUE}
+     * @throws ArithmeticException      if any daily counter or duration overflows
      * @throws NullPointerException     if {@code logicalDate} or {@code rating} is
      *                                  {@code null}
      */
@@ -178,8 +184,9 @@ public final class StudyStats {
     }
 
     /**
-     * Merges a monthly partition retrieved from remote storage into this aggregate
-     * using {@link DailyStats#merge(DailyStats)}.
+     * Atomically validates and merges a monthly partition retrieved from remote
+     * storage into this aggregate using {@link DailyStats#merge(DailyStats)}. If
+     * any entry is invalid, no in-memory state is modified.
      *
      * @param month         target partition month (must not be {@code null})
      * @param remoteEntries remote daily records belonging to {@code month} (must
@@ -187,22 +194,18 @@ public final class StudyStats {
      * @return {@code true} if merging altered local statistics for {@code month},
      *         {@code false} if local state already contained all remote data
      * @throws IllegalArgumentException if any date key does not belong to
-     *                                  {@code month}
+     *                                  {@code month} or merged totals exceed
+     *                                  {@link Integer#MAX_VALUE}
      * @throws NullPointerException     if {@code month}, {@code remoteEntries}, or
      *                                  any key/value is {@code null}
      */
     public boolean mergePartition(YearMonth month, Map<LocalDate, DailyStats> remoteEntries) {
         Objects.requireNonNull(month, MONTH_NOT_NULL_MSG);
         Objects.requireNonNull(remoteEntries, "remoteEntries must not be null");
+        Map<LocalDate, DailyStats> validated = validateRemotePartition(month, remoteEntries);
         boolean changed = false;
-        for (Map.Entry<LocalDate, DailyStats> entry : remoteEntries.entrySet()) {
-            LocalDate date = Objects.requireNonNull(entry.getKey(), "Stats date must not be null");
-            DailyStats remoteStats = Objects.requireNonNull(entry.getValue(),
-                    "Remote daily stats must not be null for date: " + date);
-            if (!YearMonth.from(date).equals(month)) {
-                throw new IllegalArgumentException("Date " + date + " does not belong to partition " + month);
-            }
-            if (!remoteStats.isEmpty() && mergeSingleDay(date, remoteStats)) {
+        for (Map.Entry<LocalDate, DailyStats> entry : validated.entrySet()) {
+            if (mergeSingleDay(entry.getKey(), entry.getValue())) {
                 changed = true;
             }
         }
@@ -329,11 +332,13 @@ public final class StudyStats {
      * recorded days.
      *
      * @return total review count ({@code >= 0})
+     * @throws ArithmeticException if the cumulative review count overflows
+     *                             {@code int}
      */
     public int getTotalReviews() {
         int total = 0;
         for (DailyStats stats : dailyStats.values()) {
-            total += stats.totalReviews();
+            total = Math.addExact(total, stats.totalReviews());
         }
         return total;
     }
@@ -343,11 +348,12 @@ public final class StudyStats {
      * recorded days.
      *
      * @return total active study time in milliseconds ({@code >= 0})
+     * @throws ArithmeticException if the cumulative duration overflows {@code long}
      */
     public long getTotalStudyTimeMillis() {
         long total = 0L;
         for (DailyStats stats : dailyStats.values()) {
-            total += stats.studyTimeMillis();
+            total = Math.addExact(total, stats.studyTimeMillis());
         }
         return total;
     }
@@ -373,6 +379,7 @@ public final class StudyStats {
      * recorded days.
      *
      * @return unmodifiable map containing all four {@link ReviewRating} keys
+     * @throws ArithmeticException if any rating subtotal overflows {@code int}
      */
     public Map<ReviewRating, Integer> getRatingTotals() {
         Map<ReviewRating, Integer> totals = new EnumMap<>(ReviewRating.class);
@@ -381,7 +388,7 @@ public final class StudyStats {
         }
         for (DailyStats stats : dailyStats.values()) {
             for (ReviewRating rating : ReviewRating.values()) {
-                totals.put(rating, totals.get(rating) + stats.countFor(rating));
+                totals.put(rating, Math.addExact(totals.get(rating), stats.countFor(rating)));
             }
         }
         return Collections.unmodifiableMap(totals);
@@ -452,6 +459,31 @@ public final class StudyStats {
             cursor = cursor.minusDays(1);
         }
         return streak;
+    }
+
+    /**
+     * Validates all entries in a remote partition upfront before mutating
+     * {@link #dailyStats}, preserving failure atomicity.
+     *
+     * @param month         expected partition month
+     * @param remoteEntries raw remote entries to validate
+     * @return ordered map of valid non-empty remote daily records
+     */
+    private static Map<LocalDate, DailyStats> validateRemotePartition(YearMonth month,
+            Map<LocalDate, DailyStats> remoteEntries) {
+        Map<LocalDate, DailyStats> validated = new TreeMap<>();
+        for (Map.Entry<LocalDate, DailyStats> entry : remoteEntries.entrySet()) {
+            LocalDate date = Objects.requireNonNull(entry.getKey(), "Stats date must not be null");
+            DailyStats remoteStats = Objects.requireNonNull(entry.getValue(),
+                    "Remote daily stats must not be null for date: " + date);
+            if (!YearMonth.from(date).equals(month)) {
+                throw new IllegalArgumentException("Date " + date + " does not belong to partition " + month);
+            }
+            if (!remoteStats.isEmpty()) {
+                validated.put(date, remoteStats);
+            }
+        }
+        return validated;
     }
 
     /**
