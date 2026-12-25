@@ -54,7 +54,7 @@ public class StudyService {
      * Technical upper bound (10,000 logical days) for manual due-date overrides,
      * keeping scheduled dates well within standard four-digit years.
      */
-    public static final int MAX_DUE_DATE_OFFSET_DAYS = 10_000;
+    public static final int MAX_DUE_DATE_OFFSET_DAYS = Flashcard.MAX_DUE_DATE_OFFSET_DAYS;
 
     private static final Logger LOG = LogManager.getLogger(StudyService.class);
 
@@ -221,13 +221,9 @@ public class StudyService {
      */
     public void revealAnswer() {
         synchronized (appSession) {
-            Workspace workspace = appSession.requireWorkspace();
-            if (activeSession == null || !appSession.isActiveWorkspace(activeSessionWorkspace)) {
-                clearActiveSession(false);
+            appSession.requireWorkspace();
+            if (findLiveSessionDeck().isEmpty()) {
                 throw new IllegalStateException("No active study session");
-            }
-            if (!Objects.equals(activeSessionWorkspace, workspace)) {
-                throw new IllegalStateException("Active study session does not match current workspace");
             }
             activeSession.revealBack();
         }
@@ -253,6 +249,11 @@ public class StudyService {
             StudyStats studyStats = appSession.requireStudyStats();
             outcome = ctx.session().rate(rating);
             localRepository.saveDeck(ctx.deck());
+            reviewedInSession = ctx.session().getReviewedCount();
+            if (outcome.sessionCompleted()) {
+                lastSessionReviewedCount = reviewedInSession;
+                lastSessionWorkspace = ctx.workspace();
+            }
 
             LocalDate statsDate = ctx.session().getLogicalToday();
             boolean streakQualified = ctx.workspace().countActiveDueCards(statsDate) == 0;
@@ -260,12 +261,6 @@ public class StudyService {
                     outcome.elapsedMillis(), streakQualified);
             localRepository.saveStatsPartition(YearMonth.from(statsDate), nextPartition);
             studyStats.recordReview(statsDate, rating, outcome.elapsedMillis(), streakQualified);
-
-            reviewedInSession = ctx.session().getReviewedCount();
-            if (outcome.sessionCompleted()) {
-                lastSessionReviewedCount = reviewedInSession;
-                lastSessionWorkspace = ctx.workspace();
-            }
         }
         LOG.info("Rated card {} as {} in {} ms (session reviewed={})", outcome.cardId(), rating,
                 outcome.elapsedMillis(), reviewedInSession);
@@ -298,20 +293,25 @@ public class StudyService {
      * @throws IllegalStateException if no active card is currently queued
      */
     public void buryCurrentCard() throws ValidationException, StorageException {
-        String buriedCardId;
-        String deckId;
-        synchronized (appSession) {
-            ActiveContext ctx = requireActiveContext();
-            buriedCardId = ctx.cardId();
-            deckId = ctx.deck().getId();
-            LocalDate sessionToday = ctx.session().getLogicalToday();
-            ctx.deck().buryCard(buriedCardId, sessionToday, clock.instant());
-            localRepository.saveDeck(ctx.deck());
-            reconcileTodayStreak(ctx.workspace(), appSession.requireStudyStats(), sessionToday);
-            ctx.session().removeCurrentCardFromQueue();
+        String buriedCardId = null;
+        String deckId = null;
+        boolean deckSaved = false;
+        try {
+            synchronized (appSession) {
+                ActiveContext ctx = requireActiveContext();
+                buriedCardId = ctx.cardId();
+                deckId = ctx.deck().getId();
+                LocalDate sessionToday = ctx.session().getLogicalToday();
+                ctx.deck().buryCard(buriedCardId, sessionToday, clock.instant());
+                localRepository.saveDeck(ctx.deck());
+                deckSaved = true;
+                ctx.session().removeCurrentCardFromQueue();
+                reconcileTodayStreak(ctx.workspace(), appSession.requireStudyStats(), sessionToday);
+            }
+        } finally {
+            notifyCardsChangedIfSaved(deckSaved, deckId);
         }
         LOG.info("Buried card {} in deck {}", buriedCardId, deckId);
-        notifier.notifyObservers(WorkspaceEventType.CARDS_CHANGED, deckId);
     }
 
     /**
@@ -324,19 +324,24 @@ public class StudyService {
      * @throws IllegalStateException if no active card is currently queued
      */
     public void suspendCurrentCard() throws ValidationException, StorageException {
-        String suspendedCardId;
-        String deckId;
-        synchronized (appSession) {
-            ActiveContext ctx = requireActiveContext();
-            suspendedCardId = ctx.cardId();
-            deckId = ctx.deck().getId();
-            ctx.deck().suspendCard(suspendedCardId, clock.instant());
-            localRepository.saveDeck(ctx.deck());
-            reconcileTodayStreak(ctx.workspace(), appSession.requireStudyStats(), ctx.session().getLogicalToday());
-            ctx.session().removeCurrentCardFromQueue();
+        String suspendedCardId = null;
+        String deckId = null;
+        boolean deckSaved = false;
+        try {
+            synchronized (appSession) {
+                ActiveContext ctx = requireActiveContext();
+                suspendedCardId = ctx.cardId();
+                deckId = ctx.deck().getId();
+                ctx.deck().suspendCard(suspendedCardId, clock.instant());
+                localRepository.saveDeck(ctx.deck());
+                deckSaved = true;
+                ctx.session().removeCurrentCardFromQueue();
+                reconcileTodayStreak(ctx.workspace(), appSession.requireStudyStats(), ctx.session().getLogicalToday());
+            }
+        } finally {
+            notifyCardsChangedIfSaved(deckSaved, deckId);
         }
         LOG.info("Suspended card {} in deck {}", suspendedCardId, deckId);
-        notifier.notifyObservers(WorkspaceEventType.CARDS_CHANGED, deckId);
     }
 
     /**
@@ -383,27 +388,32 @@ public class StudyService {
             throw new ValidationException(ErrorCode.CARD_INVALID_DUE_DATE,
                     "Due date offset must be between 0 and " + MAX_DUE_DATE_OFFSET_DAYS + " days");
         }
-        String cardId;
-        String deckId;
-        LocalDate targetDate;
-        synchronized (appSession) {
-            ActiveContext ctx = requireActiveContext();
-            cardId = ctx.cardId();
-            deckId = ctx.deck().getId();
-            LocalDate sessionToday = ctx.session().getLogicalToday();
-            targetDate = sessionToday.plusDays(daysFromToday);
-            ctx.deck().setCardDueDate(cardId, targetDate, sessionToday, clock.instant());
-            localRepository.saveDeck(ctx.deck());
-            reconcileTodayStreak(ctx.workspace(), appSession.requireStudyStats(), sessionToday);
-            if (daysFromToday > 0) {
-                ctx.session().removeCurrentCardFromQueue();
-            } else {
-                ctx.session().restartCurrentCard();
+        String cardId = null;
+        String deckId = null;
+        LocalDate targetDate = null;
+        boolean deckSaved = false;
+        try {
+            synchronized (appSession) {
+                ActiveContext ctx = requireActiveContext();
+                cardId = ctx.cardId();
+                deckId = ctx.deck().getId();
+                LocalDate sessionToday = ctx.session().getLogicalToday();
+                targetDate = sessionToday.plusDays(daysFromToday);
+                ctx.deck().setCardDueDate(cardId, targetDate, sessionToday, clock.instant());
+                localRepository.saveDeck(ctx.deck());
+                deckSaved = true;
+                if (daysFromToday > 0) {
+                    ctx.session().removeCurrentCardFromQueue();
+                } else {
+                    ctx.session().restartCurrentCard();
+                }
+                reconcileTodayStreak(ctx.workspace(), appSession.requireStudyStats(), sessionToday);
             }
+        } finally {
+            notifyCardsChangedIfSaved(deckSaved, deckId);
         }
         LOG.info("Set due date {} (+{} logical day(s)) on card {} in deck {}", targetDate, daysFromToday, cardId,
                 deckId);
-        notifier.notifyObservers(WorkspaceEventType.CARDS_CHANGED, deckId);
     }
 
     /**
@@ -417,19 +427,24 @@ public class StudyService {
      * @throws IllegalStateException if no active card is currently queued
      */
     public void resetCurrentCard() throws ValidationException, StorageException {
-        String cardId;
-        String deckId;
-        synchronized (appSession) {
-            ActiveContext ctx = requireActiveContext();
-            cardId = ctx.cardId();
-            deckId = ctx.deck().getId();
-            ctx.deck().resetCard(cardId, clock.instant());
-            localRepository.saveDeck(ctx.deck());
-            reconcileTodayStreak(ctx.workspace(), appSession.requireStudyStats(), ctx.session().getLogicalToday());
-            ctx.session().restartCurrentCard();
+        String cardId = null;
+        String deckId = null;
+        boolean deckSaved = false;
+        try {
+            synchronized (appSession) {
+                ActiveContext ctx = requireActiveContext();
+                cardId = ctx.cardId();
+                deckId = ctx.deck().getId();
+                ctx.deck().resetCard(cardId, clock.instant());
+                localRepository.saveDeck(ctx.deck());
+                deckSaved = true;
+                ctx.session().restartCurrentCard();
+                reconcileTodayStreak(ctx.workspace(), appSession.requireStudyStats(), ctx.session().getLogicalToday());
+            }
+        } finally {
+            notifyCardsChangedIfSaved(deckSaved, deckId);
         }
         LOG.info("Reset learning progress for card {} in deck {}", cardId, deckId);
-        notifier.notifyObservers(WorkspaceEventType.CARDS_CHANGED, deckId);
     }
 
     /**
@@ -525,6 +540,20 @@ public class StudyService {
         if (nextPartition.isPresent()) {
             localRepository.saveStatsPartition(YearMonth.from(logicalDate), nextPartition.get());
             studyStats.updateStreakQualification(logicalDate, streakQualified);
+        }
+    }
+
+    /**
+     * Emits {@link WorkspaceEventType#CARDS_CHANGED} when the deck mutation was
+     * committed to storage. Must be called outside
+     * {@code synchronized (appSession)}.
+     *
+     * @param deckSaved {@code true} if the deck was saved to local storage
+     * @param deckId    affected deck identifier
+     */
+    private void notifyCardsChangedIfSaved(boolean deckSaved, String deckId) {
+        if (deckSaved) {
+            notifier.notifyObservers(WorkspaceEventType.CARDS_CHANGED, deckId);
         }
     }
 
