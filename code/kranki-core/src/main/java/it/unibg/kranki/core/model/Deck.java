@@ -164,6 +164,27 @@ public final class Deck {
     }
 
     /**
+     * Creates an isolated deep snapshot of this deck preserving all identifiers,
+     * twin links, learning progress, settings, and synchronization timestamps.
+     *
+     * @return deep snapshot copy of this {@link Deck}
+     */
+    public Deck copySnapshot() {
+        try {
+            List<Flashcard> copiedCards = new ArrayList<>(getTotalCardCount());
+            for (Flashcard card : cards.values()) {
+                copiedCards.add(Flashcard.restore(card.getId(), card.getFront(), card.getBack(), card.getProgress(),
+                        card.getType(), card.getStatus(), card.getBuriedLogicalDate().orElse(null), card.getFlag(),
+                        card.getTags(), card.getLinkedCardId().orElse(null)));
+            }
+            return Deck.restore(id, name, copiedCards, updatedAt, lastSyncedAt, examDeadline, archived,
+                    dailyNewCardsLimit, newCardsStudiedToday, newCardsCounterDate);
+        } catch (ValidationException e) {
+            throw new IllegalStateException("Unable to copy valid deck snapshot: " + id, e);
+        }
+    }
+
+    /**
      * Finds a flashcard in this deck by its unique identifier.
      *
      * @param cardId flashcard UUID to look up
