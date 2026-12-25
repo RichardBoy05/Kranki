@@ -325,6 +325,26 @@ public final class Workspace {
         return removedDeck || removedTombstone;
     }
 
+    /**
+     * Counts all review flashcards currently due on {@code logicalToday} across
+     * active (non-archived) decks. New, buried, suspended, and archived-deck cards
+     * are excluded.
+     *
+     * @param logicalToday current logical study date (must not be {@code null})
+     * @return total number of due review cards across active decks ({@code >= 0})
+     * @throws NullPointerException if {@code logicalToday} is {@code null}
+     */
+    public int countActiveDueCards(LocalDate logicalToday) {
+        Objects.requireNonNull(logicalToday, "logicalToday must not be null");
+        int totalDue = 0;
+        for (Deck deck : decks.values()) {
+            if (!deck.isArchived()) {
+                totalDue += deck.countDueCards(logicalToday);
+            }
+        }
+        return totalDue;
+    }
+
     private void registerDeck(Deck deck) throws ValidationException {
         String deckId = Objects.requireNonNull(deck.getId(), "deckId must not be null");
         if (decks.containsKey(deckId)) {
