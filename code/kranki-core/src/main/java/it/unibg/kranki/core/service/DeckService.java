@@ -16,6 +16,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -32,6 +33,7 @@ import it.unibg.kranki.core.exception.ErrorCode;
 import it.unibg.kranki.core.exception.ImportExportException;
 import it.unibg.kranki.core.exception.StorageException;
 import it.unibg.kranki.core.exception.ValidationException;
+import it.unibg.kranki.core.model.DailyStats;
 import it.unibg.kranki.core.model.Deck;
 import it.unibg.kranki.core.model.Flashcard;
 import it.unibg.kranki.core.model.ReviewProgress;
@@ -710,8 +712,9 @@ public class DeckService {
 
     /**
      * Re-evaluates today's streak qualification flag after a deck or card mutation
-     * changes active due cards, persisting the monthly statistics partition only
-     * when the flag changes.
+     * changes active due cards, persisting the updated monthly statistics partition
+     * before mutating {@link StudyStats} in memory and skipping storage I/O when
+     * the flag does not change.
      *
      * @param workspace    active workspace
      * @param logicalToday current logical study date
@@ -720,9 +723,11 @@ public class DeckService {
     private void reconcileTodayStreak(Workspace workspace, LocalDate logicalToday) throws StorageException {
         StudyStats studyStats = appSession.requireStudyStats();
         boolean streakQualified = workspace.countActiveDueCards(logicalToday) == 0;
-        if (studyStats.updateStreakQualification(logicalToday, streakQualified)) {
-            YearMonth month = YearMonth.from(logicalToday);
-            localRepository.saveStatsPartition(month, studyStats.getPartition(month));
+        Optional<Map<LocalDate, DailyStats>> nextPartition = studyStats
+                .previewStreakQualificationPartition(logicalToday, streakQualified);
+        if (nextPartition.isPresent()) {
+            localRepository.saveStatsPartition(YearMonth.from(logicalToday), nextPartition.get());
+            studyStats.updateStreakQualification(logicalToday, streakQualified);
         }
     }
 

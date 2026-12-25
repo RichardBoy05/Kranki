@@ -256,8 +256,10 @@ public class StudyService {
 
             LocalDate statsDate = ctx.session().getLogicalToday();
             boolean streakQualified = ctx.workspace().countActiveDueCards(statsDate) == 0;
+            Map<LocalDate, DailyStats> nextPartition = studyStats.previewReviewPartition(statsDate, rating,
+                    outcome.elapsedMillis(), streakQualified);
+            localRepository.saveStatsPartition(YearMonth.from(statsDate), nextPartition);
             studyStats.recordReview(statsDate, rating, outcome.elapsedMillis(), streakQualified);
-            saveStatsPartitionForDate(studyStats, statsDate);
 
             reviewedInSession = ctx.session().getReviewedCount();
             if (outcome.sessionCompleted()) {
@@ -506,7 +508,9 @@ public class StudyService {
 
     /**
      * Re-evaluates today's streak qualification flag after an action alters active
-     * due cards, persisting the monthly partition only when the flag changes.
+     * due cards, persisting the updated monthly partition before mutating
+     * {@link StudyStats} in memory and skipping storage I/O when the flag does not
+     * change.
      *
      * @param workspace   active workspace
      * @param studyStats  active study statistics
@@ -516,21 +520,12 @@ public class StudyService {
     private void reconcileTodayStreak(Workspace workspace, StudyStats studyStats, LocalDate logicalDate)
             throws StorageException {
         boolean streakQualified = workspace.countActiveDueCards(logicalDate) == 0;
-        if (studyStats.updateStreakQualification(logicalDate, streakQualified)) {
-            saveStatsPartitionForDate(studyStats, logicalDate);
+        Optional<Map<LocalDate, DailyStats>> nextPartition = studyStats.previewStreakQualificationPartition(logicalDate,
+                streakQualified);
+        if (nextPartition.isPresent()) {
+            localRepository.saveStatsPartition(YearMonth.from(logicalDate), nextPartition.get());
+            studyStats.updateStreakQualification(logicalDate, streakQualified);
         }
-    }
-
-    /**
-     * Persists the monthly statistics partition containing {@code logicalDate}.
-     *
-     * @param studyStats  active study statistics aggregate
-     * @param logicalDate date identifying the partition month to persist
-     * @throws StorageException if local storage writing fails
-     */
-    private void saveStatsPartitionForDate(StudyStats studyStats, LocalDate logicalDate) throws StorageException {
-        YearMonth month = YearMonth.from(logicalDate);
-        localRepository.saveStatsPartition(month, studyStats.getPartition(month));
     }
 
     /**

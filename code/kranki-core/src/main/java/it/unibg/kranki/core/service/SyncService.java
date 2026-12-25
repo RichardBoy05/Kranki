@@ -597,9 +597,9 @@ public class SyncService {
 
     /**
      * Merges pulled monthly statistics partitions into the live {@link StudyStats}
-     * aggregate, persists modified partitions locally, and marks synchronized
-     * partitions clean only when no concurrent local review modified them during
-     * network I/O.
+     * aggregate, persisting each modified partition locally before mutating
+     * in-memory state, and marks synchronized partitions clean only when no
+     * concurrent local review modified them during network I/O.
      *
      * @param studyStats  active study statistics aggregate
      * @param statsResult remote statistics sync results
@@ -610,8 +610,11 @@ public class SyncService {
         int updatedCount = 0;
         for (Map.Entry<YearMonth, Map<LocalDate, DailyStats>> entry : statsResult.pulledPartitions().entrySet()) {
             YearMonth month = entry.getKey();
-            if (studyStats.mergePartition(month, entry.getValue())) {
-                localRepository.saveStatsPartition(month, studyStats.getPartition(month));
+            Map<LocalDate, DailyStats> current = studyStats.getPartition(month);
+            Map<LocalDate, DailyStats> merged = mergePartitionMaps(current, entry.getValue());
+            if (!merged.equals(current)) {
+                localRepository.saveStatsPartition(month, merged);
+                studyStats.mergePartition(month, entry.getValue());
                 updatedCount++;
             }
         }

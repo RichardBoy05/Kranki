@@ -128,6 +128,56 @@ public final class StudyStats {
     }
 
     /**
+     * Computes the monthly partition that would result from recording the given
+     * review on {@code logicalDate}, without mutating this aggregate or its dirty
+     * partition tracking.
+     *
+     * @param logicalDate     logical study date (must not be {@code null})
+     * @param rating          recall rating assigned by the user (must not be
+     *                        {@code null})
+     * @param elapsedMillis   active study time in milliseconds ({@code >= 0})
+     * @param streakQualified whether daily streak criteria are satisfied after this
+     *                        review
+     * @return unmodifiable chronologically ordered monthly partition preview
+     * @throws IllegalArgumentException if {@code elapsedMillis} is negative
+     * @throws NullPointerException     if {@code logicalDate} or {@code rating} is
+     *                                  {@code null}
+     */
+    public Map<LocalDate, DailyStats> previewReviewPartition(LocalDate logicalDate, ReviewRating rating,
+            long elapsedMillis, boolean streakQualified) {
+        Objects.requireNonNull(logicalDate, LOGICAL_DATE_NOT_NULL_MSG);
+        DailyStats current = dailyStats.getOrDefault(logicalDate, DailyStats.empty());
+        DailyStats updated = current.recordReview(rating, elapsedMillis, streakQualified);
+        return copyPartitionWith(logicalDate, updated);
+    }
+
+    /**
+     * Computes the monthly partition that would result from updating the streak
+     * qualification flag on {@code logicalDate}, without mutating this aggregate or
+     * its dirty partition tracking.
+     *
+     * @param logicalDate     logical study date to evaluate (must not be
+     *                        {@code null})
+     * @param streakQualified {@code true} if zero active due cards remain
+     * @return an {@link Optional} containing the updated monthly partition, or
+     *         empty if the day has no reviews or the flag would remain unchanged
+     * @throws NullPointerException if {@code logicalDate} is {@code null}
+     */
+    public Optional<Map<LocalDate, DailyStats>> previewStreakQualificationPartition(LocalDate logicalDate,
+            boolean streakQualified) {
+        Objects.requireNonNull(logicalDate, LOGICAL_DATE_NOT_NULL_MSG);
+        DailyStats existing = dailyStats.get(logicalDate);
+        if (existing == null || existing.totalReviews() == 0) {
+            return Optional.empty();
+        }
+        DailyStats updated = existing.withStreakQualified(streakQualified);
+        if (updated.equals(existing)) {
+            return Optional.empty();
+        }
+        return Optional.of(copyPartitionWith(logicalDate, updated));
+    }
+
+    /**
      * Merges a monthly partition retrieved from remote storage into this aggregate
      * using {@link DailyStats#merge(DailyStats)}.
      *
@@ -419,6 +469,23 @@ public final class StudyStats {
         }
         dailyStats.put(date, merged);
         return true;
+    }
+
+    /**
+     * Builds an unmodifiable chronologically ordered copy of the monthly partition
+     * containing {@code logicalDate} with {@code updated} applied, without mutating
+     * {@link #dailyStats}.
+     *
+     * @param logicalDate target logical date
+     * @param updated     replacement {@link DailyStats} for {@code logicalDate}
+     * @return unmodifiable preview of the resulting monthly partition
+     */
+    private Map<LocalDate, DailyStats> copyPartitionWith(LocalDate logicalDate, DailyStats updated) {
+        YearMonth month = YearMonth.from(logicalDate);
+        Map<LocalDate, DailyStats> copy = new TreeMap<>(
+                dailyStats.subMap(month.atDay(1), true, month.atEndOfMonth(), true));
+        copy.put(logicalDate, updated);
+        return Collections.unmodifiableMap(copy);
     }
 
     /**
