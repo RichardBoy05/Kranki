@@ -4,6 +4,7 @@ import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -34,6 +35,7 @@ import it.unibg.kranki.core.exception.ValidationException;
 import it.unibg.kranki.core.model.Deck;
 import it.unibg.kranki.core.model.Flashcard;
 import it.unibg.kranki.core.model.ReviewProgress;
+import it.unibg.kranki.core.model.StudyStats;
 import it.unibg.kranki.core.model.Workspace;
 import it.unibg.kranki.core.observer.WorkspaceEventType;
 import it.unibg.kranki.core.observer.WorkspaceNotifier;
@@ -185,8 +187,8 @@ public class DeckService {
     }
 
     /**
-     * Archives or restores an existing deck, persists the change, and notifies
-     * workspace observers.
+     * Archives or restores an existing deck, persists the change, reconciles
+     * today's streak state, and notifies workspace observers.
      *
      * @param deckId   identifier of the target deck
      * @param archived {@code true} to archive the deck, {@code false} to restore it
@@ -206,6 +208,7 @@ public class DeckService {
                 deck.unarchive(now);
             }
             localRepository.saveDeck(deck);
+            reconcileTodayStreak(workspace, currentLogicalToday(workspace));
             canonicalDeckId = deck.getId();
         }
         LOG.info("Set deck {} archived={}", canonicalDeckId, archived);
@@ -214,7 +217,8 @@ public class DeckService {
 
     /**
      * Permanently deletes a deck along with all its flashcards, records a local
-     * deletion tombstone, and notifies workspace observers.
+     * deletion tombstone, reconciles today's streak state, and notifies workspace
+     * observers.
      *
      * @param deckId identifier of the deck to delete
      * @throws ValidationException if the deck identifier does not exist
@@ -230,6 +234,7 @@ public class DeckService {
             canonicalDeckId = existing.getId();
             localRepository.deleteDeck(canonicalDeckId, now);
             workspace.deleteDeck(canonicalDeckId, now);
+            reconcileTodayStreak(workspace, currentLogicalToday(workspace));
         }
         LOG.info("Deleted deck {}", canonicalDeckId);
         notifier.notifyObservers(WorkspaceEventType.DECKS_CHANGED, canonicalDeckId);
@@ -297,6 +302,7 @@ public class DeckService {
                 }
                 localRepository.saveDeck(deck);
                 committed = true;
+                reconcileTodayStreak(workspace, logicalToday);
             } finally {
                 if (!committed && modified) {
                     restoreDeckSnapshot(workspace, backup);
@@ -414,7 +420,8 @@ public class DeckService {
 
     /**
      * Imports a deck from a local exchange file into the active workspace with
-     * regenerated identifiers, persists it locally, and notifies observers.
+     * regenerated identifiers, persists it locally, reconciles today's streak
+     * state, and notifies observers.
      *
      * @param sourceFile path to the local deck file to import (must not be
      *                   {@code null})
@@ -445,6 +452,7 @@ public class DeckService {
                 rollbackCreatedDeck(workspace, importedDeck.getId(), now);
                 throw e;
             }
+            reconcileTodayStreak(workspace, currentLogicalToday(workspace));
             importedId = importedDeck.getId();
             importedName = importedDeck.getName();
         }
@@ -701,6 +709,24 @@ public class DeckService {
     }
 
     /**
+     * Re-evaluates today's streak qualification flag after a deck or card mutation
+     * changes active due cards, persisting the monthly statistics partition only
+     * when the flag changes.
+     *
+     * @param workspace    active workspace
+     * @param logicalToday current logical study date
+     * @throws StorageException if persisting the updated statistics partition fails
+     */
+    private void reconcileTodayStreak(Workspace workspace, LocalDate logicalToday) throws StorageException {
+        StudyStats studyStats = appSession.requireStudyStats();
+        boolean streakQualified = workspace.countActiveDueCards(logicalToday) == 0;
+        if (studyStats.updateStreakQualification(logicalToday, streakQualified)) {
+            YearMonth month = YearMonth.from(logicalToday);
+            localRepository.saveStatsPartition(month, studyStats.getPartition(month));
+        }
+    }
+
+    /**
      * Removes a newly added deck from the in-memory workspace without leaving a
      * deletion tombstone when local persistence fails immediately after creation.
      *
@@ -895,7 +921,7 @@ public class DeckService {
     /**
      * Validates all target references upfront, mutates each affected deck
      * atomically in memory with per-deck rollback on save failure, persists each
-     * modified deck once, and broadcasts a single
+     * modified deck once, reconciles today's streak state, and broadcasts a single
      * {@link WorkspaceEventType#CARDS_CHANGED} event outside
      * {@code synchronized (appSession)}.
      *
@@ -904,7 +930,7 @@ public class DeckService {
      * @param mutation      card-level mutation returning {@code true} when state
      *                      changed
      * @throws ValidationException if any referenced deck or card does not exist
-     * @throws StorageException    if persisting a modified deck fails
+     * @throws StorageException    if persisting a modified deck or statistics fails
      */
     private void applyBatchMutation(List<CardRef> cards, String operationName, CardMutation mutation)
             throws ValidationException, StorageException {
@@ -930,6 +956,9 @@ public class DeckService {
                         changedDeckIds.add(deck.getId());
                         totalChangedCards += deckChanges;
                     }
+                }
+                if (totalChangedCards > 0) {
+                    reconcileTodayStreak(workspace, logicalToday);
                 }
             }
         } finally {
