@@ -25,7 +25,6 @@ import it.unibg.kranki.core.exception.SyncException;
 import it.unibg.kranki.core.exception.ValidationException;
 import it.unibg.kranki.core.model.DailyStats;
 import it.unibg.kranki.core.model.Deck;
-import it.unibg.kranki.core.model.Flashcard;
 import it.unibg.kranki.core.model.RemoteDeckEntry;
 import it.unibg.kranki.core.model.StudyStats;
 import it.unibg.kranki.core.model.UserPreferences;
@@ -103,7 +102,8 @@ public class SyncService {
     /**
      * Synchronizes local workspace decks, deletion tombstones, preferences, and
      * monthly study statistics partitions with the remote repository, persists all
-     * local updates, and notifies workspace observers.
+     * local updates, and notifies workspace observers outside synchronization
+     * locks.
      *
      * @return resulting {@link SyncStatus} after synchronization completes
      * @throws SyncException    if network connectivity is unavailable, remote
@@ -113,22 +113,29 @@ public class SyncService {
      * @throws StorageException if reading or updating local storage fails
      */
     public SyncStatus synchronize() throws SyncException, AuthException, StorageException {
-        SyncSummary summary;
-        synchronized (syncExecutionLock) {
-            SyncSnapshot snapshot = captureSnapshot();
-            List<RemoteDeckEntry> remoteIndex = remoteSyncGateway.fetchRemoteIndex();
-            SyncPlan plan = buildSyncPlan(snapshot, remoteIndex);
-            RemoteExecutionResult remoteResult = executeRemotePlan(snapshot, plan);
-            summary = commitSyncResults(snapshot, remoteResult);
+        CommitOutcome outcome = new CommitOutcome();
+        boolean completed = false;
+        try {
+            synchronized (syncExecutionLock) {
+                SyncSnapshot snapshot = captureSnapshot();
+                List<RemoteDeckEntry> remoteIndex = remoteSyncGateway.fetchRemoteIndex();
+                SyncPlan plan = buildSyncPlan(snapshot, remoteIndex);
+                RemoteExecutionResult remoteResult = executeRemotePlan(snapshot, plan);
+                commitSyncResults(snapshot, remoteResult, outcome);
+            }
+            completed = true;
+        } finally {
+            if (outcome.preferencesChanged) {
+                notifier.notifyObservers(WorkspaceEventType.PREFERENCES_CHANGED);
+            }
+            if (completed || outcome.localMutations) {
+                notifier.notifyObservers(WorkspaceEventType.WORKSPACE_SYNCED);
+            }
         }
-        if (summary.preferencesChanged()) {
-            notifier.notifyObservers(WorkspaceEventType.PREFERENCES_CHANGED);
-        }
-        notifier.notifyObservers(WorkspaceEventType.WORKSPACE_SYNCED);
         LOG.info(
                 "Remote synchronization completed (pushed={}, pulled={}, deleted={}, prefsUpdated={}, statsPartitionsUpdated={})",
-                summary.pushedCount(), summary.pulledCount(), summary.deletedCount(), summary.preferencesChanged(),
-                summary.statsUpdatedCount());
+                outcome.pushedCount, outcome.pulledCount, outcome.deletedCount, outcome.preferencesChanged,
+                outcome.statsUpdatedCount);
         return getSyncStatus();
     }
 
@@ -137,9 +144,13 @@ public class SyncService {
      * statistics partitions under the session lock.
      *
      * @return immutable {@link SyncSnapshot}
+     * @throws AuthException if no authenticated session is currently active
      */
-    private SyncSnapshot captureSnapshot() {
+    private SyncSnapshot captureSnapshot() throws AuthException {
         synchronized (appSession) {
+            if (!appSession.isAuthenticated()) {
+                throw new AuthException(ErrorCode.AUTH_SESSION_EXPIRED, "No active authenticated session");
+            }
             Workspace workspace = appSession.requireWorkspace();
             StudyStats studyStats = appSession.requireStudyStats();
             Map<String, LocalDeckState> deckStates = new LinkedHashMap<>();
@@ -286,27 +297,28 @@ public class SyncService {
      * @param snapshot local snapshot captured before network calls
      * @param plan     computed synchronization actions
      * @return remote payloads and confirmations to apply locally
-     * @throws SyncException if remote communication or deck cloning fails
+     * @throws SyncException if remote communication or remote payload validation
+     *                       fails
      * @throws AuthException if the session expires or closes during sync
      */
     private RemoteExecutionResult executeRemotePlan(SyncSnapshot snapshot, SyncPlan plan)
             throws SyncException, AuthException {
-        Map<String, Instant> pushedDecks = pushPlannedDecks(snapshot.workspace(), plan.decksToPush());
-        pushPlannedDeletions(snapshot.workspace(), plan.deletionsToPush());
-        List<Deck> pulledDecks = pullPlannedDecks(snapshot.workspace(), plan.decksToPull());
+        Map<String, Instant> pushedDecks = pushPlannedDecks(snapshot, plan.decksToPush());
+        pushPlannedDeletions(snapshot, plan.deletionsToPush());
+        List<Deck> pulledDecks = pullPlannedDecks(snapshot, plan.decksToPull());
 
-        ensureActiveSession(snapshot.workspace());
+        ensureActiveSession(snapshot);
         UserPreferences preferencesToApply = syncPreferencesRemotely(snapshot.preferences());
-        StatsSyncResult statsResult = syncStatsRemotely(snapshot.workspace(), snapshot.statsPartitions());
+        StatsSyncResult statsResult = syncStatsRemotely(snapshot);
         return new RemoteExecutionResult(pushedDecks, plan.tombstonesToAck(), pulledDecks,
                 plan.remoteDeletionsToApply(), preferencesToApply, statsResult);
     }
 
-    private Map<String, Instant> pushPlannedDecks(Workspace expectedWorkspace, List<String> deckIds)
+    private Map<String, Instant> pushPlannedDecks(SyncSnapshot snapshot, List<String> deckIds)
             throws SyncException, AuthException {
         Map<String, Instant> pushed = new LinkedHashMap<>();
         for (String deckId : deckIds) {
-            Optional<Deck> deckCopyOpt = copyDeckForPush(expectedWorkspace, deckId);
+            Optional<Deck> deckCopyOpt = copyDeckForPush(snapshot, deckId);
             if (deckCopyOpt.isEmpty()) {
                 continue;
             }
@@ -317,19 +329,19 @@ public class SyncService {
         return pushed;
     }
 
-    private void pushPlannedDeletions(Workspace expectedWorkspace, Map<String, Instant> deletions)
+    private void pushPlannedDeletions(SyncSnapshot snapshot, Map<String, Instant> deletions)
             throws SyncException, AuthException {
         for (Map.Entry<String, Instant> entry : deletions.entrySet()) {
-            ensureActiveSession(expectedWorkspace);
+            ensureActiveSession(snapshot);
             remoteSyncGateway.pushDeckDeletion(entry.getKey(), entry.getValue());
         }
     }
 
-    private List<Deck> pullPlannedDecks(Workspace expectedWorkspace, List<String> deckIds)
+    private List<Deck> pullPlannedDecks(SyncSnapshot snapshot, List<String> deckIds)
             throws SyncException, AuthException {
         List<Deck> pulled = new ArrayList<>();
         for (String deckId : deckIds) {
-            ensureActiveSession(expectedWorkspace);
+            ensureActiveSession(snapshot);
             remoteSyncGateway.pullDeck(deckId).ifPresent(pulled::add);
         }
         return pulled;
@@ -366,30 +378,50 @@ public class SyncService {
      * Synchronizes all local and remote monthly study-statistics partitions outside
      * the session lock using an idempotent day-by-day merge.
      *
-     * @param expectedWorkspace workspace captured at the start of sync
-     * @param localPartitions   snapshot of local partitions keyed by month
+     * @param snapshot local snapshot captured at the start of sync
      * @return remote partitions to merge locally and synchronized partition states
      * @throws SyncException if remote communication or partition validation fails
      * @throws AuthException if the session expires or closes during sync
      */
-    private StatsSyncResult syncStatsRemotely(Workspace expectedWorkspace,
-            Map<YearMonth, Map<LocalDate, DailyStats>> localPartitions) throws SyncException, AuthException {
-        ensureActiveSession(expectedWorkspace);
-        Set<YearMonth> remoteMonths = remoteSyncGateway.fetchRemoteStatsMonths();
+    private StatsSyncResult syncStatsRemotely(SyncSnapshot snapshot) throws SyncException, AuthException {
+        ensureActiveSession(snapshot);
+        Set<YearMonth> remoteMonths = normalizeRemoteMonths(remoteSyncGateway.fetchRemoteStatsMonths());
+        Map<YearMonth, Map<LocalDate, DailyStats>> localPartitions = snapshot.statsPartitions();
         Set<YearMonth> allMonths = new TreeSet<>(localPartitions.keySet());
-        if (remoteMonths != null) {
-            allMonths.addAll(remoteMonths);
-        }
+        allMonths.addAll(remoteMonths);
 
         Map<YearMonth, Map<LocalDate, DailyStats>> pulledPartitions = new LinkedHashMap<>();
         Map<YearMonth, Map<LocalDate, DailyStats>> syncedPartitions = new LinkedHashMap<>();
         for (YearMonth month : allMonths) {
-            ensureActiveSession(expectedWorkspace);
-            boolean existsRemotely = remoteMonths != null && remoteMonths.contains(month);
+            ensureActiveSession(snapshot);
+            boolean existsRemotely = remoteMonths.contains(month);
             Map<LocalDate, DailyStats> localPartition = localPartitions.getOrDefault(month, Map.of());
             syncSingleStatsMonth(month, localPartition, existsRemotely, pulledPartitions, syncedPartitions);
         }
         return new StatsSyncResult(pulledPartitions, syncedPartitions);
+    }
+
+    /**
+     * Validates the set of remote monthly partition keys downloaded from
+     * {@link RemoteSyncGateway}, rejecting {@code null} entries with
+     * {@link SyncException}.
+     *
+     * @param rawMonths raw set returned by {@link RemoteSyncGateway}
+     * @return unmodifiable sorted set of non-null {@link YearMonth} keys
+     * @throws SyncException if {@code rawMonths} contains any {@code null} element
+     */
+    private static Set<YearMonth> normalizeRemoteMonths(Set<YearMonth> rawMonths) throws SyncException {
+        if (rawMonths == null || rawMonths.isEmpty()) {
+            return Set.of();
+        }
+        Set<YearMonth> normalized = new TreeSet<>();
+        for (YearMonth month : rawMonths) {
+            if (month == null) {
+                throw new SyncException(ErrorCode.SYNC_FAILED, "Remote study statistics index contains a null month");
+            }
+            normalized.add(month);
+        }
+        return Collections.unmodifiableSet(normalized);
     }
 
     /**
@@ -481,38 +513,85 @@ public class SyncService {
     }
 
     /**
-     * Applies remote outcomes to the active workspace and study statistics and
-     * persists changes to {@link LocalRepository} atomically under the session
-     * lock.
+     * Validates pulled deck names upfront and applies remote outcomes to the active
+     * workspace and study statistics under the session lock, applying remote
+     * deletions before pulled decks and persisting local files before mutating the
+     * workspace whenever feasible.
      *
      * @param snapshot initial local snapshot for concurrent-change checks
      * @param result   remote results collected outside the lock
-     * @return summary counts of applied operations
+     * @param outcome  accumulator recording committed counts and mutations
      * @throws AuthException    if the session closed or changed during sync
      * @throws StorageException if persisting local files fails
      * @throws SyncException    if integrating a remote deck violates naming rules
      */
-    private SyncSummary commitSyncResults(SyncSnapshot snapshot, RemoteExecutionResult result)
+    private void commitSyncResults(SyncSnapshot snapshot, RemoteExecutionResult result, CommitOutcome outcome)
             throws AuthException, StorageException, SyncException {
         synchronized (appSession) {
-            ensureActiveSession(snapshot.workspace());
+            ensureActiveSession(snapshot);
             Workspace workspace = snapshot.workspace();
             StudyStats studyStats = snapshot.studyStats();
 
-            int pushedCount = markAndSavePushedDecks(workspace, result.pushedDecks());
-            acknowledgeConfirmedTombstones(workspace, snapshot.tombstones(), result.tombstonesToAck());
-            int pulledCount = applyPulledDecks(workspace, snapshot, result.pulledDecks());
-            int deletedCount = applyRemoteDeletions(workspace, snapshot, result.remoteDeletions());
-            boolean prefsChanged = applyPulledPreferences(workspace, snapshot.preferences(),
-                    result.updatedPreferences());
-            int statsUpdatedCount = applySyncedStats(studyStats, result.statsResult());
+            validatePulledDeckNames(workspace, snapshot, result);
 
-            return new SyncSummary(pushedCount, pulledCount, deletedCount, prefsChanged, statsUpdatedCount);
+            markAndSavePushedDecks(workspace, result.pushedDecks(), outcome);
+            acknowledgeConfirmedTombstones(workspace, snapshot.tombstones(), result.tombstonesToAck(), outcome);
+            applyRemoteDeletions(workspace, snapshot, result.remoteDeletions(), outcome);
+            applyPulledDecks(workspace, snapshot, result.pulledDecks(), outcome);
+            applyPulledPreferences(workspace, snapshot.preferences(), result.updatedPreferences(), outcome);
+            applySyncedStats(studyStats, result.statsResult(), outcome);
         }
     }
 
-    private int markAndSavePushedDecks(Workspace workspace, Map<String, Instant> pushedDecks) throws StorageException {
-        int count = 0;
+    /**
+     * Verifies upfront that all pulled decks (not skipped due to concurrent local
+     * edits) can be integrated without case-insensitive name collisions once
+     * pending remote deletions are accounted for.
+     *
+     * @param workspace current live workspace
+     * @param snapshot  initial sync snapshot
+     * @param result    remote execution payload
+     * @throws SyncException if any pulled deck collides with another deck name
+     */
+    private static void validatePulledDeckNames(Workspace workspace, SyncSnapshot snapshot,
+            RemoteExecutionResult result) throws SyncException {
+        if (result.pulledDecks().isEmpty()) {
+            return;
+        }
+        Map<String, String> effectiveNames = new LinkedHashMap<>();
+        for (Deck deck : workspace.getDecks()) {
+            effectiveNames.put(deck.getId(), deck.getName().strip());
+        }
+        for (String deletedDeckId : result.remoteDeletions().keySet()) {
+            if (!isModifiedSinceSnapshot(workspace, snapshot, deletedDeckId)) {
+                effectiveNames.remove(deletedDeckId);
+            }
+        }
+        for (Deck pulledDeck : result.pulledDecks()) {
+            if (isModifiedSinceSnapshot(workspace, snapshot, pulledDeck.getId())) {
+                continue;
+            }
+            String candidateName = pulledDeck.getName().strip();
+            if (hasNameConflict(effectiveNames, pulledDeck.getId(), candidateName)) {
+                throw new SyncException(ErrorCode.SYNC_FAILED,
+                        "Unable to integrate remote deck '" + pulledDeck.getName() + "'");
+            }
+            effectiveNames.put(pulledDeck.getId(), candidateName);
+        }
+    }
+
+    private static boolean hasNameConflict(Map<String, String> effectiveNames, String targetDeckId,
+            String candidateName) {
+        for (Map.Entry<String, String> entry : effectiveNames.entrySet()) {
+            if (!Objects.equals(entry.getKey(), targetDeckId) && entry.getValue().equalsIgnoreCase(candidateName)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void markAndSavePushedDecks(Workspace workspace, Map<String, Instant> pushedDecks, CommitOutcome outcome)
+            throws StorageException {
         for (Map.Entry<String, Instant> entry : pushedDecks.entrySet()) {
             Optional<Deck> liveOpt = workspace.findDeck(entry.getKey());
             if (liveOpt.isEmpty()) {
@@ -522,14 +601,13 @@ public class SyncService {
             if (liveDeck.getUpdatedAt().equals(entry.getValue())) {
                 liveDeck.markSynced(entry.getValue());
                 localRepository.saveDeck(liveDeck);
-                count++;
+                outcome.recordPushed();
             }
         }
-        return count;
     }
 
     private void acknowledgeConfirmedTombstones(Workspace workspace, Map<String, Instant> snapshotTombstones,
-            List<String> candidateIds) throws StorageException {
+            List<String> candidateIds, CommitOutcome outcome) throws StorageException {
         if (candidateIds.isEmpty()) {
             return;
         }
@@ -545,32 +623,12 @@ public class SyncService {
         if (!confirmedIds.isEmpty()) {
             localRepository.removeDeckTombstones(confirmedIds);
             workspace.acknowledgeDeletedDecks(confirmedIds);
+            outcome.recordLocalMutation();
         }
     }
 
-    private int applyPulledDecks(Workspace workspace, SyncSnapshot snapshot, List<Deck> pulledDecks)
-            throws StorageException, SyncException {
-        int count = 0;
-        for (Deck pulledDeck : pulledDecks) {
-            if (isModifiedSinceSnapshot(workspace, snapshot, pulledDeck.getId())) {
-                continue;
-            }
-            pulledDeck.markSynced(pulledDeck.getUpdatedAt());
-            try {
-                workspace.applySyncedDeck(pulledDeck);
-            } catch (ValidationException e) {
-                throw new SyncException(ErrorCode.SYNC_FAILED,
-                        "Unable to integrate remote deck '" + pulledDeck.getName() + "'", e);
-            }
-            localRepository.saveDeck(pulledDeck);
-            count++;
-        }
-        return count;
-    }
-
-    private int applyRemoteDeletions(Workspace workspace, SyncSnapshot snapshot, Map<String, Instant> deletions)
-            throws StorageException {
-        int count = 0;
+    private void applyRemoteDeletions(Workspace workspace, SyncSnapshot snapshot, Map<String, Instant> deletions,
+            CommitOutcome outcome) throws StorageException {
         for (Map.Entry<String, Instant> entry : deletions.entrySet()) {
             String deckId = entry.getKey();
             if (isModifiedSinceSnapshot(workspace, snapshot, deckId)) {
@@ -578,21 +636,39 @@ public class SyncService {
             }
             localRepository.deleteDeck(deckId, entry.getValue());
             localRepository.removeDeckTombstones(List.of(deckId));
+            outcome.recordLocalMutation();
             if (workspace.applyRemoteDeletion(deckId)) {
-                count++;
+                outcome.recordDeleted();
             }
         }
-        return count;
     }
 
-    private boolean applyPulledPreferences(Workspace workspace, UserPreferences snapshotPrefs,
-            UserPreferences remotePrefs) throws StorageException {
+    private void applyPulledDecks(Workspace workspace, SyncSnapshot snapshot, List<Deck> pulledDecks,
+            CommitOutcome outcome) throws StorageException, SyncException {
+        for (Deck pulledDeck : pulledDecks) {
+            if (isModifiedSinceSnapshot(workspace, snapshot, pulledDeck.getId())) {
+                continue;
+            }
+            pulledDeck.markSynced(pulledDeck.getUpdatedAt());
+            localRepository.saveDeck(pulledDeck);
+            try {
+                workspace.applySyncedDeck(pulledDeck);
+            } catch (ValidationException e) {
+                throw new SyncException(ErrorCode.SYNC_FAILED,
+                        "Unable to integrate remote deck '" + pulledDeck.getName() + "'", e);
+            }
+            outcome.recordPulled();
+        }
+    }
+
+    private void applyPulledPreferences(Workspace workspace, UserPreferences snapshotPrefs, UserPreferences remotePrefs,
+            CommitOutcome outcome) throws StorageException {
         if (remotePrefs == null || !workspace.getPreferences().equals(snapshotPrefs)) {
-            return false;
+            return;
         }
         localRepository.savePreferences(remotePrefs);
         workspace.updatePreferences(remotePrefs);
-        return true;
+        outcome.recordPreferencesChanged();
     }
 
     /**
@@ -603,11 +679,11 @@ public class SyncService {
      *
      * @param studyStats  active study statistics aggregate
      * @param statsResult remote statistics sync results
-     * @return number of monthly partitions updated on local storage
+     * @param outcome     accumulator recording updated partition counts
      * @throws StorageException if saving a merged partition fails
      */
-    private int applySyncedStats(StudyStats studyStats, StatsSyncResult statsResult) throws StorageException {
-        int updatedCount = 0;
+    private void applySyncedStats(StudyStats studyStats, StatsSyncResult statsResult, CommitOutcome outcome)
+            throws StorageException {
         for (Map.Entry<YearMonth, Map<LocalDate, DailyStats>> entry : statsResult.pulledPartitions().entrySet()) {
             YearMonth month = entry.getKey();
             Map<LocalDate, DailyStats> current = studyStats.getPartition(month);
@@ -615,7 +691,7 @@ public class SyncService {
             if (!merged.equals(current)) {
                 localRepository.saveStatsPartition(month, merged);
                 studyStats.mergePartition(month, entry.getValue());
-                updatedCount++;
+                outcome.recordStatsUpdated();
             }
         }
         for (Map.Entry<YearMonth, Map<LocalDate, DailyStats>> entry : statsResult.syncedPartitions().entrySet()) {
@@ -624,7 +700,6 @@ public class SyncService {
                 studyStats.markPartitionSynced(month);
             }
         }
-        return updatedCount;
     }
 
     /**
@@ -654,45 +729,26 @@ public class SyncService {
      * Produces a detached thread-safe snapshot copy of a local deck under the
      * session lock before uploading it over the network.
      *
-     * @param expectedWorkspace workspace captured at the start of sync
-     * @param deckId            identifier of the deck to clone
+     * @param snapshot initial sync snapshot identifying the active session
+     * @param deckId   identifier of the deck to clone
      * @return an {@link Optional} containing the cloned deck, or empty if deleted
      *         concurrently
      * @throws AuthException if the session was closed or replaced during sync
-     * @throws SyncException if cloning violates deck invariants
      */
-    private Optional<Deck> copyDeckForPush(Workspace expectedWorkspace, String deckId)
-            throws AuthException, SyncException {
+    private Optional<Deck> copyDeckForPush(SyncSnapshot snapshot, String deckId) throws AuthException {
         synchronized (appSession) {
-            ensureActiveSession(expectedWorkspace);
-            Optional<Deck> deckOpt = expectedWorkspace.findDeck(deckId);
+            ensureActiveSession(snapshot);
+            Optional<Deck> deckOpt = snapshot.workspace().findDeck(deckId);
             if (deckOpt.isEmpty()) {
                 return Optional.empty();
             }
-            return Optional.of(cloneDeck(deckOpt.get()));
+            return Optional.of(deckOpt.get().copySnapshot());
         }
     }
 
-    private void ensureActiveSession(Workspace expectedWorkspace) throws AuthException {
-        if (!appSession.isActiveWorkspace(expectedWorkspace)) {
+    private void ensureActiveSession(SyncSnapshot snapshot) throws AuthException {
+        if (!appSession.isActiveSession(snapshot.workspace(), snapshot.studyStats())) {
             throw new AuthException(ErrorCode.AUTH_SESSION_EXPIRED, "Session closed during synchronization");
-        }
-    }
-
-    private static Deck cloneDeck(Deck source) throws SyncException {
-        try {
-            List<Flashcard> copiedCards = new ArrayList<>(source.getCards().size());
-            for (Flashcard card : source.getCards()) {
-                copiedCards.add(Flashcard.restore(card.getId(), card.getFront(), card.getBack(), card.getProgress(),
-                        card.getType(), card.getStatus(), card.getBuriedLogicalDate().orElse(null), card.getFlag(),
-                        card.getTags(), card.getLinkedCardId().orElse(null)));
-            }
-            return Deck.restore(source.getId(), source.getName(), copiedCards, source.getUpdatedAt(),
-                    source.getLastSyncedAt().orElse(null), source.getExamDeadline().orElse(null), source.isArchived(),
-                    source.getDailyNewCardsLimit().orElse(null), source.getPersistedNewCardsStudiedToday(),
-                    source.getNewCardsCounterDate().orElse(null));
-        } catch (ValidationException e) {
-            throw new SyncException(ErrorCode.SYNC_FAILED, "Unable to snapshot local deck for synchronization", e);
         }
     }
 
@@ -720,7 +776,41 @@ public class SyncService {
             StatsSyncResult statsResult) {
     }
 
-    private record SyncSummary(int pushedCount, int pulledCount, int deletedCount, boolean preferencesChanged,
-            int statsUpdatedCount) {
+    private static final class CommitOutcome {
+        private int pushedCount;
+        private int pulledCount;
+        private int deletedCount;
+        private boolean preferencesChanged;
+        private int statsUpdatedCount;
+        private boolean localMutations;
+
+        private void recordPushed() {
+            pushedCount++;
+            localMutations = true;
+        }
+
+        private void recordPulled() {
+            pulledCount++;
+            localMutations = true;
+        }
+
+        private void recordDeleted() {
+            deletedCount++;
+            localMutations = true;
+        }
+
+        private void recordPreferencesChanged() {
+            preferencesChanged = true;
+            localMutations = true;
+        }
+
+        private void recordStatsUpdated() {
+            statsUpdatedCount++;
+            localMutations = true;
+        }
+
+        private void recordLocalMutation() {
+            localMutations = true;
+        }
     }
 }
