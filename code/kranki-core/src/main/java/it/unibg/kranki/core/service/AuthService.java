@@ -156,7 +156,7 @@ public class AuthService {
         } catch (StorageException e) {
             LOG.error("Failed to load local workspace or study statistics after authentication", e);
             clearSessionState();
-            throw new AuthException(e.getErrorCode(), "Failed to load local workspace", e);
+            throw new AuthException(e.getErrorCode(), "Failed to load local workspace or study statistics", e);
         }
     }
 

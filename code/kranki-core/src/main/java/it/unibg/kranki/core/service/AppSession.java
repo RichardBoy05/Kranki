@@ -140,4 +140,20 @@ public final class AppSession {
     synchronized boolean isActiveWorkspace(Workspace candidate) {
         return candidate != null && activeWorkspace == candidate;
     }
+
+    /**
+     * Checks by reference identity whether both {@code candidateWorkspace} and
+     * {@code candidateStudyStats} are still active in this session.
+     *
+     * @param candidateWorkspace  workspace instance previously obtained from this
+     *                            session
+     * @param candidateStudyStats study statistics instance previously obtained from
+     *                            this session
+     * @return {@code true} if both candidates are non-null and match the active
+     *         session references
+     */
+    synchronized boolean isActiveSession(Workspace candidateWorkspace, StudyStats candidateStudyStats) {
+        return candidateWorkspace != null && candidateStudyStats != null && activeWorkspace == candidateWorkspace
+                && activeStudyStats == candidateStudyStats;
+    }
 }
