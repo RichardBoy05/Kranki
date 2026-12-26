@@ -180,8 +180,9 @@ class ReviewProgressTest {
     @DisplayName("REQ-17: Forcing a past or null due date is rejected")
     void withForcedDueDateRejectsPastAndNullDates() {
         ReviewProgress progress = ReviewProgress.initial();
+        LocalDate yesterday = TODAY.minusDays(1);
 
-        assertThrows(IllegalArgumentException.class, () -> progress.withForcedDueDate(TODAY.minusDays(1), TODAY));
+        assertThrows(IllegalArgumentException.class, () -> progress.withForcedDueDate(yesterday, TODAY));
         assertThrows(NullPointerException.class, () -> progress.withForcedDueDate(null, TODAY));
         assertThrows(NullPointerException.class, () -> progress.withForcedDueDate(TODAY, null));
     }
@@ -192,13 +193,15 @@ class ReviewProgressTest {
     @Test
     void equalsAndHashCodeCompareAllSchedulingFields() {
         ReviewProgress first = new ReviewProgress(2, 5, 2.5, TODAY, 1);
+        ReviewProgress sameReference = first;
         ReviewProgress equal = new ReviewProgress(2, 5, 2.5, TODAY, 1);
         ReviewProgress differentLapses = new ReviewProgress(2, 5, 2.5, TODAY, 2);
+        Object differentType = "not-a-progress";
 
-        assertEquals(first, first);
+        assertEquals(first, sameReference);
         assertEquals(first, equal);
         assertEquals(first.hashCode(), equal.hashCode());
         assertNotEquals(first, differentLapses);
-        assertNotEquals(first, "not-a-progress");
+        assertNotEquals(first, differentType);
     }
 }
