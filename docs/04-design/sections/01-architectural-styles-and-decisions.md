@@ -71,4 +71,28 @@ La tabella seguente formalizza la decisione relativa al framework adottato per l
 
 ### 4.1.4 Librerie esterne
 
-TODO
+Di seguito sono elencate le librerie esterne direttamente dichiarate nei moduli del sistema e i principali strumenti di test, build e qualità.
+
+#### Librerie applicative
+
+
+| Libreria (`groupId:artifactId`) | Versione | Modulo/i | Scopo / Utilizzo |
+| :--- | :--- | :--- | :--- |
+| **Apache Log4j2** (`org.apache.logging.log4j:log4j-api`, `log4j-core`) | `2.26.1` | `kranki-core`, `kranki-db`, `kranki-ui`, `kranki-app` | Gestione strutturata del *logging* applicativo; `log4j-core` è incluso in scope `test` nei moduli libreria per evitare *warning* dello `StatusLogger` durante i test. |
+| **Google Gson** (`com.google.code.gson:gson`) | `2.15.0` | `kranki-db` | Serializzazione e deserializzazione JSON per l'archivio locale, i payload REST verso Firebase e le operazioni di *import/export* dei *Mazzi*. |
+| **JavaFX** (`org.openjfx:javafx-controls`, `javafx-fxml`, `javafx-web`) | `25.0.5.1` | `kranki-ui` | Sviluppo dell'interfaccia grafica desktop, caricamento dichiarativo delle viste FXML e rendering web integrato (*WebView*). |
+| **AtlantaFX** (`io.github.mkpaz:atlantafx-base`) | `2.1.0` | `kranki-ui` | Fornitura di temi e fogli di stile CSS per la resa estetica dei componenti JavaFX. |
+| **CommonMark** (`org.commonmark:commonmark`, `commonmark-ext-github`) | `0.33.0` | `kranki-ui` | Parsing e rendering della sintassi *Markdown* (incluse le estensioni *GitHub-flavored*) all'interno delle *Flashcard*. |
+| **KaTeX**<br>*(asset statici JS/CSS, non Maven)* | `0.19.1` | `kranki-ui` | Motore tipografico per il *rendering offline* delle formule matematiche *LaTeX* all'interno della *WebView* (incluso in `src/main/resources/web/katex/`). Include le estensioni *mhchem* (notazione chimica) e *copy-tex* (copia del sorgente TeX). |
+
+
+#### Librerie di test e strumenti di build/qualità
+
+| Libreria / Strumento | Versione | Modulo/i | Scopo / Utilizzo |
+| :--- | :--- | :--- | :--- |
+| **JUnit 5** (`org.junit.jupiter:junit-jupiter`, via `junit-bom`) | `5.11.0` | `kranki-core`, `kranki-db`, `kranki-ui`, `kranki-app` | Scrittura ed esecuzione della suite di *unit test*. |
+| **JaCoCo** (`org.jacoco:jacoco-maven-plugin`) | `0.8.14` | `kranki-parent` | Misurazione automatizzata della *Code Coverage* dei test. |
+| **JavaFX Maven Plugin** (`org.openjfx:javafx-maven-plugin`) | `0.0.8` | `kranki-app` | Avvio dell'applicazione JavaFX tramite `it.unibg.kranki.app.Launcher` su *classpath*. |
+| **SonarCloud** (proprietà Maven in `kranki-parent`) | Servizio cloud | `kranki-parent` | Monitoraggio continuo di *Code Smells*, bug potenziali, vulnerabilità e complessità ciclomatica. |
+
+
