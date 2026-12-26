@@ -8,6 +8,8 @@ import java.util.Objects;
  * in the remote synchronization index. Note: tombstone = marker in the remote
  * DB signaling a deleted entry (deck).
  *
+ * <p>Requirements: REQ-02.</p>
+ *
  * @param deckId    unique identifier of the deck (must not be {@code null} or
  *                  blank)
  * @param name      last known deck name (normalized to empty string if

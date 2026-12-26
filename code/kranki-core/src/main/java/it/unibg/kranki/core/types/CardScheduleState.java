@@ -9,6 +9,9 @@ package it.unibg.kranki.core.types;
  * unstudied cards ({@link #NEW}), cards overdue strictly before today
  * ({@link #OVERDUE}), cards scheduled exactly on today ({@link #DUE_TODAY}),
  * and cards scheduled strictly after today ({@link #SCHEDULED}).
+ * </p>
+ *
+ * <p>Requirements: REQ-08.</p>
  */
 public enum CardScheduleState {
 

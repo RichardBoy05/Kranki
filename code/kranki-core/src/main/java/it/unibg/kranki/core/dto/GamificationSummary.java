@@ -6,6 +6,8 @@ import java.util.Objects;
  * Immutable summary of the user's daily streak and milestone progression shown
  * on the main workspace dashboard.
  *
+ * <p>Requirements: REQ-22.</p>
+ *
  * @param currentStreak   consecutive qualified study days up to today
  * @param bestStreak      highest consecutive streak ever achieved
  * @param completedToday  {@code true} if today's streak goal is already met (at

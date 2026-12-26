@@ -1,8 +1,10 @@
 package it.unibg.kranki.core.exception;
 
 /**
- * Checked exception thrown when remote cloud synchronization or public catalog
- * communication fails.
+ * Checked exception thrown when remote cloud synchronization communication
+ * fails.
+ *
+ * <p>Requirements: REQ-02.</p>
  */
 public class SyncException extends KrankiException {
 
