@@ -10,7 +10,7 @@ La fase di stesura del codice è vincolata all'interno di *Sprint* di durata fis
 | :----------- | :--------------- | :--------------- | :------------------- |
 | **Sprint 1** | 19 Novembre 2026 | 03 Dicembre 2026 | Entità di dominio, algoritmo di scheduling, autenticazione, UI e documentazione.   |
 | **Sprint 2** | 03 Dicembre 2026 | 17 Dicembre 2026 | Meccanismo di serializzazione, persistenza locale e remota, import ed export dei mazzi, algoritmo Exam Mode, sessione di studio, UI e diagrammi UML.   |
-| **Sprint 3** | 17 Dicembre 2026 | 31 Dicembre 2026 | TODO - da definire   |
+| **Sprint 3** | 17 Dicembre 2026 | 31 Dicembre 2026 | Browsing delle carte, salvataggio delle statistiche, *gamification*, UI, test unitari, tracciabilità dei requisiti nel codice, diagrammi UML, documentazione, release e installer dell'applicazione. |
 | **Sprint 4** | 31 Dicembre 2026 | 14 Gennaio 2027  | TODO - da definire   |
 
 *(Nota: gli obiettivi dei singoli Sprint sono puramente indicativi e si adattano dinamicamente in base alle priorità del Product Backlog).*
@@ -22,9 +22,6 @@ Durante la fase di *Elaboration*, il team adotta tecniche proprie del paradigma 
 
 ### 2.1.4 Formalizzazione della gestione delle *Change Request* / *Issue*
 TODO - si può fare un *activity diagram*
-
-
-
 
 ## 2.2 Gestione della configurazione
 
@@ -45,9 +42,6 @@ A dimostrazione dell'adozione continua degli strumenti di collaborazione (*Branc
 
 * **Numero totale di Commit:** [TODO: inserire numero a fine progetto]
 * **Numero di *Issue* chiusi:** [TODO: inserire numero a fine progetto]
-
-
-
 
 
 ## 2.3 Gestione delle persone e organizzazione del team
