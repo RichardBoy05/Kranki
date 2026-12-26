@@ -284,7 +284,7 @@ La fase di stesura del codice è vincolata all'interno di *Sprint* di durata fis
 | :----------- | :--------------- | :--------------- | :------------------- |
 | **Sprint 1** | 19 Novembre 2026 | 03 Dicembre 2026 | Entità di dominio, algoritmo di scheduling, autenticazione, UI e documentazione.   |
 | **Sprint 2** | 03 Dicembre 2026 | 17 Dicembre 2026 | Meccanismo di serializzazione, persistenza locale e remota, import ed export dei mazzi, algoritmo Exam Mode, sessione di studio, UI e diagrammi UML.   |
-| **Sprint 3** | 17 Dicembre 2026 | 31 Dicembre 2026 | TODO - da definire   |
+| **Sprint 3** | 17 Dicembre 2026 | 31 Dicembre 2026 | Browsing delle carte, salvataggio delle statistiche, *gamification*, UI, test unitari, tracciabilità dei requisiti nel codice, diagrammi UML, documentazione, release e installer dell'applicazione. |
 | **Sprint 4** | 31 Dicembre 2026 | 14 Gennaio 2027  | TODO - da definire   |
 
 *(Nota: gli obiettivi dei singoli Sprint sono puramente indicativi e si adattano dinamicamente in base alle priorità del Product Backlog).*
@@ -296,9 +296,6 @@ Durante la fase di *Elaboration*, il team adotta tecniche proprie del paradigma 
 
 ### 2.1.4 Formalizzazione della gestione delle *Change Request* / *Issue*
 TODO - si può fare un *activity diagram*
-
-
-
 
 ## 2.2 Gestione della configurazione
 
@@ -319,9 +316,6 @@ A dimostrazione dell'adozione continua degli strumenti di collaborazione (*Branc
 
 * **Numero totale di Commit:** [TODO: inserire numero a fine progetto]
 * **Numero di *Issue* chiusi:** [TODO: inserire numero a fine progetto]
-
-
-
 
 
 ## 2.3 Gestione delle persone e organizzazione del team
@@ -563,11 +557,11 @@ Di seguito sono elencate le librerie esterne direttamente dichiarate nei moduli 
 
 | Libreria (`groupId:artifactId`) | Versione | Modulo/i | Scopo / Utilizzo |
 | :--- | :--- | :--- | :--- |
-| **Apache Log4j2** (`org.apache.logging.log4j:log4j-api`, `log4j-core`) | `2.26.1` | `kranki-core`, `kranki-db`, `kranki-ui`, `kranki-app` | Gestione strutturata del *logging* applicativo; `log4j-core` è incluso in scope `test` nei moduli libreria per evitare *warning* dello `StatusLogger` durante i test. |
-| **Google Gson** (`com.google.code.gson:gson`) | `2.15.0` | `kranki-db` | Serializzazione e deserializzazione JSON per l'archivio locale, i payload REST verso Firebase e le operazioni di *import/export* dei *Mazzi*. |
-| **JavaFX** (`org.openjfx:javafx-controls`, `javafx-fxml`, `javafx-web`) | `25.0.5.1` | `kranki-ui` | Sviluppo dell'interfaccia grafica desktop, caricamento dichiarativo delle viste FXML e rendering web integrato (*WebView*). |
-| **AtlantaFX** (`io.github.mkpaz:atlantafx-base`) | `2.1.0` | `kranki-ui` | Fornitura di temi e fogli di stile CSS per la resa estetica dei componenti JavaFX. |
-| **CommonMark** (`org.commonmark:commonmark`, `commonmark-ext-github`) | `0.33.0` | `kranki-ui` | Parsing e rendering della sintassi *Markdown* (incluse le estensioni *GitHub-flavored*) all'interno delle *Flashcard*. |
+| **Apache Log4j2**<br> (`org.apache.logging.log4j:log4j-api`, `log4j-core`) | `2.26.1` | `kranki-core`, `kranki-db`, `kranki-ui`, `kranki-app` | Gestione strutturata del *logging* applicativo; `log4j-core` è incluso in scope `test` nei moduli libreria per evitare *warning* dello `StatusLogger` durante i test. |
+| **Google Gson**<br> (`com.google.code.gson:gson`) | `2.15.0` | `kranki-db` | Serializzazione e deserializzazione JSON per l'archivio locale, i payload REST verso Firebase e le operazioni di *import/export* dei *Mazzi*. |
+| **JavaFX**<br> (`org.openjfx:javafx-controls`, `javafx-fxml`, `javafx-web`) | `25.0.5.1` | `kranki-ui` | Sviluppo dell'interfaccia grafica desktop, caricamento dichiarativo delle viste FXML e rendering web integrato (*WebView*). |
+| **AtlantaFX**<br> (`io.github.mkpaz:atlantafx-base`) | `2.1.0` | `kranki-ui` | Fornitura di temi e fogli di stile CSS per la resa estetica dei componenti JavaFX. |
+| **CommonMark**<br> (`org.commonmark:commonmark`, `commonmark-ext-github`) | `0.33.0` | `kranki-ui` | Parsing e rendering della sintassi *Markdown* (incluse le estensioni *GitHub-flavored*) all'interno delle *Flashcard*. |
 | **KaTeX**<br>*(asset statici JS/CSS, non Maven)* | `0.19.1` | `kranki-ui` | Motore tipografico per il *rendering offline* delle formule matematiche *LaTeX* all'interno della *WebView* (incluso in `src/main/resources/web/katex/`). Include le estensioni *mhchem* (notazione chimica) e *copy-tex* (copia del sorgente TeX). |
 
 
