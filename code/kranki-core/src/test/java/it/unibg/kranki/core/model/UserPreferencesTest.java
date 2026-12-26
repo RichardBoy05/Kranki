@@ -63,8 +63,9 @@ class UserPreferencesTest {
         assertEquals(AppLanguage.EN, prefs.getLanguage());
         assertTrue(prefs.isAutoBuryNewCards());
 
+        LocalTime fourAm = LocalTime.of(4, 0);
         assertThrows(NullPointerException.class, () -> new UserPreferences(null, AppLanguage.IT, false));
-        assertThrows(NullPointerException.class, () -> new UserPreferences(LocalTime.of(4, 0), null, false));
+        assertThrows(NullPointerException.class, () -> new UserPreferences(fourAm, null, false));
     }
 
     /**
@@ -130,13 +131,15 @@ class UserPreferencesTest {
     @Test
     void equalsAndHashCodeCompareAllPreferenceFields() {
         UserPreferences first = new UserPreferences(LocalTime.of(3, 30), AppLanguage.EN, true);
+        UserPreferences sameReference = first;
         UserPreferences equal = new UserPreferences(LocalTime.of(3, 30, 59), AppLanguage.EN, true);
         UserPreferences different = new UserPreferences(LocalTime.of(3, 30), AppLanguage.IT, true);
+        Object differentType = "not-preferences";
 
-        assertEquals(first, first);
+        assertEquals(first, sameReference);
         assertEquals(first, equal);
         assertEquals(first.hashCode(), equal.hashCode());
         assertNotEquals(first, different);
-        assertNotEquals(first, "not-preferences");
+        assertNotEquals(first, differentType);
     }
 }
