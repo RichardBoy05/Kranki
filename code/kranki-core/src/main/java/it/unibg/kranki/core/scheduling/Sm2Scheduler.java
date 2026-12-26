@@ -41,6 +41,8 @@ import it.unibg.kranki.core.types.ReviewRating;
  * {@code EASY}), enforcing strict ascending separation across buttons and
  * capping intervals at {@code 36,500} days.</li>
  * </ul>
+ * 
+ * <p>Requirements: REQ-13.</p>
  */
 public final class Sm2Scheduler implements SchedulingStrategy {
 
