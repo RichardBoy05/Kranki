@@ -138,7 +138,8 @@ class DailyStatsTest {
         assertSame(qualified, qualified.withStreakQualified(true));
         assertFalse(qualified.withStreakQualified(false).streakQualified());
 
-        assertThrows(IllegalArgumentException.class, () -> DailyStats.empty().withStreakQualified(true));
+        DailyStats empty = DailyStats.empty();
+        assertThrows(IllegalArgumentException.class, () -> empty.withStreakQualified(true));
     }
 
     /**
