@@ -54,7 +54,7 @@ public class AuthService {
      * @throws ValidationException if email or password fails domain validation
      *                             rules
      * @throws AuthException       if registration fails at the authentication
-     *                             provider or loading local workspace data fails
+     *                             provider or loading local data fails
      */
     public synchronized void register(String email, String password) throws ValidationException, AuthException {
         String normalizedEmail = validateAndNormalizeEmail(email);
@@ -73,7 +73,7 @@ public class AuthService {
      * @throws ValidationException if email or password is blank or email format is
      *                             invalid
      * @throws AuthException       if authentication fails at the authentication
-     *                             provider or loading local workspace data fails
+     *                             provider or loading local data fails
      */
     public synchronized void login(String email, String password) throws ValidationException, AuthException {
         String normalizedEmail = validateAndNormalizeEmail(email);
@@ -85,8 +85,8 @@ public class AuthService {
 
     /**
      * Attempts to restore a previously persisted session at application startup and
-     * load its local workspace. If loading local workspace data fails, the failure
-     * is logged and the auto-login session is cleared without blocking startup.
+     * load its local workspace. If loading local data fails, the failure is logged
+     * and the auto-login session is cleared without blocking startup.
      *
      * @return an {@link Optional} with the authenticated user's email if restored,
      *         or {@link Optional#empty()} otherwise
@@ -102,7 +102,7 @@ public class AuthService {
             appSession.open(restoredEmail.get(), workspace);
             return restoredEmail;
         } catch (StorageException e) {
-            LOG.error("Failed to load local workspace during session restore; clearing restored session", e);
+            LOG.error("Failed to load local workspace during session restore; clearing session", e);
             clearSessionState();
             return Optional.empty();
         }
@@ -141,8 +141,8 @@ public class AuthService {
      * fails.
      *
      * @param email authenticated user's normalized email
-     * @throws AuthException wrapping the underlying {@link ErrorCode} if local
-     *                       workspace loading fails
+     * @throws AuthException wrapping the underlying {@link ErrorCode} if local data
+     *                       loading fails
      */
     private void activateWorkspaceSession(String email) throws AuthException {
         try {

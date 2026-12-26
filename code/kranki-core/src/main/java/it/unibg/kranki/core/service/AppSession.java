@@ -3,11 +3,12 @@ package it.unibg.kranki.core.service;
 import java.util.Objects;
 import java.util.Optional;
 
+import it.unibg.kranki.core.model.StudyStats;
 import it.unibg.kranki.core.model.Workspace;
 
 /**
  * Shared thread-safe holder for the currently authenticated user's session
- * state and active {@link Workspace}.
+ * state, active {@link Workspace}, and active {@link StudyStats}.
  *
  * <p>
  * Instantiated once at application startup in the composition root and shared
@@ -20,18 +21,19 @@ public final class AppSession {
 
     private String currentUserEmail;
     private Workspace activeWorkspace;
+    private StudyStats activeStudyStats;
 
     /**
-     * Creates an initially closed session with no authenticated user or active
-     * workspace.
+     * Creates an initially closed session with no authenticated user, workspace, or
+     * study statistics.
      */
     public AppSession() {
         // Starts closed until opened by authentication or session restoration.
     }
 
     /**
-     * Opens or replaces the active session atomically with the authenticated user's
-     * email and loaded workspace.
+     * Opens or replaces the active session atomically with an empty
+     * {@link StudyStats} aggregate.
      *
      * @param userEmail authenticated user's email address (must not be {@code null}
      *                  or blank)
@@ -41,30 +43,52 @@ public final class AppSession {
      * @throws NullPointerException     if {@code workspace} is {@code null}
      */
     synchronized void open(String userEmail, Workspace workspace) {
+        open(userEmail, workspace, StudyStats.empty());
+    }
+
+    /**
+     * Opens or replaces the active session atomically with the authenticated user's
+     * email, loaded workspace, and loaded study statistics.
+     *
+     * @param userEmail  authenticated user's email address (must not be
+     *                   {@code null} or blank)
+     * @param workspace  loaded domain workspace (must not be {@code null})
+     * @param studyStats loaded study statistics aggregate (must not be
+     *                   {@code null})
+     * @throws IllegalArgumentException if {@code userEmail} is {@code null} or
+     *                                  blank
+     * @throws NullPointerException     if {@code workspace} or {@code studyStats}
+     *                                  is {@code null}
+     */
+    synchronized void open(String userEmail, Workspace workspace, StudyStats studyStats) {
         if (userEmail == null || userEmail.isBlank()) {
             throw new IllegalArgumentException("User email must not be null or blank");
         }
         Objects.requireNonNull(workspace, "Workspace must not be null");
+        Objects.requireNonNull(studyStats, "Study stats must not be null");
         this.currentUserEmail = userEmail.strip();
         this.activeWorkspace = workspace;
+        this.activeStudyStats = studyStats;
     }
 
     /**
-     * Closes the active session idempotently, clearing the authenticated email and
-     * workspace reference.
+     * Closes the active session idempotently, clearing the authenticated email,
+     * workspace reference, and study statistics reference.
      */
     synchronized void close() {
         this.currentUserEmail = null;
         this.activeWorkspace = null;
+        this.activeStudyStats = null;
     }
 
     /**
-     * Returns whether a user session and workspace are currently active.
+     * Returns whether a user session, workspace, and study statistics aggregate are
+     * currently active.
      *
-     * @return {@code true} if both user email and workspace are active
+     * @return {@code true} if the session is open
      */
     synchronized boolean isAuthenticated() {
-        return activeWorkspace != null && currentUserEmail != null;
+        return activeWorkspace != null && activeStudyStats != null && currentUserEmail != null;
     }
 
     /**
@@ -92,6 +116,20 @@ public final class AppSession {
     }
 
     /**
+     * Returns the currently active {@link StudyStats} aggregate or throws if no
+     * session is open.
+     *
+     * @return the active {@link StudyStats}
+     * @throws IllegalStateException if no workspace session is currently active
+     */
+    synchronized StudyStats requireStudyStats() {
+        if (activeStudyStats == null) {
+            throw new IllegalStateException("No active workspace session");
+        }
+        return activeStudyStats;
+    }
+
+    /**
      * Checks by reference identity whether {@code candidate} is still the active
      * workspace in this session.
      *
@@ -101,5 +139,21 @@ public final class AppSession {
      */
     synchronized boolean isActiveWorkspace(Workspace candidate) {
         return candidate != null && activeWorkspace == candidate;
+    }
+
+    /**
+     * Checks by reference identity whether both {@code candidateWorkspace} and
+     * {@code candidateStudyStats} are still active in this session.
+     *
+     * @param candidateWorkspace  workspace instance previously obtained from this
+     *                            session
+     * @param candidateStudyStats study statistics instance previously obtained from
+     *                            this session
+     * @return {@code true} if both candidates are non-null and match the active
+     *         session references
+     */
+    synchronized boolean isActiveSession(Workspace candidateWorkspace, StudyStats candidateStudyStats) {
+        return candidateWorkspace != null && candidateStudyStats != null && activeWorkspace == candidateWorkspace
+                && activeStudyStats == candidateStudyStats;
     }
 }
