@@ -2,7 +2,9 @@ package it.unibg.kranki.core.dto;
 
 /**
  * Immutable summary of today's study activity displayed in workspace overviews
- * and statistics (REQ-21).
+ * and statistics.
+ *
+ * <p>Requirements: REQ-21.</p>
  *
  * @param reviewedToday        total review attempts recorded during the current
  *                             logical day

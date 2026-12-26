@@ -7,6 +7,8 @@ import java.util.Objects;
  * owning deck, used to pass single or multi-card batch selections to
  * application services.
  *
+ * <p>Requirements: REQ-08, REQ-17.</p>
+ *
  * @param deckId owning deck identifier (normalized via {@link String#strip()})
  * @param cardId target flashcard identifier (normalized via
  *               {@link String#strip()})

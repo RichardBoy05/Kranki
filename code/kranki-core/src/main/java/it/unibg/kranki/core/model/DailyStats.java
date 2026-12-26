@@ -6,7 +6,9 @@ import it.unibg.kranki.core.types.ReviewRating;
 
 /**
  * Immutable value object aggregating all review activity and streak
- * qualification recorded on a single logical study day (REQ-21 / REQ-22).
+ * qualification recorded on a single logical study day.
+ *
+ * <p>Requirements: REQ-21, REQ-22.</p>
  *
  * @param againCount      number of {@link ReviewRating#AGAIN} ratings
  *                        ({@code >= 0})
@@ -140,6 +142,8 @@ public record DailyStats(int againCount, int hardCount, int goodCount, int easyC
      * Returns a {@link DailyStats} instance with the specified streak qualification
      * flag, returning {@code this} unchanged when the flag already matches.
      *
+     * <p>Requirements: REQ-22.</p>
+     *
      * @param newStreakQualified updated streak qualification flag
      * @return updated immutable {@link DailyStats}
      * @throws IllegalArgumentException if {@code newStreakQualified} is
@@ -157,6 +161,8 @@ public record DailyStats(int againCount, int hardCount, int goodCount, int easyC
      * Merges this record with another snapshot of the same logical day using an
      * associative, commutative, and idempotent rule (component-wise maximum for
      * counters and study time, logical OR for streak qualification).
+     *
+     * <p>Requirements: REQ-02, REQ-21, REQ-22.</p>
      *
      * @param other other daily stats snapshot to merge (must not be {@code null})
      * @return merged immutable {@link DailyStats}

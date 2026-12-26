@@ -2,6 +2,8 @@ package it.unibg.kranki.core.exception;
 
 /**
  * Exception thrown when an authentication or registration operation fails.
+ *
+ * <p>Requirements: REQ-01.</p>
  */
 public class AuthException extends KrankiException{
     private static final long serialVersionUID = 1L;

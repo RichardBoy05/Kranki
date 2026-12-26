@@ -4,12 +4,14 @@ import java.util.List;
 
 /**
  * Defines the permanent gamification milestone tracks and their tier unlock
- * thresholds (REQ-22).
+ * thresholds.
  *
  * <p>
  * Each milestone track exposes five unlockable tiers ({@code 1..5}), with tier
  * {@code 0} representing a locked state prior to reaching the first threshold.
  * </p>
+ *
+ * <p>Requirements: REQ-22.</p>
  */
 public enum Milestone {
 

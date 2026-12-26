@@ -8,7 +8,9 @@ import it.unibg.kranki.core.types.ReviewRating;
 /**
  * Immutable summary returned after rating a flashcard in a
  * {@link StudySession}, providing scheduling and timing data for service
- * orchestration and statistics tracking (REQ-21).
+ * orchestration and statistics tracking.
+ *
+ * <p>Requirements: REQ-16, REQ-21.</p>
  *
  * @param cardId           unique identifier of the reviewed flashcard
  * @param rating           rating assigned by the user

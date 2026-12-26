@@ -11,6 +11,8 @@ import it.unibg.kranki.core.types.CardStatus;
  * read-only preview panel, composing {@link CardSummary} to avoid duplicating
  * core content fields and validation.
  *
+ * <p>Requirements: REQ-08, REQ-17.</p>
+ *
  * @param card         base content projection (id, deckId, type, front, back,
  *                     tags)
  * @param deckName     display name of the owning deck

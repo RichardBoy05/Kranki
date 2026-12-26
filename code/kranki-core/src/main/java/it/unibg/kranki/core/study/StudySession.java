@@ -33,6 +33,8 @@ import it.unibg.kranki.core.types.ReviewRating;
  * from the underlying {@link Deck} so live content edits remain immediately
  * visible.
  * </p>
+ *
+ * <p>Requirements: REQ-13, REQ-16, REQ-17, REQ-21.</p>
  */
 public final class StudySession {
 
@@ -215,6 +217,8 @@ public final class StudySession {
      * options on the current flashcard using the injected
      * {@link SchedulingStrategy}.
      *
+     * <p>Requirements: REQ-13, REQ-16.</p>
+     *
      * @return unmodifiable map ordered by {@link ReviewRating} enum declaration
      * @throws IllegalStateException if the session is completed or the strategy
      *                               produces a progress without a due date
@@ -244,6 +248,8 @@ public final class StudySession {
      * rating removes the card from the session queue and increments
      * {@link #getReviewedCount()}.
      * </p>
+     *
+     * <p>Requirements: REQ-16, REQ-21.</p>
      *
      * @param rating recall rating assigned by the user (must not be {@code null})
      * @return immutable {@link ReviewOutcome} describing the completed review step
@@ -286,6 +292,8 @@ public final class StudySession {
      * deck or card progress, discards its partial timer count, hides the back, and
      * restarts the timer for the next card.
      *
+     * <p>Requirements: REQ-17.</p>
+     *
      * @throws IllegalStateException if the session is already completed
      */
     public void skipCurrentCard() {
@@ -301,7 +309,9 @@ public final class StudySession {
      * Removes the current flashcard from the session queue without mutating deck or
      * card state, discards its partial timer count, and starts timing the next card
      * if any remain. Intended for service-level actions such as bury, suspend, or
-     * rescheduling to a future date (REQ-17).
+     * rescheduling to a future date.
+     *
+     * <p>Requirements: REQ-17.</p>
      *
      * @throws IllegalStateException if the session is already completed
      */
@@ -317,9 +327,11 @@ public final class StudySession {
 
     /**
      * Removes a specific flashcard from the session queue if present (for example,
-     * a linked {@code REVERSED} twin affected by a REQ-17 action). If the removed
+     * a linked {@code REVERSED} twin affected by a card control action). If the removed
      * card is currently at the front of the queue, delegates to
      * {@link #removeCurrentCardFromQueue()}.
+     *
+     * <p>Requirements: REQ-17.</p>
      *
      * @param cardId identifier of the flashcard to remove from the queue
      * @return {@code true} if the card was present and removed, {@code false}
@@ -340,7 +352,9 @@ public final class StudySession {
     /**
      * Resets the current card's front/back presentation and restarts its active
      * timer from zero without moving it from the front of the queue (useful after a
-     * REQ-17 reset or same-day due-date override).
+     * reset or same-day due-date override).
+     *
+     * <p>Requirements: REQ-17.</p>
      *
      * @throws IllegalStateException if the session is already completed
      */
@@ -368,6 +382,8 @@ public final class StudySession {
 
     /**
      * Pauses the internal {@link StudyTimer} (idempotent).
+     *
+     * <p>Requirements: REQ-21.</p>
      */
     public void pauseTimer() {
         timer.pause();
@@ -375,6 +391,8 @@ public final class StudySession {
 
     /**
      * Resumes the internal {@link StudyTimer} (idempotent).
+     *
+     * <p>Requirements: REQ-21.</p>
      */
     public void resumeTimer() {
         timer.resume();
@@ -382,6 +400,8 @@ public final class StudySession {
 
     /**
      * Returns whether the internal {@link StudyTimer} is currently paused or idle.
+     *
+     * <p>Requirements: REQ-21.</p>
      *
      * @return {@code true} if stopped, {@code false} if actively running
      */
@@ -392,6 +412,8 @@ public final class StudySession {
     /**
      * Returns the active elapsed study time recorded so far for the current card,
      * capped according to {@link StudyTimer#MAX_CARD_MILLIS}.
+     *
+     * <p>Requirements: REQ-21.</p>
      *
      * @return active elapsed milliseconds for the current card
      */
