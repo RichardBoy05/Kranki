@@ -15,6 +15,8 @@ import it.unibg.kranki.core.types.ReviewRating;
  * {@link #schedule(ReviewProgress, ReviewRating, LocalDate)} multiple times to
  * generate interval previews before committing a review.
  * </p>
+ * 
+ * <p>Requirements: REQ-13, REQ-14.</p>
  */
 @FunctionalInterface
 public interface SchedulingStrategy {
