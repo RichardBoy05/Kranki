@@ -5,11 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import java.time.ZoneId;
-import java.time.ZoneOffset;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -138,42 +135,5 @@ class StudyTimerTest {
         clock.advanceMillis(-5_000L);
         assertEquals(0L, timer.getCurrentElapsedMillis());
         assertEquals(0L, timer.consumeElapsedMillis());
-    }
-
-    /**
-     * Controllable test {@link Clock} allowing deterministic time progression.
-     */
-    private static final class MutableClock extends Clock {
-
-        private Instant current;
-        private final ZoneId zone;
-
-        private MutableClock(Instant initial) {
-            this(initial, ZoneOffset.UTC);
-        }
-
-        private MutableClock(Instant initial, ZoneId zone) {
-            this.current = initial;
-            this.zone = zone;
-        }
-
-        private void advanceMillis(long deltaMillis) {
-            this.current = this.current.plusMillis(deltaMillis);
-        }
-
-        @Override
-        public ZoneId getZone() {
-            return zone;
-        }
-
-        @Override
-        public Clock withZone(ZoneId targetZone) {
-            return new MutableClock(current, targetZone);
-        }
-
-        @Override
-        public Instant instant() {
-            return current;
-        }
     }
 }
