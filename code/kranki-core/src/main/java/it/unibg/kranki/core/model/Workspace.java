@@ -28,6 +28,9 @@ import it.unibg.kranki.core.exception.ValidationException;
  */
 public final class Workspace {
 
+    private static final String NOW_NOT_NULL_MSG = "now must not be null";
+    private static final String DECK_ID_NOT_NULL_MSG = "deckId must not be null";
+
     private final Map<String, Deck> decks = new LinkedHashMap<>();
     private final Map<String, Instant> deletedDeckTombstones = new LinkedHashMap<>();
     private UserPreferences preferences;
@@ -198,7 +201,7 @@ public final class Workspace {
      * @throws NullPointerException if {@code now} is {@code null}
      */
     public Deck createDeck(String name, Instant now) throws ValidationException {
-        Objects.requireNonNull(now, "now must not be null");
+        Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
         Deck deck = new Deck(name, now);
         registerDeck(deck);
         return deck;
@@ -220,7 +223,7 @@ public final class Workspace {
      */
     public void addImportedDeck(Deck importedDeck) throws ValidationException {
         Objects.requireNonNull(importedDeck, "importedDeck must not be null");
-        String deckId = Objects.requireNonNull(importedDeck.getId(), "deckId must not be null");
+        String deckId = Objects.requireNonNull(importedDeck.getId(), DECK_ID_NOT_NULL_MSG);
         if (deletedDeckTombstones.containsKey(deckId)) {
             throw new IllegalArgumentException("Imported deck id conflicts with deleted deck tombstone: " + deckId);
         }
@@ -240,7 +243,7 @@ public final class Workspace {
      * @throws NullPointerException if {@code now} is {@code null}
      */
     public void renameDeck(String deckId, String newName, Instant now) throws ValidationException {
-        Objects.requireNonNull(now, "now must not be null");
+        Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
         Deck deck = getDeckOrThrow(deckId);
         if (hasOtherDeckWithName(newName, deck.getId())) {
             throw new ValidationException(ErrorCode.DECK_NAME_DUPLICATE,
@@ -260,7 +263,7 @@ public final class Workspace {
      * @throws NullPointerException if {@code now} is {@code null}
      */
     public void deleteDeck(String deckId, Instant now) throws ValidationException {
-        Objects.requireNonNull(now, "now must not be null");
+        Objects.requireNonNull(now, NOW_NOT_NULL_MSG);
         Deck existing = getDeckOrThrow(deckId);
         decks.remove(existing.getId());
         deletedDeckTombstones.put(existing.getId(), now);
@@ -296,7 +299,7 @@ public final class Workspace {
      */
     public void applySyncedDeck(Deck remoteDeck) throws ValidationException {
         Objects.requireNonNull(remoteDeck, "remoteDeck must not be null");
-        String deckId = Objects.requireNonNull(remoteDeck.getId(), "deckId must not be null");
+        String deckId = Objects.requireNonNull(remoteDeck.getId(), DECK_ID_NOT_NULL_MSG);
         if (hasOtherDeckWithName(remoteDeck.getName(), deckId)) {
             throw new ValidationException(ErrorCode.DECK_NAME_DUPLICATE,
                     "Another deck with this name already exists: " + remoteDeck.getName());
@@ -325,8 +328,28 @@ public final class Workspace {
         return removedDeck || removedTombstone;
     }
 
+    /**
+     * Counts all review flashcards currently due on {@code logicalToday} across
+     * active (non-archived) decks. New, buried, suspended, and archived-deck cards
+     * are excluded.
+     *
+     * @param logicalToday current logical study date (must not be {@code null})
+     * @return total number of due review cards across active decks ({@code >= 0})
+     * @throws NullPointerException if {@code logicalToday} is {@code null}
+     */
+    public int countActiveDueCards(LocalDate logicalToday) {
+        Objects.requireNonNull(logicalToday, "logicalToday must not be null");
+        int totalDue = 0;
+        for (Deck deck : decks.values()) {
+            if (!deck.isArchived()) {
+                totalDue += deck.countDueCards(logicalToday);
+            }
+        }
+        return totalDue;
+    }
+
     private void registerDeck(Deck deck) throws ValidationException {
-        String deckId = Objects.requireNonNull(deck.getId(), "deckId must not be null");
+        String deckId = Objects.requireNonNull(deck.getId(), DECK_ID_NOT_NULL_MSG);
         if (decks.containsKey(deckId)) {
             throw new IllegalArgumentException("Duplicate deck id in workspace: " + deckId);
         }

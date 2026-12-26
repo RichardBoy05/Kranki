@@ -34,6 +34,7 @@ import it.unibg.kranki.core.exception.ValidationException;
 import it.unibg.kranki.core.model.Deck;
 import it.unibg.kranki.core.model.Flashcard;
 import it.unibg.kranki.core.model.ReviewProgress;
+import it.unibg.kranki.core.model.StudyStats;
 import it.unibg.kranki.core.model.Workspace;
 import it.unibg.kranki.core.observer.WorkspaceEventType;
 import it.unibg.kranki.core.observer.WorkspaceNotifier;
@@ -52,6 +53,7 @@ public class DeckService {
 
     private static final Logger LOG = LogManager.getLogger(DeckService.class);
     public static final int DEFAULT_DAILY_NEW_CARDS_LIMIT = Deck.DEFAULT_DAILY_NEW_CARDS_LIMIT;
+    public static final int MAX_DUE_DATE_OFFSET_DAYS = Flashcard.MAX_DUE_DATE_OFFSET_DAYS;
     private static final String DECK_ID_FIELD = "Deck id";
     private static final String CARD_ID_FIELD = "Card id";
 
@@ -185,8 +187,9 @@ public class DeckService {
     }
 
     /**
-     * Archives or restores an existing deck, persists the change, and notifies
-     * workspace observers.
+     * Archives or restores an existing deck, persists the change, reconciles
+     * today's streak state, and notifies workspace observers outside the session
+     * lock whenever the deck change has been committed.
      *
      * @param deckId   identifier of the target deck
      * @param archived {@code true} to archive the deck, {@code false} to restore it
@@ -195,26 +198,33 @@ public class DeckService {
      */
     public void setDeckArchived(String deckId, boolean archived) throws ValidationException, StorageException {
         requireNonBlankId(deckId, DECK_ID_FIELD);
-        String canonicalDeckId;
-        synchronized (appSession) {
-            Workspace workspace = appSession.requireWorkspace();
-            Deck deck = workspace.getDeckOrThrow(deckId);
-            Instant now = clock.instant();
-            if (archived) {
-                deck.archive(now);
-            } else {
-                deck.unarchive(now);
+        String canonicalDeckId = null;
+        boolean committed = false;
+        try {
+            synchronized (appSession) {
+                Workspace workspace = appSession.requireWorkspace();
+                Deck deck = workspace.getDeckOrThrow(deckId);
+                Instant now = clock.instant();
+                if (archived) {
+                    deck.archive(now);
+                } else {
+                    deck.unarchive(now);
+                }
+                localRepository.saveDeck(deck);
+                canonicalDeckId = deck.getId();
+                committed = true;
+                reconcileTodayStreak(workspace, currentLogicalToday(workspace));
             }
-            localRepository.saveDeck(deck);
-            canonicalDeckId = deck.getId();
+        } finally {
+            notifyDeckChangedIfCommitted(committed, canonicalDeckId);
         }
         LOG.info("Set deck {} archived={}", canonicalDeckId, archived);
-        notifier.notifyObservers(WorkspaceEventType.DECKS_CHANGED, canonicalDeckId);
     }
 
     /**
      * Permanently deletes a deck along with all its flashcards, records a local
-     * deletion tombstone, and notifies workspace observers.
+     * deletion tombstone, reconciles today's streak state, and notifies workspace
+     * observers outside the session lock whenever the deletion has been committed.
      *
      * @param deckId identifier of the deck to delete
      * @throws ValidationException if the deck identifier does not exist
@@ -222,24 +232,30 @@ public class DeckService {
      */
     public void deleteDeck(String deckId) throws ValidationException, StorageException {
         requireNonBlankId(deckId, DECK_ID_FIELD);
-        String canonicalDeckId;
-        synchronized (appSession) {
-            Workspace workspace = appSession.requireWorkspace();
-            Deck existing = workspace.getDeckOrThrow(deckId);
-            Instant now = clock.instant();
-            canonicalDeckId = existing.getId();
-            localRepository.deleteDeck(canonicalDeckId, now);
-            workspace.deleteDeck(canonicalDeckId, now);
+        String canonicalDeckId = null;
+        boolean committed = false;
+        try {
+            synchronized (appSession) {
+                Workspace workspace = appSession.requireWorkspace();
+                Deck existing = workspace.getDeckOrThrow(deckId);
+                Instant now = clock.instant();
+                canonicalDeckId = existing.getId();
+                localRepository.deleteDeck(canonicalDeckId, now);
+                workspace.deleteDeck(canonicalDeckId, now);
+                committed = true;
+                reconcileTodayStreak(workspace, currentLogicalToday(workspace));
+            }
+        } finally {
+            notifyDeckChangedIfCommitted(committed, canonicalDeckId);
         }
         LOG.info("Deleted deck {}", canonicalDeckId);
-        notifier.notifyObservers(WorkspaceEventType.DECKS_CHANGED, canonicalDeckId);
     }
 
     /**
      * Atomically updates a deck's name, daily new-card limit, optional Exam Mode
      * deadline, and archive status in a single persistence operation and emits a
-     * single {@link WorkspaceEventType#DECKS_CHANGED} event if any field changed
-     * (REQ-19).
+     * single {@link WorkspaceEventType#DECKS_CHANGED} event if the deck change was
+     * committed (REQ-19).
      *
      * <p>
      * An existing exam deadline left unchanged is preserved even if it is today or
@@ -272,39 +288,43 @@ public class DeckService {
                     "Daily new cards limit must not be negative, got: " + dailyNewCardsLimit);
         }
 
-        String canonicalDeckId;
-        boolean modified = false;
-        synchronized (appSession) {
-            Workspace workspace = appSession.requireWorkspace();
-            Deck deck = workspace.getDeckOrThrow(deckId);
-            canonicalDeckId = deck.getId();
-            LocalDate logicalToday = currentLogicalToday(workspace);
-            validateChangedExamDeadline(deck, examDeadline, logicalToday);
+        String canonicalDeckId = null;
+        boolean deckCommitted = false;
+        try {
+            synchronized (appSession) {
+                Workspace workspace = appSession.requireWorkspace();
+                Deck deck = workspace.getDeckOrThrow(deckId);
+                canonicalDeckId = deck.getId();
+                LocalDate logicalToday = currentLogicalToday(workspace);
+                validateChangedExamDeadline(deck, examDeadline, logicalToday);
 
-            Deck backup = cloneDeckSnapshot(deck);
-            Instant now = clock.instant();
-            boolean committed = false;
-            try {
-                if (newName == null || !deck.getName().equals(newName.strip())) {
-                    workspace.renameDeck(canonicalDeckId, newName, now);
-                    modified = true;
-                }
-                if (applyDeckOptionChanges(deck, dailyNewCardsLimit, examDeadline, archived, logicalToday, now)) {
-                    modified = true;
-                }
-                if (!modified) {
-                    return;
-                }
-                localRepository.saveDeck(deck);
-                committed = true;
-            } finally {
-                if (!committed && modified) {
-                    restoreDeckSnapshot(workspace, backup);
+                Deck backup = deck.copySnapshot();
+                Instant now = clock.instant();
+                boolean modified = false;
+                try {
+                    if (newName == null || !deck.getName().equals(newName.strip())) {
+                        workspace.renameDeck(canonicalDeckId, newName, now);
+                        modified = true;
+                    }
+                    if (applyDeckOptionChanges(deck, dailyNewCardsLimit, examDeadline, archived, logicalToday, now)) {
+                        modified = true;
+                    }
+                    if (!modified) {
+                        return;
+                    }
+                    localRepository.saveDeck(deck);
+                    deckCommitted = true;
+                    reconcileTodayStreak(workspace, logicalToday);
+                } finally {
+                    if (!deckCommitted && modified) {
+                        restoreDeckSnapshot(workspace, backup);
+                    }
                 }
             }
+        } finally {
+            notifyDeckChangedIfCommitted(deckCommitted, canonicalDeckId);
         }
         LOG.info("Updated settings for deck {}", canonicalDeckId);
-        notifier.notifyObservers(WorkspaceEventType.DECKS_CHANGED, canonicalDeckId);
     }
 
     /**
@@ -414,7 +434,9 @@ public class DeckService {
 
     /**
      * Imports a deck from a local exchange file into the active workspace with
-     * regenerated identifiers, persists it locally, and notifies observers.
+     * regenerated identifiers, persists it locally, reconciles today's streak
+     * state, and notifies observers outside the session lock whenever the deck
+     * import has been committed.
      *
      * @param sourceFile path to the local deck file to import (must not be
      *                   {@code null})
@@ -428,28 +450,34 @@ public class DeckService {
         Objects.requireNonNull(sourceFile, "Source file must not be null");
         Deck rawImported = deckExchangePort.importDeck(sourceFile);
 
-        String importedId;
-        String importedName;
-        synchronized (appSession) {
-            Workspace workspace = appSession.requireWorkspace();
-            if (workspace.hasDeckWithName(rawImported.getName())) {
-                throw new ValidationException(ErrorCode.DECK_NAME_DUPLICATE,
-                        "A deck with this name already exists: " + rawImported.getName());
+        String importedId = null;
+        String importedName = null;
+        boolean committed = false;
+        try {
+            synchronized (appSession) {
+                Workspace workspace = appSession.requireWorkspace();
+                if (workspace.hasDeckWithName(rawImported.getName())) {
+                    throw new ValidationException(ErrorCode.DECK_NAME_DUPLICATE,
+                            "A deck with this name already exists: " + rawImported.getName());
+                }
+                Instant now = clock.instant();
+                Deck importedDeck = buildImportedCopy(rawImported, now);
+                workspace.addImportedDeck(importedDeck);
+                try {
+                    localRepository.saveDeck(importedDeck);
+                } catch (StorageException e) {
+                    rollbackCreatedDeck(workspace, importedDeck.getId(), now);
+                    throw e;
+                }
+                importedId = importedDeck.getId();
+                importedName = importedDeck.getName();
+                committed = true;
+                reconcileTodayStreak(workspace, currentLogicalToday(workspace));
             }
-            Instant now = clock.instant();
-            Deck importedDeck = buildImportedCopy(rawImported, now);
-            workspace.addImportedDeck(importedDeck);
-            try {
-                localRepository.saveDeck(importedDeck);
-            } catch (StorageException e) {
-                rollbackCreatedDeck(workspace, importedDeck.getId(), now);
-                throw e;
-            }
-            importedId = importedDeck.getId();
-            importedName = importedDeck.getName();
+        } finally {
+            notifyDeckChangedIfCommitted(committed, importedId);
         }
         LOG.info("Imported deck '{}' ({}) from {}", importedName, importedId, sourceFile.getFileName());
-        notifier.notifyObservers(WorkspaceEventType.DECKS_CHANGED, importedId);
     }
 
     /**
@@ -637,9 +665,9 @@ public class DeckService {
 
     /**
      * Overrides the due date of one or more flashcards by a non-negative offset in
-     * logical days from today (bounded by
-     * {@link StudyService#MAX_DUE_DATE_OFFSET_DAYS}), saving each modified deck
-     * once, and emitting a single {@link WorkspaceEventType#CARDS_CHANGED} event.
+     * logical days from today (bounded by {@link #MAX_DUE_DATE_OFFSET_DAYS}),
+     * saving each modified deck once, and emitting a single
+     * {@link WorkspaceEventType#CARDS_CHANGED} event.
      *
      * @param cards         references of target flashcards (empty list is a no-op)
      * @param daysFromToday logical day offset ({@code 0} = today, {@code 1} =
@@ -653,9 +681,9 @@ public class DeckService {
      *                             stay committed and are notified)
      */
     public void setCardsDueDate(List<CardRef> cards, int daysFromToday) throws ValidationException, StorageException {
-        if (daysFromToday < 0 || daysFromToday > StudyService.MAX_DUE_DATE_OFFSET_DAYS) {
+        if (daysFromToday < 0 || daysFromToday > MAX_DUE_DATE_OFFSET_DAYS) {
             throw new ValidationException(ErrorCode.CARD_INVALID_DUE_DATE,
-                    "Due date offset must be between 0 and " + StudyService.MAX_DUE_DATE_OFFSET_DAYS + " days");
+                    "Due date offset must be between 0 and " + MAX_DUE_DATE_OFFSET_DAYS + " days");
         }
         applyBatchMutation(cards, "setDueDate", (deck, cardId, logicalToday, now) -> deck.setCardDueDate(cardId,
                 logicalToday.plusDays(daysFromToday), logicalToday, now));
@@ -698,6 +726,19 @@ public class DeckService {
 
     private LocalDate currentLogicalToday(Workspace workspace) {
         return workspace.computeLogicalDate(ZonedDateTime.now(clock));
+    }
+
+    /**
+     * Re-evaluates today's in-session streak qualification flag after a deck or
+     * card mutation changes active due cards.
+     *
+     * @param workspace    active workspace
+     * @param logicalToday current logical study date
+     */
+    private void reconcileTodayStreak(Workspace workspace, LocalDate logicalToday) {
+        StudyStats studyStats = appSession.requireStudyStats();
+        boolean streakQualified = workspace.countActiveDueCards(logicalToday) == 0;
+        studyStats.updateStreakQualification(logicalToday, streakQualified);
     }
 
     /**
@@ -895,7 +936,7 @@ public class DeckService {
     /**
      * Validates all target references upfront, mutates each affected deck
      * atomically in memory with per-deck rollback on save failure, persists each
-     * modified deck once, and broadcasts a single
+     * modified deck once, reconciles today's streak state, and broadcasts a single
      * {@link WorkspaceEventType#CARDS_CHANGED} event outside
      * {@code synchronized (appSession)}.
      *
@@ -931,6 +972,9 @@ public class DeckService {
                         totalChangedCards += deckChanges;
                     }
                 }
+                if (totalChangedCards > 0) {
+                    reconcileTodayStreak(workspace, logicalToday);
+                }
             }
         } finally {
             notifyCardsChanged(changedDeckIds);
@@ -959,7 +1003,7 @@ public class DeckService {
      */
     private int applyDeckBatch(Workspace workspace, Deck deck, Set<String> cardIds, LocalDate logicalToday, Instant now,
             CardMutation mutation) throws ValidationException, StorageException {
-        Deck backup = cloneDeckSnapshot(deck);
+        Deck backup = deck.copySnapshot();
         int modifiedCount = 0;
         boolean committed = false;
         try {
@@ -1035,27 +1079,6 @@ public class DeckService {
     }
 
     /**
-     * Creates an isolated deep snapshot of {@code source} preserving all
-     * identifiers, twin links, progress, and sync timestamps for per-deck rollback.
-     *
-     * @param source deck to snapshot
-     * @return cloned {@link Deck} instance
-     * @throws ValidationException if deck or card invariants fail
-     */
-    private static Deck cloneDeckSnapshot(Deck source) throws ValidationException {
-        List<Flashcard> copiedCards = new ArrayList<>(source.getTotalCardCount());
-        for (Flashcard card : source.getCards()) {
-            copiedCards.add(Flashcard.restore(card.getId(), card.getFront(), card.getBack(), card.getProgress(),
-                    card.getType(), card.getStatus(), card.getBuriedLogicalDate().orElse(null), card.getFlag(),
-                    card.getTags(), card.getLinkedCardId().orElse(null)));
-        }
-        return Deck.restore(source.getId(), source.getName(), copiedCards, source.getUpdatedAt(),
-                source.getLastSyncedAt().orElse(null), source.getExamDeadline().orElse(null), source.isArchived(),
-                source.getDailyNewCardsLimit().orElse(null), source.getPersistedNewCardsStudiedToday(),
-                source.getNewCardsCounterDate().orElse(null));
-    }
-
-    /**
      * Restores a previously cloned deck snapshot into the active workspace after a
      * failed save. Safe only when no {@code StudySession} holds a direct reference
      * to the replaced {@link Deck} instance.
@@ -1069,6 +1092,20 @@ public class DeckService {
         } catch (ValidationException ex) {
             LOG.error("Failed to roll back deck {} after aborted batch update", backup.getId(), ex);
             throw new IllegalStateException("Unable to roll back deck after failed save: " + backup.getId(), ex);
+        }
+    }
+
+    /**
+     * Emits {@link WorkspaceEventType#DECKS_CHANGED} when a deck-level mutation has
+     * already been committed to local storage. Must be called outside
+     * {@code synchronized (appSession)}.
+     *
+     * @param committed whether the deck mutation was committed locally
+     * @param deckId    identifier of the affected deck
+     */
+    private void notifyDeckChangedIfCommitted(boolean committed, String deckId) {
+        if (committed) {
+            notifier.notifyObservers(WorkspaceEventType.DECKS_CHANGED, deckId);
         }
     }
 

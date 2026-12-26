@@ -30,6 +30,12 @@ import it.unibg.kranki.core.types.CardType;
  */
 public final class Flashcard {
 
+    /**
+     * Technical upper bound (10,000 logical days) for manual due-date overrides,
+     * keeping scheduled dates well within standard four-digit years.
+     */
+    public static final int MAX_DUE_DATE_OFFSET_DAYS = 10_000;
+
     private final String id;
     private String front;
     private String back;

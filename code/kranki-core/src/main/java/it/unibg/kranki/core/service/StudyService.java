@@ -4,7 +4,9 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.ZonedDateTime;
+import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -12,15 +14,21 @@ import java.util.Optional;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import it.unibg.kranki.core.dto.CollectionStatsSnapshot;
+import it.unibg.kranki.core.dto.DailyStatPoint;
 import it.unibg.kranki.core.dto.DailyStudySummary;
 import it.unibg.kranki.core.dto.GamificationSummary;
 import it.unibg.kranki.core.dto.MilestoneProgress;
+import it.unibg.kranki.core.dto.StatsOverview;
 import it.unibg.kranki.core.dto.StudyCardView;
 import it.unibg.kranki.core.exception.ErrorCode;
 import it.unibg.kranki.core.exception.StorageException;
 import it.unibg.kranki.core.exception.ValidationException;
+import it.unibg.kranki.core.model.DailyStats;
 import it.unibg.kranki.core.model.Deck;
 import it.unibg.kranki.core.model.Flashcard;
+import it.unibg.kranki.core.model.Milestone;
+import it.unibg.kranki.core.model.StudyStats;
 import it.unibg.kranki.core.model.Workspace;
 import it.unibg.kranki.core.observer.WorkspaceEventType;
 import it.unibg.kranki.core.observer.WorkspaceNotifier;
@@ -36,8 +44,8 @@ import it.unibg.kranki.core.types.ReviewRating;
 
 /**
  * Application service facade orchestrating spaced-repetition study sessions,
- * card-level study actions (REQ-17), active study timing, and daily study
- * activity summaries.
+ * card-level study actions (REQ-17), active study timing, study statistics
+ * (REQ-21), and gamification progression (REQ-22).
  */
 public class StudyService {
 
@@ -45,7 +53,7 @@ public class StudyService {
      * Technical upper bound (10,000 logical days) for manual due-date overrides,
      * keeping scheduled dates well within standard four-digit years.
      */
-    public static final int MAX_DUE_DATE_OFFSET_DAYS = 10_000;
+    public static final int MAX_DUE_DATE_OFFSET_DAYS = Flashcard.MAX_DUE_DATE_OFFSET_DAYS;
 
     private static final Logger LOG = LogManager.getLogger(StudyService.class);
 
@@ -59,18 +67,14 @@ public class StudyService {
     private int lastSessionReviewedCount;
     private Workspace lastSessionWorkspace;
 
-    private Workspace dailyStatsWorkspace;
-    private LocalDate dailyStatsDate;
-    private int reviewedTodayCount;
-    private long studyTimeTodayMillis;
-
     /**
      * Creates a study service coordinating study sessions, local deck persistence,
      * and pull-based observer notifications.
      *
-     * @param appSession      shared session holding the active workspace
+     * @param appSession      shared session holding the active workspace and study
+     *                        statistics
      * @param notifier        shared workspace event broadcaster
-     * @param localRepository port for persisting reviewed and modified decks
+     * @param localRepository port for persisting reviewed decks
      * @param clock           time source for logical dates and study timing
      */
     public StudyService(AppSession appSession, WorkspaceNotifier notifier, LocalRepository localRepository,
@@ -82,28 +86,70 @@ public class StudyService {
     }
 
     /**
-     * Returns the current user's streak and milestone progression summary for the
-     * main workspace dashboard.
+     * Returns the current user's streak and milestone progression summary computed
+     * from {@link StudyStats}.
      *
      * @return immutable {@link GamificationSummary}
      */
     public GamificationSummary getGamificationSummary() {
-        MilestoneProgress volume = new MilestoneProgress(3, 3500, 2000, 5000);
-        MilestoneProgress streak = new MilestoneProgress(5, 410, 365, 365);
-        return new GamificationSummary(12, 410, false, volume, streak);
+        synchronized (appSession) {
+            Workspace workspace = appSession.requireWorkspace();
+            StudyStats studyStats = appSession.requireStudyStats();
+            return buildGamificationSummary(studyStats, currentLogicalToday(workspace));
+        }
     }
 
     /**
-     * Returns today's studied flashcard count and active study duration tracked
-     * during the current logical day within the active workspace session.
+     * Returns today's studied flashcard count and active study duration recorded
+     * for the current logical day in {@link StudyStats}.
      *
      * @return immutable {@link DailyStudySummary}
      */
     public DailyStudySummary getDailyStudySummary() {
         synchronized (appSession) {
             Workspace workspace = appSession.requireWorkspace();
-            ensureDailyStatsContext(workspace, currentLogicalToday(workspace));
-            return new DailyStudySummary(reviewedTodayCount, studyTimeTodayMillis);
+            StudyStats studyStats = appSession.requireStudyStats();
+            DailyStats today = studyStats.getDailyStatsOrEmpty(currentLogicalToday(workspace));
+            return new DailyStudySummary(today.totalReviews(), today.studyTimeMillis());
+        }
+    }
+
+    /**
+     * Returns a full statistics and gamification overview covering the entire
+     * recorded study history (REQ-21 / REQ-22).
+     *
+     * @return immutable {@link StatsOverview}
+     */
+    public StatsOverview getStatsOverview() {
+        synchronized (appSession) {
+            Workspace workspace = appSession.requireWorkspace();
+            StudyStats studyStats = appSession.requireStudyStats();
+            LocalDate logicalToday = currentLogicalToday(workspace);
+            return buildStatsOverview(workspace, studyStats, logicalToday, studyStats.getAllDailyStats());
+        }
+    }
+
+    /**
+     * Returns a statistics and gamification overview whose daily history series is
+     * scoped to the trailing {@code historyDays} logical days ending on today
+     * (inclusive).
+     *
+     * @param historyDays number of trailing logical days to include (must be
+     *                    {@code >= 1})
+     * @return immutable {@link StatsOverview}
+     * @throws IllegalArgumentException if {@code historyDays < 1}
+     */
+    public StatsOverview getStatsOverview(int historyDays) {
+        if (historyDays < 1) {
+            throw new IllegalArgumentException("historyDays must be at least 1, got: " + historyDays);
+        }
+        synchronized (appSession) {
+            Workspace workspace = appSession.requireWorkspace();
+            StudyStats studyStats = appSession.requireStudyStats();
+            LocalDate logicalToday = currentLogicalToday(workspace);
+            LocalDate startDate = logicalToday.minusDays(historyDays - 1L);
+            return buildStatsOverview(workspace, studyStats, logicalToday,
+                    studyStats.getHistoryRange(startDate, logicalToday));
         }
     }
 
@@ -173,25 +219,22 @@ public class StudyService {
      */
     public void revealAnswer() {
         synchronized (appSession) {
-            Workspace workspace = appSession.requireWorkspace();
-            if (activeSession == null || !appSession.isActiveWorkspace(activeSessionWorkspace)) {
-                clearActiveSession(false);
+            appSession.requireWorkspace();
+            if (findLiveSessionDeck().isEmpty()) {
                 throw new IllegalStateException("No active study session");
-            }
-            if (!Objects.equals(activeSessionWorkspace, workspace)) {
-                throw new IllegalStateException("Active study session does not match current workspace");
             }
             activeSession.revealBack();
         }
     }
 
     /**
-     * Records a user evaluation for the active flashcard, updates daily in-memory
-     * study statistics, persists the updated deck, and advances the queue.
+     * Records a user evaluation for the active flashcard, persists the updated
+     * deck, updates daily study statistics and streak qualification in
+     * {@link StudyStats}, and advances the queue.
      *
      * @param rating subjective review rating selected by the user
      * @throws ValidationException   if the active card or deck is no longer valid
-     * @throws StorageException      if persisting updated progress fails
+     * @throws StorageException      if persisting updated deck progress fails
      * @throws IllegalStateException if no active card is currently queued or the
      *                               answer side has not been revealed yet
      */
@@ -201,18 +244,18 @@ public class StudyService {
         int reviewedInSession;
         synchronized (appSession) {
             ActiveContext ctx = requireActiveContext();
+            StudyStats studyStats = appSession.requireStudyStats();
             outcome = ctx.session().rate(rating);
             localRepository.saveDeck(ctx.deck());
-
-            ensureDailyStatsContext(ctx.workspace(), currentLogicalToday(ctx.workspace()));
-            reviewedTodayCount++;
-            studyTimeTodayMillis += outcome.elapsedMillis();
-
             reviewedInSession = ctx.session().getReviewedCount();
             if (outcome.sessionCompleted()) {
                 lastSessionReviewedCount = reviewedInSession;
                 lastSessionWorkspace = ctx.workspace();
             }
+
+            LocalDate statsDate = ctx.session().getLogicalToday();
+            boolean streakQualified = ctx.workspace().countActiveDueCards(statsDate) == 0;
+            studyStats.recordReview(statsDate, rating, outcome.elapsedMillis(), streakQualified);
         }
         LOG.info("Rated card {} as {} in {} ms (session reviewed={})", outcome.cardId(), rating,
                 outcome.elapsedMillis(), reviewedInSession);
@@ -237,50 +280,63 @@ public class StudyService {
 
     /**
      * Buries the active flashcard for the remainder of the session's logical day,
-     * persists the change, removes it from the active queue, and notifies workspace
-     * observers.
+     * persists the deck, reconciles streak state, removes it from the active queue,
+     * and notifies workspace observers.
      *
      * @throws ValidationException   if the active card or deck is no longer valid
      * @throws StorageException      if persisting the change fails
      * @throws IllegalStateException if no active card is currently queued
      */
     public void buryCurrentCard() throws ValidationException, StorageException {
-        String buriedCardId;
-        String deckId;
-        synchronized (appSession) {
-            ActiveContext ctx = requireActiveContext();
-            buriedCardId = ctx.cardId();
-            deckId = ctx.deck().getId();
-            ctx.deck().buryCard(buriedCardId, ctx.session().getLogicalToday(), clock.instant());
-            localRepository.saveDeck(ctx.deck());
-            ctx.session().removeCurrentCardFromQueue();
+        String buriedCardId = null;
+        String deckId = null;
+        boolean deckSaved = false;
+        try {
+            synchronized (appSession) {
+                ActiveContext ctx = requireActiveContext();
+                buriedCardId = ctx.cardId();
+                deckId = ctx.deck().getId();
+                LocalDate sessionToday = ctx.session().getLogicalToday();
+                ctx.deck().buryCard(buriedCardId, sessionToday, clock.instant());
+                localRepository.saveDeck(ctx.deck());
+                deckSaved = true;
+                ctx.session().removeCurrentCardFromQueue();
+                reconcileTodayStreak(ctx.workspace(), appSession.requireStudyStats(), sessionToday);
+            }
+        } finally {
+            notifyCardsChangedIfSaved(deckSaved, deckId);
         }
         LOG.info("Buried card {} in deck {}", buriedCardId, deckId);
-        notifier.notifyObservers(WorkspaceEventType.CARDS_CHANGED, deckId);
     }
 
     /**
      * Indefinitely suspends the active flashcard until manually reactivated,
-     * persists the change, removes it from the active queue, and notifies workspace
-     * observers.
+     * persists the deck, reconciles streak state, removes it from the active queue,
+     * and notifies workspace observers.
      *
      * @throws ValidationException   if the active card or deck is no longer valid
      * @throws StorageException      if persisting the change fails
      * @throws IllegalStateException if no active card is currently queued
      */
     public void suspendCurrentCard() throws ValidationException, StorageException {
-        String suspendedCardId;
-        String deckId;
-        synchronized (appSession) {
-            ActiveContext ctx = requireActiveContext();
-            suspendedCardId = ctx.cardId();
-            deckId = ctx.deck().getId();
-            ctx.deck().suspendCard(suspendedCardId, clock.instant());
-            localRepository.saveDeck(ctx.deck());
-            ctx.session().removeCurrentCardFromQueue();
+        String suspendedCardId = null;
+        String deckId = null;
+        boolean deckSaved = false;
+        try {
+            synchronized (appSession) {
+                ActiveContext ctx = requireActiveContext();
+                suspendedCardId = ctx.cardId();
+                deckId = ctx.deck().getId();
+                ctx.deck().suspendCard(suspendedCardId, clock.instant());
+                localRepository.saveDeck(ctx.deck());
+                deckSaved = true;
+                ctx.session().removeCurrentCardFromQueue();
+                reconcileTodayStreak(ctx.workspace(), appSession.requireStudyStats(), ctx.session().getLogicalToday());
+            }
+        } finally {
+            notifyCardsChangedIfSaved(deckSaved, deckId);
         }
         LOG.info("Suspended card {} in deck {}", suspendedCardId, deckId);
-        notifier.notifyObservers(WorkspaceEventType.CARDS_CHANGED, deckId);
     }
 
     /**
@@ -309,9 +365,9 @@ public class StudyService {
 
     /**
      * Overrides the due date of the active flashcard by a number of logical days
-     * from the session's logical date, persists the change, removes it from today's
-     * queue when scheduled for a future date or restarts it if due today, and
-     * notifies workspace observers.
+     * from the session's logical date, persists the deck, reconciles streak state,
+     * removes it from today's queue when scheduled for a future date or restarts it
+     * if due today, and notifies workspace observers.
      *
      * @param daysFromToday non-negative offset in logical days from today
      *                      ({@code 0} = today, {@code 1} = tomorrow)
@@ -327,50 +383,63 @@ public class StudyService {
             throw new ValidationException(ErrorCode.CARD_INVALID_DUE_DATE,
                     "Due date offset must be between 0 and " + MAX_DUE_DATE_OFFSET_DAYS + " days");
         }
-        String cardId;
-        String deckId;
-        LocalDate targetDate;
-        synchronized (appSession) {
-            ActiveContext ctx = requireActiveContext();
-            cardId = ctx.cardId();
-            deckId = ctx.deck().getId();
-            LocalDate sessionToday = ctx.session().getLogicalToday();
-            targetDate = sessionToday.plusDays(daysFromToday);
-            ctx.deck().setCardDueDate(cardId, targetDate, sessionToday, clock.instant());
-            localRepository.saveDeck(ctx.deck());
-            if (daysFromToday > 0) {
-                ctx.session().removeCurrentCardFromQueue();
-            } else {
-                ctx.session().restartCurrentCard();
+        String cardId = null;
+        String deckId = null;
+        LocalDate targetDate = null;
+        boolean deckSaved = false;
+        try {
+            synchronized (appSession) {
+                ActiveContext ctx = requireActiveContext();
+                cardId = ctx.cardId();
+                deckId = ctx.deck().getId();
+                LocalDate sessionToday = ctx.session().getLogicalToday();
+                targetDate = sessionToday.plusDays(daysFromToday);
+                ctx.deck().setCardDueDate(cardId, targetDate, sessionToday, clock.instant());
+                localRepository.saveDeck(ctx.deck());
+                deckSaved = true;
+                if (daysFromToday > 0) {
+                    ctx.session().removeCurrentCardFromQueue();
+                } else {
+                    ctx.session().restartCurrentCard();
+                }
+                reconcileTodayStreak(ctx.workspace(), appSession.requireStudyStats(), sessionToday);
             }
+        } finally {
+            notifyCardsChangedIfSaved(deckSaved, deckId);
         }
         LOG.info("Set due date {} (+{} logical day(s)) on card {} in deck {}", targetDate, daysFromToday, cardId,
                 deckId);
-        notifier.notifyObservers(WorkspaceEventType.CARDS_CHANGED, deckId);
     }
 
     /**
      * Resets all spaced-repetition learning history for the active flashcard,
-     * reverting it to a new card, persists the change, restarts the card view/timer
-     * at the front of the queue, and notifies workspace observers.
+     * reverting it to a new card, persists the deck, reconciles streak state,
+     * restarts the card view/timer at the front of the queue, and notifies
+     * workspace observers.
      *
      * @throws ValidationException   if the active card or deck is no longer valid
      * @throws StorageException      if persisting the change fails
      * @throws IllegalStateException if no active card is currently queued
      */
     public void resetCurrentCard() throws ValidationException, StorageException {
-        String cardId;
-        String deckId;
-        synchronized (appSession) {
-            ActiveContext ctx = requireActiveContext();
-            cardId = ctx.cardId();
-            deckId = ctx.deck().getId();
-            ctx.deck().resetCard(cardId, clock.instant());
-            localRepository.saveDeck(ctx.deck());
-            ctx.session().restartCurrentCard();
+        String cardId = null;
+        String deckId = null;
+        boolean deckSaved = false;
+        try {
+            synchronized (appSession) {
+                ActiveContext ctx = requireActiveContext();
+                cardId = ctx.cardId();
+                deckId = ctx.deck().getId();
+                ctx.deck().resetCard(cardId, clock.instant());
+                localRepository.saveDeck(ctx.deck());
+                deckSaved = true;
+                ctx.session().restartCurrentCard();
+                reconcileTodayStreak(ctx.workspace(), appSession.requireStudyStats(), ctx.session().getLogicalToday());
+            }
+        } finally {
+            notifyCardsChangedIfSaved(deckSaved, deckId);
         }
         LOG.info("Reset learning progress for card {} in deck {}", cardId, deckId);
-        notifier.notifyObservers(WorkspaceEventType.CARDS_CHANGED, deckId);
     }
 
     /**
@@ -448,6 +517,33 @@ public class StudyService {
     }
 
     /**
+     * Re-evaluates today's streak qualification flag in {@link StudyStats} after an
+     * action alters active due cards.
+     *
+     * @param workspace   active workspace
+     * @param studyStats  active study statistics
+     * @param logicalDate logical date to reconcile
+     */
+    private static void reconcileTodayStreak(Workspace workspace, StudyStats studyStats, LocalDate logicalDate) {
+        boolean streakQualified = workspace.countActiveDueCards(logicalDate) == 0;
+        studyStats.updateStreakQualification(logicalDate, streakQualified);
+    }
+
+    /**
+     * Emits {@link WorkspaceEventType#CARDS_CHANGED} when the deck mutation was
+     * committed to storage. Must be called outside
+     * {@code synchronized (appSession)}.
+     *
+     * @param deckSaved {@code true} if the deck was saved to local storage
+     * @param deckId    affected deck identifier
+     */
+    private void notifyCardsChangedIfSaved(boolean deckSaved, String deckId) {
+        if (deckSaved) {
+            notifier.notifyObservers(WorkspaceEventType.CARDS_CHANGED, deckId);
+        }
+    }
+
+    /**
      * Resolves and validates the active session, owning workspace, live deck, and
      * current queued flashcard identifier.
      *
@@ -459,9 +555,8 @@ public class StudyService {
      *                               archived
      */
     private ActiveContext requireActiveContext() throws ValidationException {
-        Workspace workspace = Objects.requireNonNull(appSession.requireWorkspace(),
-                "Active workspace must not be null");
-        if (activeSession == null || !appSession.isActiveWorkspace(activeSessionWorkspace)) {
+        Workspace workspace = appSession.requireWorkspace();
+        if (activeSession == null || !Objects.equals(activeSessionWorkspace, workspace)) {
             clearActiveSession(false);
             throw new IllegalStateException("No active study session");
         }
@@ -519,24 +614,71 @@ public class StudyService {
         }
     }
 
-    /**
-     * Resets in-memory daily counters when the active workspace changes or the
-     * logical study date rolls over.
-     *
-     * @param workspace    current active workspace
-     * @param logicalToday current logical study date
-     */
-    private void ensureDailyStatsContext(Workspace workspace, LocalDate logicalToday) {
-        if (!Objects.equals(dailyStatsWorkspace, workspace) || !logicalToday.equals(dailyStatsDate)) {
-            dailyStatsWorkspace = workspace;
-            dailyStatsDate = logicalToday;
-            reviewedTodayCount = 0;
-            studyTimeTodayMillis = 0L;
-        }
-    }
-
     private LocalDate currentLogicalToday(Workspace workspace) {
         return workspace.computeLogicalDate(ZonedDateTime.now(clock));
+    }
+
+    private static GamificationSummary buildGamificationSummary(StudyStats studyStats, LocalDate logicalToday) {
+        int currentStreak = studyStats.computeCurrentStreak(logicalToday);
+        int bestStreak = studyStats.computeBestStreak();
+        boolean completedToday = studyStats.isStreakCompletedOn(logicalToday);
+        MilestoneProgress volumeMilestone = buildMilestoneProgress(Milestone.VOLUME, studyStats.getTotalReviews());
+        MilestoneProgress streakMilestone = buildMilestoneProgress(Milestone.STREAK, bestStreak);
+        return new GamificationSummary(currentStreak, bestStreak, completedToday, volumeMilestone, streakMilestone);
+    }
+
+    private static MilestoneProgress buildMilestoneProgress(Milestone track, int currentValue) {
+        return new MilestoneProgress(track.tierFor(currentValue), currentValue, track.unlockedTargetFor(currentValue),
+                track.nextTargetFor(currentValue));
+    }
+
+    private static StatsOverview buildStatsOverview(Workspace workspace, StudyStats studyStats, LocalDate logicalToday,
+            Map<LocalDate, DailyStats> historyEntries) {
+        DailyStats todayStats = studyStats.getDailyStatsOrEmpty(logicalToday);
+        DailyStudySummary todaySummary = new DailyStudySummary(todayStats.totalReviews(), todayStats.studyTimeMillis());
+        GamificationSummary gamification = buildGamificationSummary(studyStats, logicalToday);
+        List<DailyStatPoint> dailyPoints = toDailyStatPoints(historyEntries);
+        CollectionStatsSnapshot collection = computeCollectionSnapshot(workspace, logicalToday);
+
+        return new StatsOverview(todaySummary, gamification, studyStats.getTotalReviews(),
+                studyStats.getTotalStudyTimeMillis(), studyStats.getActiveStudyDays(), studyStats.getRatingTotals(),
+                dailyPoints, collection, Milestone.VOLUME.getThresholds(), Milestone.STREAK.getThresholds());
+    }
+
+    private static List<DailyStatPoint> toDailyStatPoints(Map<LocalDate, DailyStats> historyEntries) {
+        List<DailyStatPoint> points = new ArrayList<>(historyEntries.size());
+        for (Map.Entry<LocalDate, DailyStats> entry : historyEntries.entrySet()) {
+            DailyStats stats = entry.getValue();
+            points.add(new DailyStatPoint(entry.getKey(), stats.againCount(), stats.hardCount(), stats.goodCount(),
+                    stats.easyCount(), stats.studyTimeMillis(), stats.streakQualified()));
+        }
+        return List.copyOf(points);
+    }
+
+    /**
+     * Computes a live breakdown of active/archived decks and flashcards by
+     * effective status on {@code logicalToday}.
+     *
+     * @param workspace    active workspace
+     * @param logicalToday current logical study date
+     * @return immutable {@link CollectionStatsSnapshot}
+     */
+    private static CollectionStatsSnapshot computeCollectionSnapshot(Workspace workspace, LocalDate logicalToday) {
+        int activeDecks = 0;
+        int archivedDecks = 0;
+        CardStatusCounts counts = new CardStatusCounts();
+        for (Deck deck : workspace.getDecks()) {
+            if (deck.isArchived()) {
+                archivedDecks++;
+            } else {
+                activeDecks++;
+            }
+            for (Flashcard card : deck.getCards()) {
+                counts.record(card, logicalToday);
+            }
+        }
+        return new CollectionStatsSnapshot(activeDecks, archivedDecks, counts.total(), counts.newCards,
+                counts.reviewCards, counts.suspendedCards, counts.buriedCards);
     }
 
     private static SchedulingStrategy buildSchedulingStrategy(Deck deck) throws ValidationException {
@@ -571,5 +713,34 @@ public class StudyService {
     }
 
     private record ActiveContext(Workspace workspace, StudySession session, Deck deck, String cardId) {
+    }
+
+    /**
+     * Mutable accumulator classifying flashcards into mutually exclusive status
+     * buckets for {@link CollectionStatsSnapshot}.
+     */
+    private static final class CardStatusCounts {
+        private int newCards;
+        private int reviewCards;
+        private int suspendedCards;
+        private int buriedCards;
+
+        private void record(Flashcard card, LocalDate logicalToday) {
+            switch (card.getEffectiveStatus(logicalToday)) {
+            case SUSPENDED -> suspendedCards++;
+            case BURIED -> buriedCards++;
+            case ACTIVE -> {
+                if (card.isNew()) {
+                    newCards++;
+                } else {
+                    reviewCards++;
+                }
+            }
+            }
+        }
+
+        private int total() {
+            return newCards + reviewCards + suspendedCards + buriedCards;
+        }
     }
 }
