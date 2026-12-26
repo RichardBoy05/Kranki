@@ -3,7 +3,6 @@ package it.unibg.kranki.core.service;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalDate;
-import java.time.YearMonth;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -45,8 +44,8 @@ import it.unibg.kranki.core.types.ReviewRating;
 
 /**
  * Application service facade orchestrating spaced-repetition study sessions,
- * card-level study actions (REQ-17), active study timing, persistent study
- * statistics (REQ-21), and gamification progression (REQ-22).
+ * card-level study actions (REQ-17), active study timing, study statistics
+ * (REQ-21), and gamification progression (REQ-22).
  */
 public class StudyService {
 
@@ -69,14 +68,13 @@ public class StudyService {
     private Workspace lastSessionWorkspace;
 
     /**
-     * Creates a study service coordinating study sessions, local deck and
-     * statistics persistence, and pull-based observer notifications.
+     * Creates a study service coordinating study sessions, local deck persistence,
+     * and pull-based observer notifications.
      *
      * @param appSession      shared session holding the active workspace and study
      *                        statistics
      * @param notifier        shared workspace event broadcaster
-     * @param localRepository port for persisting reviewed decks and monthly
-     *                        statistics partitions
+     * @param localRepository port for persisting reviewed decks
      * @param clock           time source for logical dates and study timing
      */
     public StudyService(AppSession appSession, WorkspaceNotifier notifier, LocalRepository localRepository,
@@ -89,7 +87,7 @@ public class StudyService {
 
     /**
      * Returns the current user's streak and milestone progression summary computed
-     * from persisted {@link StudyStats}.
+     * from {@link StudyStats}.
      *
      * @return immutable {@link GamificationSummary}
      */
@@ -230,13 +228,13 @@ public class StudyService {
     }
 
     /**
-     * Records a user evaluation for the active flashcard, updates persisted daily
-     * study statistics and streak qualification, saves both the deck and the
-     * monthly statistics partition, and advances the queue.
+     * Records a user evaluation for the active flashcard, persists the updated
+     * deck, updates daily study statistics and streak qualification in
+     * {@link StudyStats}, and advances the queue.
      *
      * @param rating subjective review rating selected by the user
      * @throws ValidationException   if the active card or deck is no longer valid
-     * @throws StorageException      if persisting updated deck or statistics fails
+     * @throws StorageException      if persisting updated deck progress fails
      * @throws IllegalStateException if no active card is currently queued or the
      *                               answer side has not been revealed yet
      */
@@ -257,9 +255,6 @@ public class StudyService {
 
             LocalDate statsDate = ctx.session().getLogicalToday();
             boolean streakQualified = ctx.workspace().countActiveDueCards(statsDate) == 0;
-            Map<LocalDate, DailyStats> nextPartition = studyStats.previewReviewPartition(statsDate, rating,
-                    outcome.elapsedMillis(), streakQualified);
-            localRepository.saveStatsPartition(YearMonth.from(statsDate), nextPartition);
             studyStats.recordReview(statsDate, rating, outcome.elapsedMillis(), streakQualified);
         }
         LOG.info("Rated card {} as {} in {} ms (session reviewed={})", outcome.cardId(), rating,
@@ -285,8 +280,8 @@ public class StudyService {
 
     /**
      * Buries the active flashcard for the remainder of the session's logical day,
-     * persists the deck and reconciled streak state, removes it from the active
-     * queue, and notifies workspace observers.
+     * persists the deck, reconciles streak state, removes it from the active queue,
+     * and notifies workspace observers.
      *
      * @throws ValidationException   if the active card or deck is no longer valid
      * @throws StorageException      if persisting the change fails
@@ -316,8 +311,8 @@ public class StudyService {
 
     /**
      * Indefinitely suspends the active flashcard until manually reactivated,
-     * persists the deck and reconciled streak state, removes it from the active
-     * queue, and notifies workspace observers.
+     * persists the deck, reconciles streak state, removes it from the active queue,
+     * and notifies workspace observers.
      *
      * @throws ValidationException   if the active card or deck is no longer valid
      * @throws StorageException      if persisting the change fails
@@ -370,9 +365,9 @@ public class StudyService {
 
     /**
      * Overrides the due date of the active flashcard by a number of logical days
-     * from the session's logical date, persists the deck and reconciled streak
-     * state, removes it from today's queue when scheduled for a future date or
-     * restarts it if due today, and notifies workspace observers.
+     * from the session's logical date, persists the deck, reconciles streak state,
+     * removes it from today's queue when scheduled for a future date or restarts it
+     * if due today, and notifies workspace observers.
      *
      * @param daysFromToday non-negative offset in logical days from today
      *                      ({@code 0} = today, {@code 1} = tomorrow)
@@ -418,7 +413,7 @@ public class StudyService {
 
     /**
      * Resets all spaced-repetition learning history for the active flashcard,
-     * reverting it to a new card, persists the deck and reconciled streak state,
+     * reverting it to a new card, persists the deck, reconciles streak state,
      * restarts the card view/timer at the front of the queue, and notifies
      * workspace observers.
      *
@@ -522,25 +517,16 @@ public class StudyService {
     }
 
     /**
-     * Re-evaluates today's streak qualification flag after an action alters active
-     * due cards, persisting the updated monthly partition before mutating
-     * {@link StudyStats} in memory and skipping storage I/O when the flag does not
-     * change.
+     * Re-evaluates today's streak qualification flag in {@link StudyStats} after an
+     * action alters active due cards.
      *
      * @param workspace   active workspace
      * @param studyStats  active study statistics
      * @param logicalDate logical date to reconcile
-     * @throws StorageException if persisting the updated partition fails
      */
-    private void reconcileTodayStreak(Workspace workspace, StudyStats studyStats, LocalDate logicalDate)
-            throws StorageException {
+    private static void reconcileTodayStreak(Workspace workspace, StudyStats studyStats, LocalDate logicalDate) {
         boolean streakQualified = workspace.countActiveDueCards(logicalDate) == 0;
-        Optional<Map<LocalDate, DailyStats>> nextPartition = studyStats.previewStreakQualificationPartition(logicalDate,
-                streakQualified);
-        if (nextPartition.isPresent()) {
-            localRepository.saveStatsPartition(YearMonth.from(logicalDate), nextPartition.get());
-            studyStats.updateStreakQualification(logicalDate, streakQualified);
-        }
+        studyStats.updateStreakQualification(logicalDate, streakQualified);
     }
 
     /**

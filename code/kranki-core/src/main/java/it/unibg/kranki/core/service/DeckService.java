@@ -4,7 +4,6 @@ import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.YearMonth;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -16,7 +15,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -33,7 +31,6 @@ import it.unibg.kranki.core.exception.ErrorCode;
 import it.unibg.kranki.core.exception.ImportExportException;
 import it.unibg.kranki.core.exception.StorageException;
 import it.unibg.kranki.core.exception.ValidationException;
-import it.unibg.kranki.core.model.DailyStats;
 import it.unibg.kranki.core.model.Deck;
 import it.unibg.kranki.core.model.Flashcard;
 import it.unibg.kranki.core.model.ReviewProgress;
@@ -197,8 +194,7 @@ public class DeckService {
      * @param deckId   identifier of the target deck
      * @param archived {@code true} to archive the deck, {@code false} to restore it
      * @throws ValidationException if the deck identifier does not exist
-     * @throws StorageException    if persisting the updated deck or study
-     *                             statistics fails
+     * @throws StorageException    if persisting the updated deck fails
      */
     public void setDeckArchived(String deckId, boolean archived) throws ValidationException, StorageException {
         requireNonBlankId(deckId, DECK_ID_FIELD);
@@ -232,8 +228,7 @@ public class DeckService {
      *
      * @param deckId identifier of the deck to delete
      * @throws ValidationException if the deck identifier does not exist
-     * @throws StorageException    if deleting the deck from local storage or
-     *                             persisting study statistics fails
+     * @throws StorageException    if deleting the deck from local storage fails
      */
     public void deleteDeck(String deckId) throws ValidationException, StorageException {
         requireNonBlankId(deckId, DECK_ID_FIELD);
@@ -281,8 +276,7 @@ public class DeckService {
      *                                  the current logical date
      * @throws StorageException         if persisting the updated deck fails (in
      *                                  which case the deck is rolled back in
-     *                                  memory), or persisting study statistics
-     *                                  fails after saving the deck
+     *                                  memory)
      * @throws IllegalArgumentException if {@code deckId} is blank or
      *                                  {@code dailyNewCardsLimit} is negative
      */
@@ -450,8 +444,7 @@ public class DeckService {
      *                               format
      * @throws ValidationException   if imported deck data violates domain rules
      *                               (e.g., duplicate deck name)
-     * @throws StorageException      if persisting the imported deck or study
-     *                               statistics fails
+     * @throws StorageException      if persisting the imported deck fails
      */
     public void importDeck(Path sourceFile) throws ImportExportException, ValidationException, StorageException {
         Objects.requireNonNull(sourceFile, "Source file must not be null");
@@ -736,24 +729,16 @@ public class DeckService {
     }
 
     /**
-     * Re-evaluates today's streak qualification flag after a deck or card mutation
-     * changes active due cards, persisting the updated monthly statistics partition
-     * before mutating {@link StudyStats} in memory and skipping storage I/O when
-     * the flag does not change.
+     * Re-evaluates today's in-session streak qualification flag after a deck or
+     * card mutation changes active due cards.
      *
      * @param workspace    active workspace
      * @param logicalToday current logical study date
-     * @throws StorageException if persisting the updated statistics partition fails
      */
-    private void reconcileTodayStreak(Workspace workspace, LocalDate logicalToday) throws StorageException {
+    private void reconcileTodayStreak(Workspace workspace, LocalDate logicalToday) {
         StudyStats studyStats = appSession.requireStudyStats();
         boolean streakQualified = workspace.countActiveDueCards(logicalToday) == 0;
-        Optional<Map<LocalDate, DailyStats>> nextPartition = studyStats
-                .previewStreakQualificationPartition(logicalToday, streakQualified);
-        if (nextPartition.isPresent()) {
-            localRepository.saveStatsPartition(YearMonth.from(logicalToday), nextPartition.get());
-            studyStats.updateStreakQualification(logicalToday, streakQualified);
-        }
+        studyStats.updateStreakQualification(logicalToday, streakQualified);
     }
 
     /**
@@ -960,7 +945,7 @@ public class DeckService {
      * @param mutation      card-level mutation returning {@code true} when state
      *                      changed
      * @throws ValidationException if any referenced deck or card does not exist
-     * @throws StorageException    if persisting a modified deck or statistics fails
+     * @throws StorageException    if persisting a modified deck fails
      */
     private void applyBatchMutation(List<CardRef> cards, String operationName, CardMutation mutation)
             throws ValidationException, StorageException {
