@@ -39,6 +39,8 @@ import it.unibg.kranki.core.types.ReviewRating;
  * {@code [1, remainingPrepDays]} so positive ratings always advance by at least
  * one day while landing at most on {@code examDeadline.minusDays(1)}.</li>
  * </ul>
+ * 
+ * <p>Requirements: REQ-14.</p>
  */
 public final class ExamModeScheduler implements SchedulingStrategy {
 
