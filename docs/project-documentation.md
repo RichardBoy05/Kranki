@@ -16,6 +16,7 @@
 | **1.0** | 21/10/2026 | Berardi Francesco, Meoli Richard, Pullano Gabriele, Rapetti Giorgio | Redazione della prima versione completa del *Project Plan*. |
 | **1.1** | 17/11/2026 | Meoli Richard, Rapetti Giorgio | Introduzione del modulo `kranki-app` per stratificazione rigida, aggiornamento della mitigazione sui conflitti di sincronizzazione e integrazione delle risorse GUI (JavaFX/SceneBuilder). |
 | **1.2** | 30/11/2026 | Pullano Gabriele | Aggiornamento delle convenzioni di codifica con il profilo Formatter di Eclipse, integrazione di JDepend per l'analisi statica delle dipendenze e correzione minore in Sez. 1.8.1. |
+| **1.3** | 24/12/2026 | Berardi Francesco | Aggiornamento del perimetro funzionale in Sez. 1.13 con l'esclusione di `REQ-03`, `REQ-05`, `REQ-10`, `REQ-24` e l'implementazione parziale di `REQ-11`. |
 
 ## 1.1 Introduzione
 
@@ -244,6 +245,15 @@ Nella successiva revisione `1.2` sono state inoltre apportate le seguenti integr
 * **Standard di codifica e formattazione condivisa (Sez. 1.4.2):** introdotto un profilo personalizzato del *Formatter* integrato di Eclipse (indentazione a 4 spazi, lunghezza massima di riga a 120 caratteri) per garantire uniformità stilistica in tutto il team.
 * **Integrazione di JDepend per le metriche strutturali (Sez. 1.9.1):** affiancato **JDepend** (`jdepend-maven-plugin`) a *SonarCloud*/*SonarLint* per il calcolo delle metriche architetturali di package (*Robert C. Martin*) e la verifica dell'assenza di dipendenze cicliche, superando le incompatibilità riscontrate con *Stan4J* sui JDK recenti.
 
+Nella revisione `1.3` è stato ridefinito il perimetro dei requisiti opzionali effettivamente implementati.
+
+* **Requisiti esclusi dall'implementazione:** oltre ai requisiti già classificati come *WON'T* (`REQ-12`, `REQ-15`, `REQ-18`, `REQ-25`), non verranno implementati:
+  * **`REQ-03`** (*Risoluzione dei conflitti di sincronizzazione*);
+  * **`REQ-05`** (*Condivisione pubblica dei mazzi*);
+  * **`REQ-10`** (*Supporto multimediale nelle Flashcard*);
+  * **`REQ-24`** (*Sistema globale di Undo/Redo*).
+* **Implementazione parziale di `REQ-11` (*Tipologie di Flashcard speciali*):** rispetto alle varianti originariamente previste, l'opzione *Type in the Answer* non viene implementata, mantenendo esclusivamente il supporto al modello *Carta Invertita*.
+
 ## 1.14 Consegna
 
 Le procedure di rilascio e consegna del progetto al committente seguiranno rigorosamente le linee guida definite per la valutazione accademica. La consegna non prevederà l'invio di archivi compressi fisici, ma coinciderà in modo trasparente con lo stato finale della repository GitHub al termine della fase di consolidamento definitivo del codice.
@@ -260,6 +270,7 @@ Le procedure di rilascio e consegna del progetto al committente seguiranno rigor
 | **1.1** | 29/11/2026 | Rapetti Giorgio | Aggiunta della prima versione del diagramma delle classi, utilizzata per l'applicazione dell'approccio MDA. |
 | **1.2** | 30/11/2026 | Pullano Gabriele | Descrizione dell'obiettivo dello _Sprint 1_, ridefinizione dello scope di applicazione dell'approccio MDA. |
 | **1.3** | 17/12/2026 | Berardi Francesco | Descrizione dell'obiettivo dello _Sprint 2_. |
+| **1.4** | 24/12/2026 | Berardi Francesco | Descrizione dell'obiettivo dello _Sprint 3_. |
 
 ## 2.1 Ciclo di vita del software
 
@@ -470,6 +481,7 @@ Questa categoria valuta l'adattabilità del software ai cambiamenti ambientali e
 | **0.2** | 18/11/2026 | Berardi Francesco, Meoli Richard | Stesura della parte del documento relativa allo stile architettonico e alle più importanti decisioni di progetto. |
 | **1.0** | 26/11/2026 | Berardi Francesco, Meoli Richard | Annessione della sezione relativa ai design pattern utilizzati nel sistema. |
 | **1.1** | 17/12/2026 | Berardi Francesco, Pullano Gabriele, Rapetti Giorgio| Creazione del diagramma di sequenza e del diagramma degli stati. |
+| **1.2** | 25/12/2026 | Berardi Francesco | Aggiunta della sezione sulle librerie esterne. |
 
 ## 4.1 Architettura del software
 
@@ -544,7 +556,29 @@ La tabella seguente formalizza la decisione relativa al framework adottato per l
 
 ### 4.1.4 Librerie esterne
 
-TODO
+Di seguito sono elencate le librerie esterne direttamente dichiarate nei moduli del sistema e i principali strumenti di test, build e qualità.
+
+#### Librerie applicative
+
+
+| Libreria (`groupId:artifactId`) | Versione | Modulo/i | Scopo / Utilizzo |
+| :--- | :--- | :--- | :--- |
+| **Apache Log4j2** (`org.apache.logging.log4j:log4j-api`, `log4j-core`) | `2.26.1` | `kranki-core`, `kranki-db`, `kranki-ui`, `kranki-app` | Gestione strutturata del *logging* applicativo; `log4j-core` è incluso in scope `test` nei moduli libreria per evitare *warning* dello `StatusLogger` durante i test. |
+| **Google Gson** (`com.google.code.gson:gson`) | `2.15.0` | `kranki-db` | Serializzazione e deserializzazione JSON per l'archivio locale, i payload REST verso Firebase e le operazioni di *import/export* dei *Mazzi*. |
+| **JavaFX** (`org.openjfx:javafx-controls`, `javafx-fxml`, `javafx-web`) | `25.0.5.1` | `kranki-ui` | Sviluppo dell'interfaccia grafica desktop, caricamento dichiarativo delle viste FXML e rendering web integrato (*WebView*). |
+| **AtlantaFX** (`io.github.mkpaz:atlantafx-base`) | `2.1.0` | `kranki-ui` | Fornitura di temi e fogli di stile CSS per la resa estetica dei componenti JavaFX. |
+| **CommonMark** (`org.commonmark:commonmark`, `commonmark-ext-github`) | `0.33.0` | `kranki-ui` | Parsing e rendering della sintassi *Markdown* (incluse le estensioni *GitHub-flavored*) all'interno delle *Flashcard*. |
+| **KaTeX**<br>*(asset statici JS/CSS, non Maven)* | `0.19.1` | `kranki-ui` | Motore tipografico per il *rendering offline* delle formule matematiche *LaTeX* all'interno della *WebView* (incluso in `src/main/resources/web/katex/`). Include le estensioni *mhchem* (notazione chimica) e *copy-tex* (copia del sorgente TeX). |
+
+
+#### Librerie di test e strumenti di build/qualità
+
+| Libreria / Strumento | Versione | Modulo/i | Scopo / Utilizzo |
+| :--- | :--- | :--- | :--- |
+| **JUnit 5** (`org.junit.jupiter:junit-jupiter`, via `junit-bom`) | `5.11.0` | `kranki-core`, `kranki-db`, `kranki-ui`, `kranki-app` | Scrittura ed esecuzione della suite di *unit test*. |
+| **JaCoCo** (`org.jacoco:jacoco-maven-plugin`) | `0.8.14` | `kranki-parent` | Misurazione automatizzata della *Code Coverage* dei test. |
+| **JavaFX Maven Plugin** (`org.openjfx:javafx-maven-plugin`) | `0.0.8` | `kranki-app` | Avvio dell'applicazione JavaFX tramite `it.unibg.kranki.app.Launcher` su *classpath*. |
+| **SonarCloud** (proprietà Maven in `kranki-parent`) | Servizio cloud | `kranki-parent` | Monitoraggio continuo di *Code Smells*, bug potenziali, vulnerabilità e complessità ciclomatica. |
 
 ### 4.1.5 Viste architetturali
 
@@ -568,7 +602,10 @@ Rappresenta il comportamento dinamico del sistema in fase di esecuzione, focaliz
 
 #### Punto di vista della distribuzione
 Descrive l'architettura fisica del sistema, illustrando come gli artefatti software vengono distribuiti e allocati sui rispettivi nodi di esecuzione.
-* Diagramma di deployment: [link immagine](), [link file]()
+#### Punto di vista della distribuzione
+Descrive l'architettura fisica del sistema, illustrando come gli artefatti software vengono distribuiti e allocati sui rispettivi nodi di esecuzione.
+
+Il *diagramma di deployment* UML non viene incluso in quanto non rientra tra i diagrammi trattati durante il corso. L'architettura di distribuzione effettiva di **Kranki** è comunque lineare: il sistema è concepito ed eseguito esclusivamente come **applicazione Java Desktop locale**, che ospita i quattro moduli del progetto e l'archivio locale persistente in formato JSON. Non è previsto alcun server applicativo o database da installare localmente o in proprio: l'unica comunicazione esterna avviene tramite richieste HTTPS/REST verso i servizi cloud gestiti *Firebase Authentication* e *Firebase Realtime Database*, utilizzati per autenticazione e sincronizzazione remota su richiesta dell'utente.
 
 #### Punto di vista degli scenari (+1)
 Raccoglie l'insieme dei casi d'uso fondamentali del sistema. Questa prospettiva guida l'intero processo di progettazione architetturale e svolge un ruolo di validazione e integrazione per gli altri quattro punti di vista tecnici.

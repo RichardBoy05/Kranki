@@ -9,6 +9,7 @@
 | **1.0** | 21/10/2026 | Berardi Francesco, Meoli Richard, Pullano Gabriele, Rapetti Giorgio | Redazione della prima versione completa del *Project Plan*. |
 | **1.1** | 17/11/2026 | Meoli Richard, Rapetti Giorgio | Introduzione del modulo `kranki-app` per stratificazione rigida, aggiornamento della mitigazione sui conflitti di sincronizzazione e integrazione delle risorse GUI (JavaFX/SceneBuilder). |
 | **1.2** | 30/11/2026 | Pullano Gabriele | Aggiornamento delle convenzioni di codifica con il profilo Formatter di Eclipse, integrazione di JDepend per l'analisi statica delle dipendenze e correzione minore in Sez. 1.8.1. |
+| **1.3** | 24/12/2026 | Berardi Francesco | Aggiornamento del perimetro funzionale in Sez. 1.13 con l'esclusione di `REQ-03`, `REQ-05`, `REQ-10`, `REQ-24` e l'implementazione parziale di `REQ-11`. |
 
 ## 1.1 Introduzione
 
@@ -236,6 +237,15 @@ Nella successiva revisione `1.2` sono state inoltre apportate le seguenti integr
 
 * **Standard di codifica e formattazione condivisa (Sez. 1.4.2):** introdotto un profilo personalizzato del *Formatter* integrato di Eclipse (indentazione a 4 spazi, lunghezza massima di riga a 120 caratteri) per garantire uniformità stilistica in tutto il team.
 * **Integrazione di JDepend per le metriche strutturali (Sez. 1.9.1):** affiancato **JDepend** (`jdepend-maven-plugin`) a *SonarCloud*/*SonarLint* per il calcolo delle metriche architetturali di package (*Robert C. Martin*) e la verifica dell'assenza di dipendenze cicliche, superando le incompatibilità riscontrate con *Stan4J* sui JDK recenti.
+
+Nella revisione `1.3` è stato ridefinito il perimetro dei requisiti opzionali effettivamente implementati.
+
+* **Requisiti esclusi dall'implementazione:** oltre ai requisiti già classificati come *WON'T* (`REQ-12`, `REQ-15`, `REQ-18`, `REQ-25`), non verranno implementati:
+  * **`REQ-03`** (*Risoluzione dei conflitti di sincronizzazione*);
+  * **`REQ-05`** (*Condivisione pubblica dei mazzi*);
+  * **`REQ-10`** (*Supporto multimediale nelle Flashcard*);
+  * **`REQ-24`** (*Sistema globale di Undo/Redo*).
+* **Implementazione parziale di `REQ-11` (*Tipologie di Flashcard speciali*):** rispetto alle varianti originariamente previste, l'opzione *Type in the Answer* non viene implementata, mantenendo esclusivamente il supporto al modello *Carta Invertita*.
 
 ## 1.14 Consegna
 
