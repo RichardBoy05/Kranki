@@ -80,25 +80,29 @@ class FlashcardTest {
     @Test
     @DisplayName("REQ-07, REQ-11, REQ-17: restore enforces buried-date, twin-link, ID, and tag invariants")
     void restoreEnforcesInvariants() throws ValidationException {
-        Flashcard buried = Flashcard.restore(" card-1 ", "Q", "A", ReviewProgress.initial(), CardType.REVERSED,
-                CardStatus.BURIED, TODAY, CardFlag.BLUE, Set.of(" math "), " card-2 ");
+        ReviewProgress initial = ReviewProgress.initial();
+        Set<String> noTags = Set.of();
+        Set<String> blankTags = Set.of("  ");
+
+        Flashcard buried = Flashcard.restore(" card-1 ", "Q", "A", initial, CardType.REVERSED, CardStatus.BURIED, TODAY,
+                CardFlag.BLUE, Set.of(" math "), " card-2 ");
         assertEquals("card-1", buried.getId());
         assertEquals(Optional.of(TODAY), buried.getBuriedLogicalDate());
         assertEquals(Optional.of("card-2"), buried.getLinkedCardId());
         assertEquals(Set.of("math"), buried.getTags());
 
-        assertThrows(IllegalArgumentException.class, () -> Flashcard.restore(" ", "Q", "A", ReviewProgress.initial(),
-                CardType.BASIC, CardStatus.ACTIVE, null, CardFlag.NONE, Set.of(), null));
-        assertThrows(IllegalArgumentException.class, () -> Flashcard.restore("c1", "Q", "A", ReviewProgress.initial(),
-                CardType.BASIC, CardStatus.BURIED, null, CardFlag.NONE, Set.of(), null));
-        assertThrows(IllegalArgumentException.class, () -> Flashcard.restore("c1", "Q", "A", ReviewProgress.initial(),
-                CardType.BASIC, CardStatus.ACTIVE, TODAY, CardFlag.NONE, Set.of(), null));
-        assertThrows(IllegalArgumentException.class, () -> Flashcard.restore("c1", "Q", "A", ReviewProgress.initial(),
-                CardType.BASIC, CardStatus.ACTIVE, null, CardFlag.NONE, Set.of(), "c2"));
-        assertThrows(IllegalArgumentException.class, () -> Flashcard.restore("c1", "Q", "A", ReviewProgress.initial(),
-                CardType.REVERSED, CardStatus.ACTIVE, null, CardFlag.NONE, Set.of(), "c1"));
-        assertThrows(IllegalArgumentException.class, () -> Flashcard.restore("c1", "Q", "A", ReviewProgress.initial(),
-                CardType.BASIC, CardStatus.ACTIVE, null, CardFlag.NONE, Set.of("  "), null));
+        assertThrows(IllegalArgumentException.class, () -> Flashcard.restore(" ", "Q", "A", initial, CardType.BASIC,
+                CardStatus.ACTIVE, null, CardFlag.NONE, noTags, null));
+        assertThrows(IllegalArgumentException.class, () -> Flashcard.restore("c1", "Q", "A", initial, CardType.BASIC,
+                CardStatus.BURIED, null, CardFlag.NONE, noTags, null));
+        assertThrows(IllegalArgumentException.class, () -> Flashcard.restore("c1", "Q", "A", initial, CardType.BASIC,
+                CardStatus.ACTIVE, TODAY, CardFlag.NONE, noTags, null));
+        assertThrows(IllegalArgumentException.class, () -> Flashcard.restore("c1", "Q", "A", initial, CardType.BASIC,
+                CardStatus.ACTIVE, null, CardFlag.NONE, noTags, "c2"));
+        assertThrows(IllegalArgumentException.class, () -> Flashcard.restore("c1", "Q", "A", initial, CardType.REVERSED,
+                CardStatus.ACTIVE, null, CardFlag.NONE, noTags, "c1"));
+        assertThrows(IllegalArgumentException.class, () -> Flashcard.restore("c1", "Q", "A", initial, CardType.BASIC,
+                CardStatus.ACTIVE, null, CardFlag.NONE, blankTags, null));
     }
 
     /**
@@ -209,6 +213,7 @@ class FlashcardTest {
     @DisplayName("REQ-13, REQ-17: applyProgress clears expired bury and guards availability; reschedule preserves status")
     void applyProgressAndRescheduleProgressEnforceStateRules() throws ValidationException {
         ReviewProgress nextProgress = new ReviewProgress(1, 2, 2.5, TODAY.plusDays(2), 0);
+        ReviewProgress initial = ReviewProgress.initial();
 
         Flashcard buriedEarlier = new Flashcard("Q", "A", CardType.BASIC);
         buriedEarlier.bury(TODAY.minusDays(1));
@@ -220,12 +225,12 @@ class FlashcardTest {
         Flashcard suspended = new Flashcard("Q2", "A2", CardType.BASIC);
         suspended.suspend();
         assertThrows(IllegalStateException.class, () -> suspended.applyProgress(nextProgress, TODAY));
-        assertThrows(IllegalArgumentException.class, () -> suspended.applyProgress(ReviewProgress.initial(), TODAY));
+        assertThrows(IllegalArgumentException.class, () -> suspended.applyProgress(initial, TODAY));
 
         suspended.rescheduleProgress(nextProgress);
         assertEquals(CardStatus.SUSPENDED, suspended.getStatus());
         assertEquals(nextProgress, suspended.getProgress());
-        assertThrows(IllegalArgumentException.class, () -> suspended.rescheduleProgress(ReviewProgress.initial()));
+        assertThrows(IllegalArgumentException.class, () -> suspended.rescheduleProgress(initial));
     }
 
     /**
@@ -243,7 +248,8 @@ class FlashcardTest {
         assertThrows(IllegalStateException.class, () -> basic.linkTwinCard("twin-1"));
 
         Flashcard reversed = new Flashcard("Q", "A", CardType.REVERSED);
-        assertThrows(IllegalArgumentException.class, () -> reversed.linkTwinCard(reversed.getId()));
+        String selfId = reversed.getId();
+        assertThrows(IllegalArgumentException.class, () -> reversed.linkTwinCard(selfId));
         assertThrows(IllegalArgumentException.class, () -> reversed.linkTwinCard("  "));
 
         reversed.linkTwinCard(" twin-2 ");
@@ -296,8 +302,8 @@ class FlashcardTest {
         card.setFlag(CardFlag.RED);
         card.addTag("exam");
 
-        ValidationException pastDate = assertThrows(ValidationException.class,
-                () -> card.setDueDate(TODAY.minusDays(1), TODAY));
+        LocalDate yesterday = TODAY.minusDays(1);
+        ValidationException pastDate = assertThrows(ValidationException.class, () -> card.setDueDate(yesterday, TODAY));
         assertEquals(ErrorCode.CARD_INVALID_DUE_DATE, pastDate.getErrorCode());
         assertThrows(ValidationException.class, () -> card.setDueDate(null, TODAY));
 
@@ -349,6 +355,8 @@ class FlashcardTest {
         assertTrue(card.setTags(Set.of("algo", "graphs")));
         assertFalse(card.setTags(Set.of("algo", "graphs")));
         assertThrows(IllegalArgumentException.class, () -> card.addTag(" "));
-        assertThrows(IllegalArgumentException.class, () -> card.setTags(Collections.singleton(null)));
+
+        Set<String> nullTagSet = Collections.singleton(null);
+        assertThrows(IllegalArgumentException.class, () -> card.setTags(nullTagSet));
     }
 }
