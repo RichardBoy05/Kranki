@@ -39,16 +39,16 @@ class DeckTest {
     private static final Instant T2 = Instant.parse("2026-10-15T11:00:00Z");
 
     /**
-     * Verifies deck creation defaults, package-private rename behavior, and
-     * {@link Deck#restore} validation invariants.
+     * Verifies deck creation defaults, trimming, and package-private rename
+     * behavior.
      *
      * <p>
      * Requirements: REQ-06, REQ-19.
      * </p>
      */
     @Test
-    @DisplayName("REQ-06, REQ-19: Deck creation, rename, and restore enforce defaults and invariants")
-    void constructorRestoreAndRenameEnforceValidationInvariants() throws ValidationException {
+    @DisplayName("REQ-06, REQ-19: Deck creation and rename enforce defaults and non-blank names")
+    void constructorAndRenameEnforceDefaultsAndNameValidation() throws ValidationException {
         Deck deck = new Deck("  Algorithms  ", T0);
         assertEquals("Algorithms", deck.getName());
         assertEquals(T0, deck.getUpdatedAt());
@@ -64,19 +64,34 @@ class DeckTest {
 
         ValidationException blankName = assertThrows(ValidationException.class, () -> new Deck("  ", T0));
         assertEquals(ErrorCode.DECK_NAME_EMPTY, blankName.getErrorCode());
+    }
 
+    /**
+     * Verifies that {@link Deck#restore} rejects blank deck IDs, duplicate card
+     * IDs, negative limits, and inconsistent daily counter dates.
+     *
+     * <p>
+     * Requirements: REQ-02, REQ-19.
+     * </p>
+     */
+    @Test
+    @DisplayName("REQ-02, REQ-19: Deck restore rejects invalid IDs, duplicates, and inconsistent counters")
+    void restoreRejectsInvalidIdsDuplicatesAndNegativeLimits() throws ValidationException {
         Flashcard duplicateCard = Flashcard.restore("c1", "Q", "A", ReviewProgress.initial(), CardType.BASIC,
                 CardStatus.ACTIVE, null, CardFlag.NONE, Set.of(), null);
+        List<Flashcard> noCards = List.of();
+        List<Flashcard> duplicatedCards = List.of(duplicateCard, duplicateCard);
+
         assertThrows(IllegalArgumentException.class,
-                () -> Deck.restore(" ", "Name", List.of(), T0, null, null, false, null, 0, null));
-        assertThrows(IllegalArgumentException.class, () -> Deck.restore("d1", "Name",
-                List.of(duplicateCard, duplicateCard), T0, null, null, false, null, 0, null));
+                () -> Deck.restore(" ", "Name", noCards, T0, null, null, false, null, 0, null));
         assertThrows(IllegalArgumentException.class,
-                () -> Deck.restore("d1", "Name", List.of(), T0, null, null, false, -1, 0, null));
+                () -> Deck.restore("d1", "Name", duplicatedCards, T0, null, null, false, null, 0, null));
         assertThrows(IllegalArgumentException.class,
-                () -> Deck.restore("d1", "Name", List.of(), T0, null, null, false, 10, -1, TODAY));
+                () -> Deck.restore("d1", "Name", noCards, T0, null, null, false, -1, 0, null));
         assertThrows(IllegalArgumentException.class,
-                () -> Deck.restore("d1", "Name", List.of(), T0, null, null, false, 10, 2, null));
+                () -> Deck.restore("d1", "Name", noCards, T0, null, null, false, 10, -1, TODAY));
+        assertThrows(IllegalArgumentException.class,
+                () -> Deck.restore("d1", "Name", noCards, T0, null, null, false, 10, 2, null));
     }
 
     /**
@@ -209,11 +224,12 @@ class DeckTest {
         ReviewProgress sameDay = new ReviewProgress(0, 0, 2.5, TODAY, 0);
         ReviewProgress nextDay = new ReviewProgress(1, 1, 2.5, TODAY.plusDays(1), 0);
 
-        deck.recordCardReview(card1.getId(), sameDay, TODAY, T1);
+        String card1Id = card1.getId();
+        deck.recordCardReview(card1Id, sameDay, TODAY, T1);
         assertEquals(1, deck.getNewCardsStudiedToday(TODAY));
         assertEquals(Optional.of(1), deck.getRemainingNewCardsLimit(TODAY));
 
-        deck.recordCardReview(card1.getId(), nextDay, TODAY, T1);
+        deck.recordCardReview(card1Id, nextDay, TODAY, T1);
         assertEquals(1, deck.getNewCardsStudiedToday(TODAY));
         assertEquals(0, deck.getNewCardsStudiedToday(TODAY.plusDays(1)));
 
@@ -223,7 +239,7 @@ class DeckTest {
         assertEquals(Optional.of(TODAY.plusDays(1)), deck.getNewCardsCounterDate());
 
         deck.archive(T2);
-        assertThrows(IllegalStateException.class, () -> deck.recordCardReview(card1.getId(), nextDay, TODAY, T2));
+        assertThrows(IllegalStateException.class, () -> deck.recordCardReview(card1Id, nextDay, TODAY, T2));
     }
 
     /**
