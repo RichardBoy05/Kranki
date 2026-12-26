@@ -1,7 +1,10 @@
 package it.unibg.kranki.db.firebase;
 
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -11,6 +14,7 @@ import org.apache.logging.log4j.Logger;
 import it.unibg.kranki.core.exception.AuthException;
 import it.unibg.kranki.core.exception.ErrorCode;
 import it.unibg.kranki.core.exception.SyncException;
+import it.unibg.kranki.core.model.DailyStats;
 import it.unibg.kranki.core.model.Deck;
 import it.unibg.kranki.core.model.RemoteDeckEntry;
 import it.unibg.kranki.core.model.UserPreferences;
@@ -19,24 +23,28 @@ import it.unibg.kranki.db.config.LocalConfig;
 import it.unibg.kranki.db.serialization.JsonCodec;
 
 /**
- * {@link RemoteSyncGateway} implementation backed by Firebase Realtime Database REST APIs.
- * Performs pure remote I/O without mutating the in-memory workspace.
+ * {@link RemoteSyncGateway} implementation backed by Firebase Realtime Database
+ * REST APIs. Performs pure remote I/O without mutating the in-memory workspace.
  */
-public class FirebaseRemoteSyncGateway implements RemoteSyncGateway{
+public class FirebaseRemoteSyncGateway implements RemoteSyncGateway {
 
     private static final Logger LOGGER = LogManager.getLogger(FirebaseRemoteSyncGateway.class);
 
     private static final String DECKS_PATH_PREFIX = "decks/";
     private static final String DECKS_INDEX_NODE = "decksIndex";
     private static final String PREFERENCES_NODE = "meta/preferences";
+    private static final String STATS_NODE = "stats";
+    private static final String STATS_PATH_PREFIX = "stats/";
 
     private final FirebaseRestClient restClient;
     private final LocalConfig localConfig;
 
     /**
-     * Creates a remote sync gateway using the given REST client and local user configuration.
+     * Creates a remote sync gateway using the given REST client and local user
+     * configuration.
      *
-     * @param restClient  the Firebase REST client executing authenticated RTDB calls
+     * @param restClient  the Firebase REST client executing authenticated RTDB
+     *                    calls
      * @param localConfig the local configuration providing the active user ID
      */
     public FirebaseRemoteSyncGateway(FirebaseRestClient restClient, LocalConfig localConfig) {
@@ -84,11 +92,7 @@ public class FirebaseRemoteSyncGateway implements RemoteSyncGateway{
         Objects.requireNonNull(deck, "deck must not be null");
         restClient.putRtdb(userNode(DECKS_PATH_PREFIX + deck.getId()), JsonCodec.toJson(deck));
 
-        RemoteDeckEntry indexEntry = new RemoteDeckEntry(
-                deck.getId(),
-                deck.getName(),
-                deck.getUpdatedAt(),
-                false);
+        RemoteDeckEntry indexEntry = new RemoteDeckEntry(deck.getId(), deck.getName(), deck.getUpdatedAt(), false);
         restClient.putRtdb(userNode(DECKS_INDEX_NODE + "/" + deck.getId()), JsonCodec.toJson(indexEntry));
         LOGGER.debug("Pushed deck {} to Firebase RTDB", deck.getId());
     }
@@ -132,6 +136,39 @@ public class FirebaseRemoteSyncGateway implements RemoteSyncGateway{
         Objects.requireNonNull(preferences, "preferences must not be null");
         restClient.putRtdb(userNode(PREFERENCES_NODE), JsonCodec.toJson(preferences));
         LOGGER.debug("Pushed user preferences to Firebase RTDB");
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Map<YearMonth, Map<LocalDate, DailyStats>> pullAllStats() throws SyncException, AuthException {
+        String json = restClient.getRtdb(userNode(STATS_NODE));
+        try {
+            Map<YearMonth, Map<LocalDate, DailyStats>> stats = JsonCodec.allStatsFromJson(json);
+            LOGGER.debug("Fetched remote stats across {} month(s)", stats.size());
+            return stats;
+        } catch (IllegalArgumentException e) {
+            throw new SyncException(ErrorCode.SYNC_FAILED, "Invalid remote stats JSON", e);
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void pushStatsPartition(YearMonth month, Map<LocalDate, DailyStats> partition)
+            throws SyncException, AuthException {
+        Objects.requireNonNull(month, "month must not be null");
+        Objects.requireNonNull(partition, "partition must not be null");
+        String nodePath = userNode(STATS_PATH_PREFIX + month);
+        if (partition.isEmpty()) {
+            restClient.deleteRtdb(nodePath);
+            LOGGER.debug("Removed empty stats partition {} from Firebase RTDB", month);
+            return;
+        }
+        restClient.putRtdb(nodePath, JsonCodec.statsPartitionToJson(month, partition));
+        LOGGER.debug("Pushed stats partition {} to Firebase RTDB", month);
     }
 
     private String userNode(String relativePath) {

@@ -7,12 +7,16 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.TreeMap;
 import java.util.stream.Stream;
 
 import org.apache.logging.log4j.LogManager;
@@ -21,8 +25,10 @@ import org.apache.logging.log4j.Logger;
 import it.unibg.kranki.core.exception.ErrorCode;
 import it.unibg.kranki.core.exception.StorageException;
 import it.unibg.kranki.core.exception.ValidationException;
+import it.unibg.kranki.core.model.DailyStats;
 import it.unibg.kranki.core.model.Deck;
 import it.unibg.kranki.core.model.RemoteDeckEntry;
+import it.unibg.kranki.core.model.StudyStats;
 import it.unibg.kranki.core.model.UserPreferences;
 import it.unibg.kranki.core.model.Workspace;
 import it.unibg.kranki.core.port.LocalRepository;
@@ -157,6 +163,56 @@ public class JsonLocalRepository implements LocalRepository {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public synchronized StudyStats loadStats() throws StorageException {
+        Path statsDir = localConfig.getStatsDirectory();
+        if (!Files.exists(statsDir)) {
+            return StudyStats.empty();
+        }
+        List<Path> statsFiles = listJsonFiles(statsDir, "stats");
+        Map<LocalDate, DailyStats> allDays = new TreeMap<>();
+        for (Path statsFile : statsFiles) {
+            YearMonth month = parseStatsFileMonth(statsFile);
+            String json = readFileString(statsFile);
+            try {
+                allDays.putAll(JsonCodec.statsPartitionFromJson(month, json));
+            } catch (IllegalArgumentException e) {
+                throw new StorageException(ErrorCode.STORAGE_READ_FAILED,
+                        "Corrupted local stats file: " + statsFile.getFileName(), e);
+            }
+        }
+        StudyStats stats = StudyStats.restore(allDays);
+        LOGGER.info("Loaded study statistics across {} day(s) from {} partition(s)", allDays.size(), statsFiles.size());
+        return stats;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public synchronized void saveStatsPartition(YearMonth month, Map<LocalDate, DailyStats> partition)
+            throws StorageException {
+        Objects.requireNonNull(month, "month must not be null");
+        Objects.requireNonNull(partition, "partition must not be null");
+        Path partitionFile = localConfig.getStatsPartitionFile(month);
+        if (partition.isEmpty()) {
+            try {
+                Files.deleteIfExists(partitionFile);
+                LOGGER.debug("Removed empty local stats partition {}", month);
+                return;
+            } catch (IOException e) {
+                throw new StorageException(ErrorCode.STORAGE_WRITE_FAILED,
+                        "Failed to delete empty stats file: " + partitionFile.getFileName(), e);
+            }
+        }
+        String json = JsonCodec.statsPartitionToJson(month, partition);
+        writeAtomically(partitionFile, json);
+        LOGGER.debug("Saved stats partition {} locally", month);
+    }
+
     private List<Deck> loadDecks() throws StorageException {
         Path decksDir = localConfig.getDecksDirectory();
         if (!Files.exists(decksDir)) {
@@ -215,6 +271,26 @@ public class JsonLocalRepository implements LocalRepository {
     private void saveIndexMap(Map<String, RemoteDeckEntry> indexMap) throws StorageException {
         String json = JsonCodec.deckIndexToJson(indexMap.values());
         writeAtomically(localConfig.getDecksIndexFile(), json);
+    }
+
+    private static List<Path> listJsonFiles(Path directory, String directoryLabel) throws StorageException {
+        try (Stream<Path> stream = Files.list(directory)) {
+            return stream.filter(Files::isRegularFile)
+                    .filter(path -> path.getFileName().toString().endsWith(JSON_EXTENSION)).sorted().toList();
+        } catch (IOException e) {
+            throw new StorageException(ErrorCode.STORAGE_READ_FAILED,
+                    "Failed to list local " + directoryLabel + " directory", e);
+        }
+    }
+
+    private static YearMonth parseStatsFileMonth(Path statsFile) throws StorageException {
+        String fileName = statsFile.getFileName().toString();
+        String stem = fileName.substring(0, fileName.length() - JSON_EXTENSION.length());
+        try {
+            return YearMonth.parse(stem);
+        } catch (DateTimeParseException e) {
+            throw new StorageException(ErrorCode.STORAGE_READ_FAILED, "Invalid local stats file name: " + fileName, e);
+        }
     }
 
     private static String readFileString(Path file) throws StorageException {

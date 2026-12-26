@@ -1,10 +1,15 @@
 package it.unibg.kranki.core.port;
 
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.Collection;
+import java.util.Map;
 
 import it.unibg.kranki.core.exception.StorageException;
+import it.unibg.kranki.core.model.DailyStats;
 import it.unibg.kranki.core.model.Deck;
+import it.unibg.kranki.core.model.StudyStats;
 import it.unibg.kranki.core.model.UserPreferences;
 import it.unibg.kranki.core.model.Workspace;
 
@@ -60,4 +65,27 @@ public interface LocalRepository {
      * @throws StorageException if writing to local storage fails
      */
     void savePreferences(UserPreferences preferences) throws StorageException;
+
+    /**
+     * Loads all persisted monthly study-statistics partitions for the active user
+     * from local storage. Returns an empty {@link StudyStats} instance if no local
+     * statistics exist yet.
+     *
+     * @return the reconstructed {@link StudyStats}
+     * @throws StorageException if existing local statistics files cannot be read or
+     *                          are corrupted
+     */
+    StudyStats loadStats() throws StorageException;
+
+    /**
+     * Persists a single monthly study-statistics partition atomically to local
+     * storage.
+     *
+     * @param month     target {@link YearMonth} partition (must not be
+     *                  {@code null})
+     * @param partition map of daily statistics belonging to {@code month} (must not
+     *                  be {@code null})
+     * @throws StorageException if writing to local storage fails
+     */
+    void saveStatsPartition(YearMonth month, Map<LocalDate, DailyStats> partition) throws StorageException;
 }

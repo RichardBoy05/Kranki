@@ -5,13 +5,16 @@ import java.lang.reflect.Type;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.YearMonth;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Collections;
 import java.util.Map;
 import java.util.Objects;
+import java.util.TreeMap;
 import java.util.function.Function;
 
 import com.google.gson.Gson;
@@ -23,6 +26,7 @@ import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
 
 import it.unibg.kranki.core.exception.ValidationException;
+import it.unibg.kranki.core.model.DailyStats;
 import it.unibg.kranki.core.model.Deck;
 import it.unibg.kranki.core.model.Flashcard;
 import it.unibg.kranki.core.model.RemoteDeckEntry;
@@ -34,9 +38,12 @@ import it.unibg.kranki.core.model.UserPreferences;
  * and internal serialization payloads.
  */
 public final class JsonCodec {
-
     private static final Gson GSON = createGson();
     private static final Type DECK_INDEX_MAP_TYPE = new TypeToken<Map<String, DeckIndexEntryPayload>>() {
+    }.getType();
+    private static final Type STATS_PARTITION_MAP_TYPE = new TypeToken<Map<String, DailyStatsPayload>>() {
+    }.getType();
+    private static final Type ALL_STATS_MAP_TYPE = new TypeToken<Map<String, Map<String, DailyStatsPayload>>>() {
     }.getType();
 
     private JsonCodec() {
@@ -184,6 +191,103 @@ public final class JsonCodec {
         return List.copyOf(result);
     }
 
+    /**
+     * Serializes a single monthly partition of {@link DailyStats} into a JSON map
+     * keyed by ISO-8601 date strings in chronological order.
+     *
+     * @param month     target {@link YearMonth} partition (must not be
+     *                  {@code null})
+     * @param partition daily statistics belonging to {@code month} (must not be
+     *                  {@code null})
+     * @return formatted JSON representation of the monthly partition
+     * @throws IllegalArgumentException if any date key does not belong to
+     *                                  {@code month}
+     */
+    public static String statsPartitionToJson(YearMonth month, Map<LocalDate, DailyStats> partition) {
+        Objects.requireNonNull(month, "month must not be null");
+        Objects.requireNonNull(partition, "partition must not be null");
+        Map<String, DailyStatsPayload> map = new TreeMap<>();
+        for (Map.Entry<LocalDate, DailyStats> entry : partition.entrySet()) {
+            LocalDate date = Objects.requireNonNull(entry.getKey(), "date must not be null");
+            if (!YearMonth.from(date).equals(month)) {
+                throw new IllegalArgumentException("Date " + date + " does not belong to stats partition " + month);
+            }
+            DailyStats stats = Objects.requireNonNull(entry.getValue(), "daily stats must not be null");
+            if (!stats.isEmpty()) {
+                map.put(date.toString(), toDailyStatsPayload(stats));
+            }
+        }
+        return GSON.toJson(map);
+    }
+
+    /**
+     * Deserializes a monthly statistics JSON map into a chronologically ordered map
+     * of {@link LocalDate} to {@link DailyStats}. Returns an empty map when the
+     * JSON is {@code null}, blank, or {@code "null"}.
+     *
+     * @param expectedMonth expected {@link YearMonth} partition for date validation
+     *                      (must not be {@code null})
+     * @param json          JSON string representing the monthly stats map
+     * @return unmodifiable sorted map of daily statistics for {@code expectedMonth}
+     * @throws IllegalArgumentException if the JSON is malformed or contains invalid
+     *                                  dates or statistics
+     */
+    public static Map<LocalDate, DailyStats> statsPartitionFromJson(YearMonth expectedMonth, String json) {
+        Objects.requireNonNull(expectedMonth, "expectedMonth must not be null");
+        if (json == null || json.isBlank() || "null".equals(json.trim())) {
+            return Map.of();
+        }
+        Map<String, DailyStatsPayload> rawMap;
+        try {
+            rawMap = GSON.fromJson(json, STATS_PARTITION_MAP_TYPE);
+        } catch (JsonParseException | IllegalStateException | DateTimeParseException e) {
+            throw new IllegalArgumentException("Malformed stats partition JSON for month " + expectedMonth, e);
+        }
+        if (rawMap == null || rawMap.isEmpty()) {
+            return Map.of();
+        }
+        return parseStatsPartitionMap(expectedMonth, rawMap);
+    }
+
+    /**
+     * Deserializes the full {@code stats} JSON tree
+     * ({@code YYYY-MM -> YYYY-MM-DD ->
+     * DailyStats}) returned by remote storage. Returns an empty map when the JSON
+     * is {@code null}, blank, or {@code "null"}.
+     *
+     * @param json JSON string representing all monthly stats partitions
+     * @return unmodifiable sorted map of monthly partitions
+     * @throws IllegalArgumentException if the JSON is malformed or contains invalid
+     *                                  months, dates, or statistics
+     */
+    public static Map<YearMonth, Map<LocalDate, DailyStats>> allStatsFromJson(String json) {
+        if (json == null || json.isBlank() || "null".equals(json.trim())) {
+            return Map.of();
+        }
+        Map<String, Map<String, DailyStatsPayload>> rawMonths;
+        try {
+            rawMonths = GSON.fromJson(json, ALL_STATS_MAP_TYPE);
+        } catch (JsonParseException | IllegalStateException | DateTimeParseException e) {
+            throw new IllegalArgumentException("Malformed remote stats JSON", e);
+        }
+        if (rawMonths == null || rawMonths.isEmpty()) {
+            return Map.of();
+        }
+        Map<YearMonth, Map<LocalDate, DailyStats>> result = new TreeMap<>();
+        for (Map.Entry<String, Map<String, DailyStatsPayload>> monthEntry : rawMonths.entrySet()) {
+            YearMonth month = parseYearMonth(monthEntry.getKey());
+            Map<String, DailyStatsPayload> rawDays = monthEntry.getValue();
+            if (rawDays == null || rawDays.isEmpty()) {
+                continue;
+            }
+            Map<LocalDate, DailyStats> days = parseStatsPartitionMap(month, rawDays);
+            if (!days.isEmpty()) {
+                result.put(month, days);
+            }
+        }
+        return result.isEmpty() ? Map.of() : Collections.unmodifiableMap(result);
+    }
+
     private static <T> T parsePayload(String json, Class<T> type, String label) {
         if (json == null || json.isBlank()) {
             throw new IllegalArgumentException("Empty JSON for " + label);
@@ -233,6 +337,56 @@ public final class JsonCodec {
         }
         return new ReviewProgress(payload.repetitions(), payload.intervalDays(), payload.easeFactor(),
                 payload.dueDate(), payload.lapses());
+    }
+
+    private static DailyStatsPayload toDailyStatsPayload(DailyStats stats) {
+        return new DailyStatsPayload(stats.againCount(), stats.hardCount(), stats.goodCount(), stats.easyCount(),
+                stats.studyTimeMillis(), stats.streakQualified());
+    }
+
+    private static Map<LocalDate, DailyStats> parseStatsPartitionMap(YearMonth expectedMonth,
+            Map<String, DailyStatsPayload> rawMap) {
+        Map<LocalDate, DailyStats> days = new TreeMap<>();
+        for (Map.Entry<String, DailyStatsPayload> entry : rawMap.entrySet()) {
+            LocalDate date = parseLocalDateInMonth(expectedMonth, entry.getKey());
+            DailyStatsPayload payload = entry.getValue();
+            if (payload == null) {
+                throw new IllegalArgumentException("Null daily stats entry for date: " + date);
+            }
+            DailyStats daily = new DailyStats(payload.againCount(), payload.hardCount(), payload.goodCount(),
+                    payload.easyCount(), payload.studyTimeMillis(), payload.streakQualified());
+            if (!daily.isEmpty()) {
+                days.put(date, daily);
+            }
+        }
+        return days.isEmpty() ? Map.of() : Collections.unmodifiableMap(days);
+    }
+
+    private static LocalDate parseLocalDateInMonth(YearMonth expectedMonth, String rawDate) {
+        if (rawDate == null || rawDate.isBlank()) {
+            throw new IllegalArgumentException("Blank date key in stats partition " + expectedMonth);
+        }
+        LocalDate date;
+        try {
+            date = LocalDate.parse(rawDate.trim());
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException("Invalid date key in stats partition: " + rawDate, e);
+        }
+        if (!YearMonth.from(date).equals(expectedMonth)) {
+            throw new IllegalArgumentException("Date " + date + " does not belong to stats partition " + expectedMonth);
+        }
+        return date;
+    }
+
+    private static YearMonth parseYearMonth(String rawMonth) {
+        if (rawMonth == null || rawMonth.isBlank()) {
+            throw new IllegalArgumentException("Blank month key in remote stats");
+        }
+        try {
+            return YearMonth.parse(rawMonth.trim());
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException("Invalid month key in remote stats: " + rawMonth, e);
+        }
     }
 
     private static Gson createGson() {

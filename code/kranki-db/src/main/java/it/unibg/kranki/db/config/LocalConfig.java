@@ -1,6 +1,7 @@
 package it.unibg.kranki.db.config;
 
 import java.nio.file.Path;
+import java.time.YearMonth;
 import java.util.Objects;
 
 /**
@@ -15,6 +16,7 @@ public class LocalConfig {
     private static final String DECKS_DIR_NAME = "decks";
     private static final String DECKS_INDEX_FILE_NAME = "decksIndex.json";
     private static final String META_FILE_NAME = "meta.json";
+    private static final String STATS_DIR_NAME = "stats";
     private static final String JSON_EXTENSION = ".json";
     private final Path rootDirectory;
     private String activeUid;
@@ -152,5 +154,30 @@ public class LocalConfig {
      */
     public Path getMetaFile() {
         return getUserDirectory().resolve(META_FILE_NAME);
+    }
+
+    /**
+     * Returns the directory containing monthly study-statistics JSON files for the
+     * active user.
+     *
+     * @return the {@link Path} to {@code users/<activeUid>/stats}
+     * @throws IllegalStateException if no user session is currently active
+     */
+    public Path getStatsDirectory() {
+        return getUserDirectory().resolve(STATS_DIR_NAME);
+    }
+
+    /**
+     * Returns the JSON file path for a specific monthly study-statistics partition
+     * belonging to the active user.
+     *
+     * @param month target {@link YearMonth} partition (must not be {@code null})
+     * @return the {@link Path} to {@code users/<activeUid>/stats/<YYYY-MM>.json}
+     * @throws IllegalStateException if no user session is currently active
+     * @throws NullPointerException  if {@code month} is {@code null}
+     */
+    public Path getStatsPartitionFile(YearMonth month) {
+        Objects.requireNonNull(month, "month must not be null");
+        return getStatsDirectory().resolve(month + JSON_EXTENSION);
     }
 }

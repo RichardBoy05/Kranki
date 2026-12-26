@@ -1,11 +1,15 @@
 package it.unibg.kranki.core.port;
 
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import it.unibg.kranki.core.exception.AuthException;
 import it.unibg.kranki.core.exception.SyncException;
+import it.unibg.kranki.core.model.DailyStats;
 import it.unibg.kranki.core.model.Deck;
 import it.unibg.kranki.core.model.RemoteDeckEntry;
 import it.unibg.kranki.core.model.UserPreferences;
@@ -77,4 +81,28 @@ public interface RemoteSyncGateway {
      * @throws AuthException if the user session is missing, expired, or revoked
      */
     void pushPreferences(UserPreferences preferences) throws SyncException, AuthException;
+
+    /**
+     * Downloads all persisted monthly study-statistics partitions for the
+     * authenticated user from the remote repository.
+     *
+     * @return map of {@link YearMonth} partitions containing per-day
+     *         {@link DailyStats} (empty if no remote statistics exist yet)
+     * @throws SyncException if network communication or remote parsing fails
+     * @throws AuthException if the user session is missing, expired, or revoked
+     */
+    Map<YearMonth, Map<LocalDate, DailyStats>> pullAllStats() throws SyncException, AuthException;
+
+    /**
+     * Uploads or replaces a single monthly study-statistics partition on the remote
+     * repository.
+     *
+     * @param month     target {@link YearMonth} partition (must not be
+     *                  {@code null})
+     * @param partition map of daily statistics belonging to {@code month} (must not
+     *                  be {@code null})
+     * @throws SyncException if network communication or serialization fails
+     * @throws AuthException if the user session is missing, expired, or revoked
+     */
+    void pushStatsPartition(YearMonth month, Map<LocalDate, DailyStats> partition) throws SyncException, AuthException;
 }
