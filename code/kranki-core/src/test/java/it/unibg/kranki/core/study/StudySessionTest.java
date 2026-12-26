@@ -2,15 +2,13 @@ package it.unibg.kranki.core.study;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneId;
-import java.time.ZoneOffset;
 import java.util.Map;
 
 import org.junit.jupiter.api.DisplayName;
@@ -70,6 +68,9 @@ class StudySessionTest {
         assertEquals(0, emptySession.getInitialCardCount());
         assertEquals(emptyDeck.getId(), emptySession.getDeckId());
         assertEquals(TODAY, emptySession.getLogicalToday());
+        assertThrows(IllegalStateException.class, emptySession::revealBack);
+        assertThrows(IllegalStateException.class, emptySession::skipCurrentCard);
+        assertThrows(IllegalStateException.class, () -> emptySession.rate(ReviewRating.GOOD));
 
         Deck archivedDeck = workspace.createDeck("Archived", T0);
         archivedDeck.archive(T0);
@@ -91,13 +92,13 @@ class StudySessionTest {
         assertEquals(1, session.getRemainingDueCount());
         assertEquals(1, session.getRemainingNewCount());
         assertEquals(dueCard.getId(), session.getCurrentCard().getId());
+        assertNotEquals(newCard.getId(), session.getCurrentCard().getId());
         assertFalse(session.isBackRevealed());
-        assertFalse(newCard.getId().equals(session.getCurrentCard().getId()));
     }
 
     /**
      * Verifies scheduling interval previews for all four ratings, duration
-     * conversion, invalid strategy guard, and {@link IntervalPreview} validation.
+     * conversion, and failure when a strategy produces an unscheduled progress.
      *
      * <p>
      * Requirements: REQ-13, REQ-16.
@@ -105,7 +106,7 @@ class StudySessionTest {
      */
     @Test
     @DisplayName("REQ-13, REQ-16: previewIntervals projects all four ratings without mutating progress")
-    void previewIntervalsProjectsAllRatingsAndValidatesIntervalPreview() throws ValidationException {
+    void previewIntervalsProjectsAllRatingsWithoutMutation() throws ValidationException {
         Deck deck = new Workspace().createDeck("Math", T0);
         deck.addCard("2+2", "4", CardType.BASIC, T0);
 
@@ -121,7 +122,19 @@ class StudySessionTest {
 
         StudySession brokenSession = new StudySession(deck, (_, _, _) -> ReviewProgress.initial(), TODAY);
         assertThrows(IllegalStateException.class, brokenSession::previewIntervals);
+    }
 
+    /**
+     * Verifies that {@link IntervalPreview} rejects {@code null} ratings, negative
+     * intervals, and {@code null} due dates.
+     *
+     * <p>
+     * Requirements: REQ-13.
+     * </p>
+     */
+    @Test
+    @DisplayName("REQ-13: IntervalPreview rejects null fields and negative intervals")
+    void intervalPreviewRejectsInvalidArguments() {
         assertThrows(NullPointerException.class, () -> new IntervalPreview(null, 1, TODAY));
         assertThrows(IllegalArgumentException.class, () -> new IntervalPreview(ReviewRating.GOOD, -1, TODAY));
         assertThrows(NullPointerException.class, () -> new IntervalPreview(ReviewRating.GOOD, 1, null));
@@ -129,9 +142,8 @@ class StudySessionTest {
 
     /**
      * Verifies that rating requires revealing the back first, {@code AGAIN}
-     * re-queues the card without incrementing {@code reviewedCount}, positive
-     * ratings complete the session with tracked active time, and
-     * {@link ReviewOutcome} rejects invalid fields.
+     * re-queues the card without incrementing {@code reviewedCount}, and positive
+     * ratings complete the session with tracked active time.
      *
      * <p>
      * Requirements: REQ-16, REQ-21.
@@ -180,8 +192,21 @@ class StudySessionTest {
         assertTrue(easyC1.sessionCompleted());
         assertEquals(2, session.getReviewedCount());
         assertTrue(session.isCompleted());
+    }
 
+    /**
+     * Verifies that {@link ReviewOutcome} rejects blank card IDs, {@code null}
+     * fields, and negative elapsed study times.
+     *
+     * <p>
+     * Requirements: REQ-16, REQ-21.
+     * </p>
+     */
+    @Test
+    @DisplayName("REQ-16, REQ-21: ReviewOutcome rejects blank IDs, null fields, and negative durations")
+    void reviewOutcomeRejectsInvalidArguments() {
         ReviewProgress validProgress = new ReviewProgress(1, 2, 2.5, TODAY.plusDays(2), 0);
+
         assertThrows(IllegalArgumentException.class,
                 () -> new ReviewOutcome(" ", ReviewRating.GOOD, true, false, validProgress, 100L, false));
         assertThrows(NullPointerException.class,
@@ -345,42 +370,5 @@ class StudySessionTest {
 
         deck.removeCard(c1.getId(), T0.plusSeconds(120));
         assertThrows(IllegalStateException.class, session::getCurrentCard);
-    }
-
-    /**
-     * Controllable test {@link Clock} allowing deterministic time progression.
-     */
-    private static final class MutableClock extends Clock {
-
-        private Instant current;
-        private final ZoneId zone;
-
-        private MutableClock(Instant initial) {
-            this(initial, ZoneOffset.UTC);
-        }
-
-        private MutableClock(Instant initial, ZoneId zone) {
-            this.current = initial;
-            this.zone = zone;
-        }
-
-        private void advanceMillis(long deltaMillis) {
-            this.current = this.current.plusMillis(deltaMillis);
-        }
-
-        @Override
-        public ZoneId getZone() {
-            return zone;
-        }
-
-        @Override
-        public Clock withZone(ZoneId targetZone) {
-            return new MutableClock(current, targetZone);
-        }
-
-        @Override
-        public Instant instant() {
-            return current;
-        }
     }
 }
