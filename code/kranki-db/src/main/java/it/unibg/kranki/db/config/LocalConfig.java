@@ -155,7 +155,7 @@ public class LocalConfig {
     public Path getMetaFile() {
         return getUserDirectory().resolve(META_FILE_NAME);
     }
-    
+
     /**
      * Returns the directory containing monthly study-statistics JSON files for the
      * active user.

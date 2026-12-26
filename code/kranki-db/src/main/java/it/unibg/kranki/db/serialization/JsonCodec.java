@@ -190,7 +190,7 @@ public final class JsonCodec {
         }
         return List.copyOf(result);
     }
-    
+
     /**
      * Serializes a single monthly partition of {@link DailyStats} into a JSON map
      * keyed by ISO-8601 date strings in chronological order.
@@ -210,8 +210,7 @@ public final class JsonCodec {
         for (Map.Entry<LocalDate, DailyStats> entry : partition.entrySet()) {
             LocalDate date = Objects.requireNonNull(entry.getKey(), "date must not be null");
             if (!YearMonth.from(date).equals(month)) {
-                throw new IllegalArgumentException(
-                        "Date " + date + " does not belong to stats partition " + month);
+                throw new IllegalArgumentException("Date " + date + " does not belong to stats partition " + month);
             }
             DailyStats stats = Objects.requireNonNull(entry.getValue(), "daily stats must not be null");
             if (!stats.isEmpty()) {
@@ -222,8 +221,8 @@ public final class JsonCodec {
     }
 
     /**
-     * Deserializes a monthly statistics JSON map into a chronologically ordered
-     * map of {@link LocalDate} to {@link DailyStats}. Returns an empty map when the
+     * Deserializes a monthly statistics JSON map into a chronologically ordered map
+     * of {@link LocalDate} to {@link DailyStats}. Returns an empty map when the
      * JSON is {@code null}, blank, or {@code "null"}.
      *
      * @param expectedMonth expected {@link YearMonth} partition for date validation
@@ -251,7 +250,8 @@ public final class JsonCodec {
     }
 
     /**
-     * Deserializes the full {@code stats} JSON tree ({@code YYYY-MM -> YYYY-MM-DD ->
+     * Deserializes the full {@code stats} JSON tree
+     * ({@code YYYY-MM -> YYYY-MM-DD ->
      * DailyStats}) returned by remote storage. Returns an empty map when the JSON
      * is {@code null}, blank, or {@code "null"}.
      *
@@ -338,7 +338,7 @@ public final class JsonCodec {
         return new ReviewProgress(payload.repetitions(), payload.intervalDays(), payload.easeFactor(),
                 payload.dueDate(), payload.lapses());
     }
-    
+
     private static DailyStatsPayload toDailyStatsPayload(DailyStats stats) {
         return new DailyStatsPayload(stats.againCount(), stats.hardCount(), stats.goodCount(), stats.easyCount(),
                 stats.studyTimeMillis(), stats.streakQualified());
@@ -373,8 +373,7 @@ public final class JsonCodec {
             throw new IllegalArgumentException("Invalid date key in stats partition: " + rawDate, e);
         }
         if (!YearMonth.from(date).equals(expectedMonth)) {
-            throw new IllegalArgumentException(
-                    "Date " + date + " does not belong to stats partition " + expectedMonth);
+            throw new IllegalArgumentException("Date " + date + " does not belong to stats partition " + expectedMonth);
         }
         return date;
     }
