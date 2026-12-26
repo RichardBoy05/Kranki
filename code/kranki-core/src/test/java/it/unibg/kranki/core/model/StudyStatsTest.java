@@ -53,6 +53,8 @@ class StudyStatsTest {
         assertEquals(0, empty.getTotalReviews());
         assertEquals(0L, empty.getTotalStudyTimeMillis());
         assertEquals(0, empty.getActiveStudyDays());
+        assertEquals(0, empty.computeBestStreak());
+        assertEquals(0, empty.computeCurrentStreak(OCT_10));
         assertEquals(DailyStats.empty(), empty.getDailyStatsOrEmpty(OCT_10));
 
         assertTrue(StudyStats.restore(null).getAllDailyStats().isEmpty());
