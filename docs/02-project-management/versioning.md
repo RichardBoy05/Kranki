@@ -8,3 +8,4 @@
 | **1.1** | 29/11/2026 | Rapetti Giorgio | Aggiunta della prima versione del diagramma delle classi, utilizzata per l'applicazione dell'approccio MDA. |
 | **1.2** | 30/11/2026 | Pullano Gabriele | Descrizione dell'obiettivo dello _Sprint 1_, ridefinizione dello scope di applicazione dell'approccio MDA. |
 | **1.3** | 17/12/2026 | Berardi Francesco | Descrizione dell'obiettivo dello _Sprint 2_. |
+| **1.4** | 24/12/2026 | Berardi Francesco | Descrizione dell'obiettivo dello _Sprint 3_. |
