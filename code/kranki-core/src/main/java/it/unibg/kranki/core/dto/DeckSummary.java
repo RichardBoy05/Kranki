@@ -6,6 +6,8 @@ import java.util.Objects;
 /**
  * Immutable summary projection of a deck displayed in workspace overviews.
  *
+ * <p>Requirements: REQ-06, REQ-14, REQ-19.</p>
+ *
  * @param id           unique deck identifier
  * @param name         deck display name
  * @param newCount     number of new flashcards available today under deck

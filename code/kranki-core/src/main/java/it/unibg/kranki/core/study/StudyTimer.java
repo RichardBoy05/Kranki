@@ -16,6 +16,8 @@ import java.util.Objects;
  * capped at {@link #MAX_CARD_MILLIS} to filter extreme outliers (such as system
  * sleep while a card remains open).
  * </p>
+ *
+ * <p>Requirements: REQ-21.</p>
  */
 public final class StudyTimer {
 

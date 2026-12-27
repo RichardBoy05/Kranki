@@ -3,6 +3,8 @@ package it.unibg.kranki.core.types;
 /**
  * Semantic visual flags that can be assigned to a flashcard for filtering and
  * highlighting.
+ *
+ * <p>Requirements: REQ-08, REQ-17.</p>
  */
 public enum CardFlag {
     /** No visual flag assigned. */

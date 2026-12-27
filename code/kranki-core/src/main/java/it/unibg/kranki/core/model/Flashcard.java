@@ -27,12 +27,16 @@ import it.unibg.kranki.core.types.CardType;
  * <p>
  * Initially generated from the StarUML class diagram and manually refined.
  * </p>
+ *
+ * <p>Requirements: REQ-07, REQ-08, REQ-11, REQ-14, REQ-16, REQ-17.</p>
  */
 public final class Flashcard {
 
     /**
      * Technical upper bound (10,000 logical days) for manual due-date overrides,
      * keeping scheduled dates well within standard four-digit years.
+     *
+     * <p>Requirements: REQ-17.</p>
      */
     public static final int MAX_DUE_DATE_OFFSET_DAYS = 10_000;
 
@@ -207,6 +211,8 @@ public final class Flashcard {
      * Checks whether this flashcard has a tag matching {@code tag} after trimming
      * whitespace (case-sensitive).
      *
+     * <p>Requirements: REQ-08, REQ-17.</p>
+     *
      * @param tag tag text to check (returns {@code false} if {@code null} or blank)
      * @return {@code true} if the exact tag is present, {@code false} otherwise
      */
@@ -221,6 +227,8 @@ public final class Flashcard {
      * Checks whether this flashcard matches the supplied free-text search query
      * against its front or back content using case-insensitive substring matching.
      * A {@code null} or blank query matches every flashcard.
+     *
+     * <p>Requirements: REQ-08.</p>
      *
      * @param query raw search query text (may be {@code null} or blank)
      * @return {@code true} if the query is blank or appears in {@code front} or
@@ -261,6 +269,8 @@ public final class Flashcard {
      * rescheduling (such as exam-deadline realignment), without altering
      * {@link #status} or {@link #buriedLogicalDate}.
      *
+     * <p>Requirements: REQ-14.</p>
+     *
      * @param newProgress updated scheduled progress (must not be {@code null} or
      *                    new)
      * @throws IllegalArgumentException if {@code newProgress} represents an
@@ -280,6 +290,8 @@ public final class Flashcard {
      * treating cards buried on an earlier logical day as {@link CardStatus#ACTIVE}
      * without mutating persisted state.
      *
+     * <p>Requirements: REQ-16, REQ-17.</p>
+     *
      * @param logicalToday current logical study date (must not be {@code null})
      * @return the effective {@link CardStatus}
      * @throws NullPointerException if {@code logicalToday} is {@code null}
@@ -296,6 +308,8 @@ public final class Flashcard {
      * Classifies the scheduling phase of this flashcard on {@code logicalToday}
      * solely from its {@link ReviewProgress}, independent of its lifecycle
      * {@link CardStatus}.
+     *
+     * <p>Requirements: REQ-08.</p>
      *
      * @param logicalToday current logical study date (must not be {@code null})
      * @return disjoint {@link CardScheduleState} ({@code NEW}, {@code OVERDUE},
@@ -317,6 +331,8 @@ public final class Flashcard {
     /**
      * Checks whether this flashcard is eligible for study on {@code logicalToday}.
      *
+     * <p>Requirements: REQ-16.</p>
+     *
      * @param logicalToday current logical study date (must not be {@code null})
      * @return {@code true} if effectively {@link CardStatus#ACTIVE} on
      *         {@code logicalToday}
@@ -329,6 +345,8 @@ public final class Flashcard {
     /**
      * Checks whether this flashcard has never been studied yet.
      *
+     * <p>Requirements: REQ-16.</p>
+     *
      * @return {@code true} if new, {@code false} otherwise
      */
     public boolean isNew() {
@@ -338,6 +356,8 @@ public final class Flashcard {
     /**
      * Checks whether this flashcard is both available for study and due for review
      * on {@code logicalToday}.
+     *
+     * <p>Requirements: REQ-16.</p>
      *
      * @param logicalToday current logical study date (must not be {@code null})
      * @return {@code true} if available and due for review on {@code logicalToday}
@@ -349,6 +369,8 @@ public final class Flashcard {
 
     /**
      * Updates the front and back text of this flashcard.
+     *
+     * <p>Requirements: REQ-07, REQ-11.</p>
      *
      * @param front new question text (must not be {@code null} or blank)
      * @param back  new answer text (must not be {@code null} or blank if
@@ -371,6 +393,8 @@ public final class Flashcard {
     /**
      * Replaces the scheduling progress of this flashcard after a review, physically
      * clearing an expired buried status if applicable.
+     *
+     * <p>Requirements: REQ-16.</p>
      *
      * @param newProgress  updated scheduled progress (must not be {@code null} or
      *                     new)
@@ -401,6 +425,8 @@ public final class Flashcard {
     /**
      * Links this {@link CardType#REVERSED} flashcard to its twin card.
      *
+     * <p>Requirements: REQ-11.</p>
+     *
      * @param twinCardId identifier of the twin flashcard (must not be {@code null},
      *                   blank, or equal to this card's {@code id})
      * @throws IllegalStateException    if this card is not
@@ -417,13 +443,17 @@ public final class Flashcard {
 
     /**
      * Removes any link to a twin flashcard.
+     *
+     * <p>Requirements: REQ-11.</p>
      */
     void unlinkTwinCard() {
         this.linkedCardId = null;
     }
 
     /**
-     * Indefinitely suspends this flashcard (REQ-17).
+     * Indefinitely suspends this flashcard.
+     *
+     * <p>Requirements: REQ-17.</p>
      *
      * @return {@code true} if status changed, {@code false} if already suspended
      */
@@ -437,9 +467,11 @@ public final class Flashcard {
     }
 
     /**
-     * Temporarily buries this flashcard for {@code logicalToday} (REQ-17).
+     * Temporarily buries this flashcard for {@code logicalToday}.
      * Suspended flashcards are left unchanged so burying never accidentally
      * reactivates an indefinitely suspended card on a subsequent day.
+     *
+     * <p>Requirements: REQ-17.</p>
      *
      * @param logicalToday current logical study date (must not be {@code null})
      * @return {@code true} if state changed, {@code false} if suspended or already
@@ -460,7 +492,9 @@ public final class Flashcard {
     }
 
     /**
-     * Restores this flashcard to active status (REQ-17).
+     * Restores this flashcard to active status.
+     *
+     * <p>Requirements: REQ-17.</p>
      *
      * @return {@code true} if state changed, {@code false} if already active
      */
@@ -475,8 +509,10 @@ public final class Flashcard {
 
     /**
      * Manually overrides the due date of this flashcard after validating it against
-     * {@code logicalToday} (REQ-17), keeping {@link #status} and
+     * {@code logicalToday}, keeping {@link #status} and
      * {@link #buriedLogicalDate} unchanged.
+     *
+     * <p>Requirements: REQ-17.</p>
      *
      * @param newDueDate   forced due date (must not be {@code null} or before
      *                     {@code logicalToday})
@@ -501,9 +537,11 @@ public final class Flashcard {
     }
 
     /**
-     * Resets all learning progress and restores active status for this flashcard
-     * (REQ-17), preserving textual content, {@code flag}, {@code tags}, and
+     * Resets all learning progress and restores active status for this flashcard,
+     * preserving textual content, {@code flag}, {@code tags}, and
      * {@code linkedCardId}.
+     *
+     * <p>Requirements: REQ-17.</p>
      *
      * @return {@code true} if progress or status changed, {@code false} otherwise
      */
@@ -519,7 +557,9 @@ public final class Flashcard {
     }
 
     /**
-     * Assigns a visual flag to this flashcard (REQ-17).
+     * Assigns a visual flag to this flashcard.
+     *
+     * <p>Requirements: REQ-17.</p>
      *
      * @param flag flag to assign (must not be {@code null})
      * @return {@code true} if the flag changed, {@code false} otherwise
@@ -535,7 +575,9 @@ public final class Flashcard {
     }
 
     /**
-     * Adds a validated, trimmed tag to this flashcard (REQ-17).
+     * Adds a validated, trimmed tag to this flashcard.
+     *
+     * <p>Requirements: REQ-17.</p>
      *
      * @param tag tag to add (must not be {@code null} or blank)
      * @return {@code true} if the tag was added, {@code false} if already present
@@ -553,7 +595,9 @@ public final class Flashcard {
     }
 
     /**
-     * Removes a tag from this flashcard if present (REQ-17).
+     * Removes a tag from this flashcard if present.
+     *
+     * <p>Requirements: REQ-17.</p>
      *
      * @param tag tag to remove (ignored if {@code null} or blank)
      * @return {@code true} if the tag was present and removed, {@code false}
@@ -574,7 +618,9 @@ public final class Flashcard {
     }
 
     /**
-     * Replaces all tags on this flashcard (REQ-17).
+     * Replaces all tags on this flashcard.
+     *
+     * <p>Requirements: REQ-17.</p>
      *
      * @param tags new set of tags (must not be {@code null} or contain blank
      *             entries)
@@ -626,6 +672,7 @@ public final class Flashcard {
 
     private static String validateAndNormalizeBack(String candidateBack, CardType cardType) throws ValidationException {
         String normalized = candidateBack == null ? "" : candidateBack.strip();
+        // REQ-11: back text is mandatory for reversed cards
         if (cardType == CardType.REVERSED && normalized.isEmpty()) {
             throw new ValidationException(ErrorCode.REVERSED_CARD_BACK_EMPTY,
                     "Flashcard back must not be null or blank for a reversed card");

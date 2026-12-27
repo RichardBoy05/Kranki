@@ -17,14 +17,15 @@ import it.unibg.kranki.core.types.ReviewRating;
 
 /**
  * Domain aggregate storing lifetime daily study statistics partitioned by
- * logical date and computing review aggregates and daily streaks (REQ-21 /
- * REQ-22).
+ * logical date and computing review aggregates and daily streaks.
  *
  * <p>
  * Entries are maintained in ascending chronological order and empty daily
  * records are omitted. Monthly partitions modified locally are tracked so
  * synchronization can detect unsynchronized changes.
  * </p>
+ *
+ * <p>Requirements: REQ-02, REQ-21, REQ-22.</p>
  */
 public final class StudyStats {
 
@@ -108,6 +109,8 @@ public final class StudyStats {
      * date, or deck archival/deletion). Days with zero recorded reviews are never
      * modified.
      *
+     * <p>Requirements: REQ-02, REQ-22.</p>
+     *
      * @param logicalDate     logical study date to evaluate (must not be
      *                        {@code null})
      * @param streakQualified {@code true} if zero active due cards remain
@@ -135,6 +138,8 @@ public final class StudyStats {
      * review on {@code logicalDate}, without mutating this aggregate or its dirty
      * partition tracking.
      *
+     * <p>Requirements: REQ-21, REQ-22.</p>
+     *
      * @param logicalDate     logical study date (must not be {@code null})
      * @param rating          recall rating assigned by the user (must not be
      *                        {@code null})
@@ -161,6 +166,8 @@ public final class StudyStats {
      * Computes the monthly partition that would result from updating the streak
      * qualification flag on {@code logicalDate}, without mutating this aggregate or
      * its dirty partition tracking.
+     *
+     * <p>Requirements: REQ-22.</p>
      *
      * @param logicalDate     logical study date to evaluate (must not be
      *                        {@code null})
@@ -215,6 +222,8 @@ public final class StudyStats {
     /**
      * Marks a monthly partition as synchronized with remote storage.
      *
+     * <p>Requirements: REQ-02.</p>
+     *
      * @param month synchronized partition month (must not be {@code null})
      * @throws NullPointerException if {@code month} is {@code null}
      */
@@ -227,6 +236,8 @@ public final class StudyStats {
      * Returns whether any monthly partition has local changes recorded in the
      * current session that have not yet been synchronized remotely.
      *
+     * <p>Requirements: REQ-02.</p>
+     *
      * @return {@code true} if at least one partition is dirty
      */
     public boolean hasUnsyncedPartitions() {
@@ -237,6 +248,8 @@ public final class StudyStats {
      * Returns an unmodifiable, chronologically ordered snapshot of monthly
      * partitions modified locally since the last sync.
      *
+     * <p>Requirements: REQ-02.</p>
+     *
      * @return unmodifiable set of dirty {@link YearMonth} partitions
      */
     public Set<YearMonth> getDirtyPartitions() {
@@ -245,6 +258,8 @@ public final class StudyStats {
 
     /**
      * Finds the recorded daily statistics for {@code logicalDate}, if any.
+     *
+     * <p>Requirements: REQ-21.</p>
      *
      * @param logicalDate date to look up (must not be {@code null})
      * @return an {@link Optional} containing the {@link DailyStats} for that date
@@ -259,6 +274,8 @@ public final class StudyStats {
      * Returns the recorded daily statistics for {@code logicalDate}, or
      * {@link DailyStats#empty()} if no study activity exists for that day.
      *
+     * <p>Requirements: REQ-21.</p>
+     *
      * @param logicalDate date to look up (must not be {@code null})
      * @return {@link DailyStats} for {@code logicalDate} (never {@code null})
      * @throws NullPointerException if {@code logicalDate} is {@code null}
@@ -270,6 +287,8 @@ public final class StudyStats {
     /**
      * Returns an unmodifiable, chronologically ordered map containing all recorded
      * daily entries falling within {@code month}.
+     *
+     * <p>Requirements: REQ-21.</p>
      *
      * @param month partition month to extract (must not be {@code null})
      * @return unmodifiable map of dates in {@code month} to their
@@ -285,6 +304,8 @@ public final class StudyStats {
      * Returns an unmodifiable, chronologically ordered set of all {@link YearMonth}
      * partitions that contain at least one recorded day.
      *
+     * <p>Requirements: REQ-21.</p>
+     *
      * @return unmodifiable set of available partition months
      */
     public Set<YearMonth> getAvailableMonths() {
@@ -298,6 +319,8 @@ public final class StudyStats {
     /**
      * Returns an unmodifiable, chronologically ordered map of recorded daily
      * entries within the closed range {@code [fromInclusive, toInclusive]}.
+     *
+     * <p>Requirements: REQ-21.</p>
      *
      * @param fromInclusive inclusive start date (must not be {@code null})
      * @param toInclusive   inclusive end date (must not be {@code null} or before
@@ -321,6 +344,8 @@ public final class StudyStats {
      * Returns an unmodifiable, chronologically ordered snapshot of all recorded
      * daily statistics.
      *
+     * <p>Requirements: REQ-21.</p>
+     *
      * @return unmodifiable map of all daily statistics
      */
     public Map<LocalDate, DailyStats> getAllDailyStats() {
@@ -330,6 +355,8 @@ public final class StudyStats {
     /**
      * Computes the cumulative lifetime count of all flashcard reviews across all
      * recorded days.
+     *
+     * <p>Requirements: REQ-21, REQ-22.</p>
      *
      * @return total review count ({@code >= 0})
      * @throws ArithmeticException if the cumulative review count overflows
@@ -347,6 +374,8 @@ public final class StudyStats {
      * Computes the cumulative lifetime active study time in milliseconds across all
      * recorded days.
      *
+     * <p>Requirements: REQ-21.</p>
+     *
      * @return total active study time in milliseconds ({@code >= 0})
      * @throws ArithmeticException if the cumulative duration overflows {@code long}
      */
@@ -361,6 +390,8 @@ public final class StudyStats {
     /**
      * Returns the number of distinct logical days with at least one recorded
      * review.
+     *
+     * <p>Requirements: REQ-21.</p>
      *
      * @return active study day count ({@code >= 0})
      */
@@ -377,6 +408,8 @@ public final class StudyStats {
     /**
      * Computes cumulative review totals for every {@link ReviewRating} across all
      * recorded days.
+     *
+     * <p>Requirements: REQ-21.</p>
      *
      * @return unmodifiable map containing all four {@link ReviewRating} keys
      * @throws ArithmeticException if any rating subtotal overflows {@code int}
@@ -398,6 +431,8 @@ public final class StudyStats {
      * Checks whether the specified logical date qualified for the daily review
      * streak.
      *
+     * <p>Requirements: REQ-22.</p>
+     *
      * @param logicalDate logical date to check (must not be {@code null})
      * @return {@code true} if {@code logicalDate} has
      *         {@code streakQualified = true}
@@ -410,6 +445,8 @@ public final class StudyStats {
     /**
      * Computes the all-time longest consecutive sequence of streak-qualified
      * logical days in the recorded history.
+     *
+     * <p>Requirements: REQ-22.</p>
      *
      * @return best historical streak in days ({@code >= 0})
      */
@@ -438,6 +475,8 @@ public final class StudyStats {
      * {@code logicalToday} is already qualified, counting starts from today;
      * otherwise, counting starts from {@code logicalToday.minusDays(1)} so an
      * ongoing streak remains alive while today's reviews are still pending.
+     *
+     * <p>Requirements: REQ-22.</p>
      *
      * @param logicalToday current logical study date (must not be {@code null})
      * @return active consecutive streak in days ({@code >= 0})

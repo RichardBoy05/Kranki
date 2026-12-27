@@ -10,6 +10,8 @@ import it.unibg.kranki.core.types.ReviewRating;
  * Immutable scheduling preview for a single {@link ReviewRating} option on the
  * current flashcard.
  *
+ * <p>Requirements: REQ-13, REQ-16.</p>
+ *
  * @param rating       rating option represented by this preview (must not be
  *                     {@code null})
  * @param intervalDays scheduled interval in days ({@code >= 0})

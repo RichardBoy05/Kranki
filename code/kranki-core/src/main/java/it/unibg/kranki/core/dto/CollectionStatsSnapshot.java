@@ -2,7 +2,7 @@ package it.unibg.kranki.core.dto;
 
 /**
  * Immutable snapshot of the current deck and flashcard collection breakdown
- * computed live from the active workspace (REQ-21).
+ * computed live from the active workspace.
  *
  * <p>
  * The four flashcard status counts ({@code newCardsCount},
@@ -10,6 +10,8 @@ package it.unibg.kranki.core.dto;
  * {@code buriedCardsCount}) form a mutually exclusive partition of
  * {@code totalCardsCount}.
  * </p>
+ *
+ * <p>Requirements: REQ-21.</p>
  *
  * @param activeDecksCount    number of non-archived decks ({@code >= 0})
  * @param archivedDecksCount  number of archived decks ({@code >= 0})
