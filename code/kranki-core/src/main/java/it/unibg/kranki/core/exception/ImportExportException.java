@@ -3,6 +3,8 @@ package it.unibg.kranki.core.exception;
 /**
  * Checked exception thrown when importing a deck from or exporting a deck to a
  * local exchange file fails.
+ *
+ * <p>Requirements: REQ-04.</p>
  */
 public class ImportExportException extends KrankiException {
 

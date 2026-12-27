@@ -5,7 +5,9 @@ import java.util.Objects;
 
 /**
  * Immutable projection of review activity and streak qualification for a single
- * logical study day, intended for calendar heatmaps and trend charts (REQ-21).
+ * logical study day, intended for calendar heatmaps and trend charts.
+ *
+ * <p>Requirements: REQ-21, REQ-22.</p>
  *
  * @param date            logical study date (must not be {@code null})
  * @param againCount      number of {@code AGAIN} evaluations ({@code >= 0})

@@ -17,6 +17,8 @@ import java.util.Optional;
  * <p>
  * Initially generated from the StarUML class diagram and manually refined.
  * </p>
+ *
+ * <p>Requirements: REQ-13, REQ-17.</p>
  */
 public final class ReviewProgress {
 
@@ -157,6 +159,8 @@ public final class ReviewProgress {
      * {@code newDueDate} (clamped to {@code 36,500}) and ensures
      * {@code repetitions >= 1}.
      * </p>
+     *
+     * <p>Requirements: REQ-17.</p>
      *
      * @param newDueDate   forced due date (must not be {@code null} or before
      *                     {@code logicalToday})

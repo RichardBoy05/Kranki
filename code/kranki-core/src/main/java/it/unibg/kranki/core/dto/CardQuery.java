@@ -10,13 +10,16 @@ import it.unibg.kranki.core.types.CardStatus;
 
 /**
  * Immutable search and multi-criteria filter specification for browsing
- * flashcards (REQ-08).
+ * flashcards.
  *
  * <p>
  * Dimensions are combined with logical {@code AND}, whereas multiple entries
  * within the same dimension use logical {@code OR}. An empty dimension imposes
  * no constraint. Within the tag dimension, {@code includeUntagged} is combined
  * with {@code tags} via logical {@code OR}.
+ * </p>
+ *
+ * <p>Requirements: REQ-08, REQ-17.</p>
  *
  * @param deckId          optional owning deck identifier ({@code null} to query
  *                        all decks)
