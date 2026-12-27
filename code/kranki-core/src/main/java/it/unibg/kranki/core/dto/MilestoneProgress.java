@@ -3,7 +3,9 @@ package it.unibg.kranki.core.dto;
 /**
  * Immutable progress snapshot for a single gamification milestone track.
  *
- * <p>Requirements: REQ-22.</p>
+ * <p>
+ * Requirements: REQ-22.
+ * </p>
  *
  * @param tier           unlocked progression tier index (e.g., {@code 0..5})
  * @param currentValue   current accumulated metric value

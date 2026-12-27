@@ -18,7 +18,9 @@ import java.util.Optional;
  * Initially generated from the StarUML class diagram and manually refined.
  * </p>
  *
- * <p>Requirements: REQ-13, REQ-17.</p>
+ * <p>
+ * Requirements: REQ-13, REQ-17.
+ * </p>
  */
 public final class ReviewProgress {
 
@@ -26,7 +28,7 @@ public final class ReviewProgress {
     public static final double DEFAULT_EASE_FACTOR = 2.5;
 
     private static final int MAX_FORCED_INTERVAL_DAYS = 36_500;
-    
+
     private static final ReviewProgress INITIAL = new ReviewProgress();
 
     private final int repetitions;
@@ -146,7 +148,7 @@ public final class ReviewProgress {
         Objects.requireNonNull(logicalToday, "logicalToday must not be null");
         return dueDate != null && !dueDate.isAfter(logicalToday);
     }
-    
+
     /**
      * Returns a new {@link ReviewProgress} with its due date manually forced to
      * {@code newDueDate}, keeping the scheduling state compatible with SM-2 phases.
@@ -160,7 +162,9 @@ public final class ReviewProgress {
      * {@code repetitions >= 1}.
      * </p>
      *
-     * <p>Requirements: REQ-17.</p>
+     * <p>
+     * Requirements: REQ-17.
+     * </p>
      *
      * @param newDueDate   forced due date (must not be {@code null} or before
      *                     {@code logicalToday})
@@ -212,7 +216,6 @@ public final class ReviewProgress {
     public int hashCode() {
         return Objects.hash(repetitions, intervalDays, easeFactor, dueDate, lapses);
     }
-
 
     private static int requireNonNegative(int value, String fieldName) {
         if (value < 0) {

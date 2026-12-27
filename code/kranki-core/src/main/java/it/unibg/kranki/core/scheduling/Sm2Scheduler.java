@@ -42,7 +42,9 @@ import it.unibg.kranki.core.types.ReviewRating;
  * capping intervals at {@code 36,500} days.</li>
  * </ul>
  * 
- * <p>Requirements: REQ-13.</p>
+ * <p>
+ * Requirements: REQ-13.
+ * </p>
  */
 public final class Sm2Scheduler implements SchedulingStrategy {
 

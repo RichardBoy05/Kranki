@@ -40,7 +40,9 @@ import it.unibg.kranki.core.types.ReviewRating;
  * one day while landing at most on {@code examDeadline.minusDays(1)}.</li>
  * </ul>
  * 
- * <p>Requirements: REQ-14.</p>
+ * <p>
+ * Requirements: REQ-14.
+ * </p>
  */
 public final class ExamModeScheduler implements SchedulingStrategy {
 

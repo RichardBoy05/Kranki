@@ -17,7 +17,9 @@ import java.util.Objects;
  * sleep while a card remains open).
  * </p>
  *
- * <p>Requirements: REQ-21.</p>
+ * <p>
+ * Requirements: REQ-21.
+ * </p>
  */
 public final class StudyTimer {
 

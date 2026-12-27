@@ -11,7 +11,9 @@ import it.unibg.kranki.core.types.ReviewRating;
  * Immutable aggregated statistics and gamification projection exposed to the
  * statistics dashboard view.
  *
- * <p>Requirements: REQ-21, REQ-22.</p>
+ * <p>
+ * Requirements: REQ-21, REQ-22.
+ * </p>
  *
  * @param today                     today's review count and active study time
  * @param gamification              current streak, best streak, and milestone

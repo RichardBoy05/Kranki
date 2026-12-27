@@ -11,7 +11,9 @@ import java.util.List;
  * {@code 0} representing a locked state prior to reaching the first threshold.
  * </p>
  *
- * <p>Requirements: REQ-22.</p>
+ * <p>
+ * Requirements: REQ-22.
+ * </p>
  */
 public enum Milestone {
 

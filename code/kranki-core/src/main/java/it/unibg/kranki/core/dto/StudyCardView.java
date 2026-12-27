@@ -12,7 +12,9 @@ import it.unibg.kranki.core.types.ReviewRating;
  * Immutable projection of the active flashcard and session state displayed by
  * the study session view.
  *
- * <p>Requirements: REQ-13, REQ-14, REQ-16, REQ-17.</p>
+ * <p>
+ * Requirements: REQ-13, REQ-14, REQ-16, REQ-17.
+ * </p>
  *
  * @param cardId            unique identifier of the underlying flashcard
  * @param deckId            identifier of the owning deck

@@ -4,7 +4,9 @@ package it.unibg.kranki.core.exception;
  * Checked exception thrown when reading from or writing to local persistent
  * storage fails.
  *
- * <p>Requirements: REQ-02.</p>
+ * <p>
+ * Requirements: REQ-02.
+ * </p>
  */
 public class StorageException extends KrankiException {
 
