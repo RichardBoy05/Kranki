@@ -36,7 +36,7 @@ import it.unibg.kranki.core.types.CardType;
  * Requirements: REQ-04, REQ-11.
  * </p>
  */
-public class JsonDeckExchangeTest {
+class JsonDeckExchangeTest {
     private static final Instant EXPORT_TIME = Instant.parse("2026-04-15T12:00:00Z");
 
     @TempDir

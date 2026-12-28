@@ -46,7 +46,7 @@ import it.unibg.kranki.db.config.LocalConfig;
  * Requirements: REQ-02, REQ-19, REQ-20, REQ-21, REQ-22.
  * </p>
  */
-public class JsonLocalRepositoryTest {
+class JsonLocalRepositoryTest {
     private static final Instant T1 = Instant.parse("2026-04-15T09:00:00Z");
     private static final Instant T2 = Instant.parse("2026-04-15T11:00:00Z");
     private static final LocalDate STUDY_DATE = LocalDate.of(2026, 4, 15);

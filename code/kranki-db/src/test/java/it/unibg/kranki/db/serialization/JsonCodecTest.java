@@ -38,7 +38,7 @@ import it.unibg.kranki.core.types.CardType;
  * REQ-22.
  * </p>
  */
-public class JsonCodecTest {
+class JsonCodecTest {
     private static final Instant UPDATED_AT = Instant.parse("2026-04-15T10:30:00Z");
     private static final Instant SYNCED_AT = Instant.parse("2026-04-15T10:00:00Z");
     private static final LocalDate STUDY_DATE = LocalDate.of(2026, 4, 15);
