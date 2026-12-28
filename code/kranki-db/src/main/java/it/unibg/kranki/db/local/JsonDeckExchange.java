@@ -26,8 +26,12 @@ import it.unibg.kranki.db.serialization.JsonCodec;
 /**
  * {@link DeckExchangePort} implementation supporting standalone {@code .json}
  * files and compressed {@code .kranki} (ZIP) deck archives.
+ *
+ * <p>
+ * Requirements: REQ-04.
+ * </p>
  */
-public class JsonDeckExchange implements DeckExchangePort{
+public class JsonDeckExchange implements DeckExchangePort {
 
     private static final Logger LOGGER = LogManager.getLogger(JsonDeckExchange.class);
 
@@ -142,10 +146,8 @@ public class JsonDeckExchange implements DeckExchangePort{
     }
 
     private static void validateZipEntryName(String entryName) throws ImportExportException {
-        if (entryName == null || entryName.contains("..")
-                || entryName.startsWith("/") || entryName.startsWith("\\")) {
-            throw new ImportExportException(ErrorCode.IMPORT_INVALID_FILE,
-                    "Invalid entry path inside .kranki archive");
+        if (entryName == null || entryName.contains("..") || entryName.startsWith("/") || entryName.startsWith("\\")) {
+            throw new ImportExportException(ErrorCode.IMPORT_INVALID_FILE, "Invalid entry path inside .kranki archive");
         }
     }
 
@@ -171,9 +173,7 @@ public class JsonDeckExchange implements DeckExchangePort{
 
     private static void moveReplacing(Path source, Path target) throws IOException {
         try {
-            Files.move(source, target,
-                    StandardCopyOption.REPLACE_EXISTING,
-                    StandardCopyOption.ATOMIC_MOVE);
+            Files.move(source, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
         } catch (AtomicMoveNotSupportedException e) {
             LOGGER.debug("Atomic move not supported; falling back to standard replace", e);
             Files.move(source, target, StandardCopyOption.REPLACE_EXISTING);

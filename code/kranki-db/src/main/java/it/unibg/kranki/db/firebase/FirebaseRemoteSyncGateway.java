@@ -25,6 +25,10 @@ import it.unibg.kranki.db.serialization.JsonCodec;
 /**
  * {@link RemoteSyncGateway} implementation backed by Firebase Realtime Database
  * REST APIs. Performs pure remote I/O without mutating the in-memory workspace.
+ *
+ * <p>
+ * Requirements: REQ-02, REQ-03, REQ-20, REQ-21, REQ-22.
+ * </p>
  */
 public class FirebaseRemoteSyncGateway implements RemoteSyncGateway {
 
@@ -54,6 +58,10 @@ public class FirebaseRemoteSyncGateway implements RemoteSyncGateway {
 
     /**
      * {@inheritDoc}
+     *
+     * <p>
+     * Requirements: REQ-02, REQ-03.
+     * </p>
      */
     @Override
     public List<RemoteDeckEntry> fetchRemoteIndex() throws SyncException, AuthException {
@@ -69,6 +77,10 @@ public class FirebaseRemoteSyncGateway implements RemoteSyncGateway {
 
     /**
      * {@inheritDoc}
+     *
+     * <p>
+     * Requirements: REQ-02, REQ-03.
+     * </p>
      */
     @Override
     public Optional<Deck> pullDeck(String deckId) throws SyncException, AuthException {
@@ -86,6 +98,10 @@ public class FirebaseRemoteSyncGateway implements RemoteSyncGateway {
 
     /**
      * {@inheritDoc}
+     *
+     * <p>
+     * Requirements: REQ-02, REQ-03.
+     * </p>
      */
     @Override
     public void pushDeck(Deck deck) throws SyncException, AuthException {
@@ -99,6 +115,10 @@ public class FirebaseRemoteSyncGateway implements RemoteSyncGateway {
 
     /**
      * {@inheritDoc}
+     *
+     * <p>
+     * Requirements: REQ-02, REQ-03.
+     * </p>
      */
     @Override
     public void pushDeckDeletion(String deckId, Instant deletedAt) throws SyncException, AuthException {
@@ -114,6 +134,10 @@ public class FirebaseRemoteSyncGateway implements RemoteSyncGateway {
 
     /**
      * {@inheritDoc}
+     *
+     * <p>
+     * Requirements: REQ-02, REQ-20.
+     * </p>
      */
     @Override
     public Optional<UserPreferences> pullPreferences() throws SyncException, AuthException {
@@ -130,6 +154,10 @@ public class FirebaseRemoteSyncGateway implements RemoteSyncGateway {
 
     /**
      * {@inheritDoc}
+     *
+     * <p>
+     * Requirements: REQ-02, REQ-20.
+     * </p>
      */
     @Override
     public void pushPreferences(UserPreferences preferences) throws SyncException, AuthException {
@@ -140,6 +168,10 @@ public class FirebaseRemoteSyncGateway implements RemoteSyncGateway {
 
     /**
      * {@inheritDoc}
+     *
+     * <p>
+     * Requirements: REQ-02, REQ-21, REQ-22.
+     * </p>
      */
     @Override
     public Map<YearMonth, Map<LocalDate, DailyStats>> pullAllStats() throws SyncException, AuthException {
@@ -155,6 +187,10 @@ public class FirebaseRemoteSyncGateway implements RemoteSyncGateway {
 
     /**
      * {@inheritDoc}
+     *
+     * <p>
+     * Requirements: REQ-02, REQ-21, REQ-22.
+     * </p>
      */
     @Override
     public void pushStatsPartition(YearMonth month, Map<LocalDate, DailyStats> partition)
