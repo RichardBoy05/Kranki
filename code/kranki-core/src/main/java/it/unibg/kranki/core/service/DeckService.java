@@ -4,6 +4,7 @@ import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -15,6 +16,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -31,6 +33,7 @@ import it.unibg.kranki.core.exception.ErrorCode;
 import it.unibg.kranki.core.exception.ImportExportException;
 import it.unibg.kranki.core.exception.StorageException;
 import it.unibg.kranki.core.exception.ValidationException;
+import it.unibg.kranki.core.model.DailyStats;
 import it.unibg.kranki.core.model.Deck;
 import it.unibg.kranki.core.model.Flashcard;
 import it.unibg.kranki.core.model.ReviewProgress;
@@ -729,15 +732,23 @@ public class DeckService {
     }
 
     /**
-     * Re-evaluates today's in-session streak qualification flag after a deck or
-     * card mutation changes active due cards.
+     * Re-evaluates and persists today's streak qualification flag after a deck or
+     * card mutation changes active due cards, writing to local storage before
+     * mutating in-memory state.
      *
      * @param workspace    active workspace
      * @param logicalToday current logical study date
+     * @throws StorageException if persisting the updated monthly partition fails
      */
-    private void reconcileTodayStreak(Workspace workspace, LocalDate logicalToday) {
+    private void reconcileTodayStreak(Workspace workspace, LocalDate logicalToday) throws StorageException {
         StudyStats studyStats = appSession.requireStudyStats();
         boolean streakQualified = workspace.countActiveDueCards(logicalToday) == 0;
+        Optional<Map<LocalDate, DailyStats>> nextPartition = studyStats
+                .previewStreakQualificationPartition(logicalToday, streakQualified);
+        if (nextPartition.isEmpty()) {
+            return;
+        }
+        localRepository.saveStatsPartition(YearMonth.from(logicalToday), nextPartition.get());
         studyStats.updateStreakQualification(logicalToday, streakQualified);
     }
 

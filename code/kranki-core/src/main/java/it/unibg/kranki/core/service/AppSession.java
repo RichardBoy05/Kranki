@@ -8,7 +8,8 @@ import it.unibg.kranki.core.model.Workspace;
 
 /**
  * Shared thread-safe holder for the currently authenticated user's session
- * state, active {@link Workspace}, and active {@link StudyStats}.
+ * state, active {@link Workspace}, active {@link StudyStats}, and in-session
+ * preferences dirty flag.
  *
  * <p>
  * Instantiated once at application startup in the composition root and shared
@@ -22,6 +23,7 @@ public final class AppSession {
     private String currentUserEmail;
     private Workspace activeWorkspace;
     private StudyStats activeStudyStats;
+    private boolean preferencesDirty;
 
     /**
      * Creates an initially closed session with no authenticated user, workspace, or
@@ -48,7 +50,8 @@ public final class AppSession {
 
     /**
      * Opens or replaces the active session atomically with the authenticated user's
-     * email, loaded workspace, and loaded study statistics.
+     * email, loaded workspace, and loaded study statistics, resetting the
+     * in-session preferences dirty flag.
      *
      * @param userEmail  authenticated user's email address (must not be
      *                   {@code null} or blank)
@@ -69,16 +72,18 @@ public final class AppSession {
         this.currentUserEmail = userEmail.strip();
         this.activeWorkspace = workspace;
         this.activeStudyStats = studyStats;
+        this.preferencesDirty = false;
     }
 
     /**
      * Closes the active session idempotently, clearing the authenticated email,
-     * workspace reference, and study statistics reference.
+     * workspace reference, study statistics reference, and preferences dirty flag.
      */
     synchronized void close() {
         this.currentUserEmail = null;
         this.activeWorkspace = null;
         this.activeStudyStats = null;
+        this.preferencesDirty = false;
     }
 
     /**
@@ -155,5 +160,34 @@ public final class AppSession {
     synchronized boolean isActiveSession(Workspace candidateWorkspace, StudyStats candidateStudyStats) {
         return candidateWorkspace != null && candidateStudyStats != null && activeWorkspace == candidateWorkspace
                 && activeStudyStats == candidateStudyStats;
+    }
+
+    /**
+     * Marks global user preferences as modified in the current session and pending
+     * remote synchronization.
+     *
+     * @throws IllegalStateException if no workspace session is currently active
+     */
+    synchronized void markPreferencesDirty() {
+        requireWorkspace();
+        this.preferencesDirty = true;
+    }
+
+    /**
+     * Clears the in-session dirty flag for global user preferences after remote
+     * synchronization confirms alignment.
+     */
+    synchronized void clearPreferencesDirty() {
+        this.preferencesDirty = false;
+    }
+
+    /**
+     * Returns whether global user preferences were modified in the current session
+     * and have not yet been synchronized remotely.
+     *
+     * @return {@code true} if the session is active and preferences are dirty
+     */
+    synchronized boolean hasUnsyncedPreferences() {
+        return activeWorkspace != null && preferencesDirty;
     }
 }
