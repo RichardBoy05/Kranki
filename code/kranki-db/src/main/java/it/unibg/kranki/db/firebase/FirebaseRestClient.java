@@ -28,6 +28,10 @@ import it.unibg.kranki.db.config.FirebaseConfig;
  * Stateful HTTP client for communicating with Firebase REST APIs. Manages
  * in-memory authentication tokens and translates HTTP/network errors into
  * domain exceptions.
+ *
+ * <p>
+ * Requirements: REQ-01, REQ-02.
+ * </p>
  */
 public class FirebaseRestClient {
     private static final Logger LOGGER = LogManager.getLogger(FirebaseRestClient.class);
@@ -89,6 +93,10 @@ public class FirebaseRestClient {
      * Registers a new user on Firebase Authentication and stores the resulting
      * tokens in memory.
      *
+     * <p>
+     * Requirements: REQ-01.
+     * </p>
+     *
      * @param email    the user's email address
      * @param password the user's chosen password
      * @throws AuthException if Firebase rejects the registration or a network error
@@ -102,6 +110,10 @@ public class FirebaseRestClient {
      * Authenticates an existing user on Firebase Authentication and stores the
      * resulting tokens in memory.
      *
+     * <p>
+     * Requirements: REQ-01.
+     * </p>
+     *
      * @param email    the user's email address
      * @param password the user's password
      * @throws AuthException if credentials are invalid or a network error occurs
@@ -113,6 +125,10 @@ public class FirebaseRestClient {
     /**
      * Exchanges a persisted refresh token for a fresh ID token and updates the
      * in-memory session.
+     *
+     * <p>
+     * Requirements: REQ-01.
+     * </p>
      *
      * @param tokenToRefresh the refresh token to exchange
      * @throws AuthException if the token is missing/revoked or a network error
@@ -140,6 +156,10 @@ public class FirebaseRestClient {
     /**
      * Loads minimal offline session data into memory without an active ID token.
      *
+     * <p>
+     * Requirements: REQ-01.
+     * </p>
+     *
      * @param uid          the authenticated user's identifier
      * @param refreshToken the persisted refresh token to use on future online
      *                     requests
@@ -153,6 +173,10 @@ public class FirebaseRestClient {
 
     /**
      * Clears all in-memory user and token state.
+     *
+     * <p>
+     * Requirements: REQ-01.
+     * </p>
      */
     synchronized void clearSession() {
         this.uid = null;
@@ -194,6 +218,10 @@ public class FirebaseRestClient {
      * Executes an authenticated HTTP {@code GET} against the specified Firebase
      * RTDB node.
      *
+     * <p>
+     * Requirements: REQ-02.
+     * </p>
+     *
      * @param nodePath relative database node path (e.g.
      *                 {@code "users/<uid>/decksIndex"})
      * @return the raw JSON response body (may be {@code "null"} if the node does
@@ -210,6 +238,10 @@ public class FirebaseRestClient {
      * Executes an authenticated HTTP {@code PUT} to write or replace a Firebase
      * RTDB node.
      *
+     * <p>
+     * Requirements: REQ-02.
+     * </p>
+     *
      * @param nodePath relative database node path
      * @param jsonBody serialized JSON payload to write
      * @throws SyncException if network communication fails or Firebase returns an
@@ -223,6 +255,10 @@ public class FirebaseRestClient {
 
     /**
      * Executes an authenticated HTTP {@code DELETE} to remove a Firebase RTDB node.
+     *
+     * <p>
+     * Requirements: REQ-02.
+     * </p>
      *
      * @param nodePath relative database node path
      * @throws SyncException if network communication fails or Firebase returns an
