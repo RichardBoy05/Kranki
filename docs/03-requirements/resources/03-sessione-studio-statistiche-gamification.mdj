@@ -351,7 +351,7 @@
 											},
 											"font": "Arial;13;1",
 											"left": 1371,
-											"top": 923.5,
+											"top": 930,
 											"width": 171,
 											"height": 13,
 											"text": "Svolgere sessione di studio"
@@ -386,7 +386,7 @@
 									],
 									"font": "Arial;13;0",
 									"left": 1366,
-									"top": 916.5,
+									"top": 923,
 									"width": 181.93896484375,
 									"height": 25,
 									"stereotypeLabel": {
@@ -485,6 +485,7 @@
 											"model": {
 												"$ref": "AAAAAAGhzCIkQmMwhg4="
 											},
+											"visible": false,
 											"font": "Arial;13;0",
 											"left": 1333,
 											"top": 951,
@@ -513,9 +514,9 @@
 									],
 									"font": "Arial;13;0",
 									"left": 1328,
-									"top": 946,
+									"top": 959,
 									"width": 257,
-									"height": 38
+									"height": 25
 								}
 							],
 							"font": "Arial;13;0",
