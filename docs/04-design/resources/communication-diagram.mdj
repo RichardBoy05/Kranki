@@ -75,9 +75,9 @@
 												}
 											],
 											"font": "Arial;13;0",
-											"left": 40,
+											"left": 20,
 											"top": 20,
-											"width": 2300,
+											"width": 2495,
 											"height": 1425,
 											"nameLabel": {
 												"$ref": "S1JBTktJX0NPTU1fMDAxMDA3"
@@ -96,7 +96,7 @@
 												"$ref": "S1JBTktJX0NPTU1fMDAxMDA5"
 											},
 											"font": "Arial;13;0",
-											"left": 883,
+											"left": 943,
 											"top": 72,
 											"width": 15,
 											"height": 15
@@ -168,7 +168,7 @@
 														}
 													],
 													"font": "Arial;13;0",
-													"left": 810,
+													"left": 870,
 													"top": 175,
 													"width": 160,
 													"height": 50,
@@ -188,7 +188,7 @@
 											],
 											"font": "Arial;13;0",
 											"fillColor": "#ffffff",
-											"left": 810,
+											"left": 870,
 											"top": 175,
 											"width": 160,
 											"height": 50,
@@ -265,7 +265,7 @@
 														}
 													],
 													"font": "Arial;13;0",
-													"left": 1230,
+													"left": 1410,
 													"top": 175,
 													"width": 165,
 													"height": 50,
@@ -285,7 +285,7 @@
 											],
 											"font": "Arial;13;0",
 											"fillColor": "#ffffff",
-											"left": 1230,
+											"left": 1410,
 											"top": 175,
 											"width": 165,
 											"height": 50,
@@ -362,7 +362,7 @@
 														}
 													],
 													"font": "Arial;13;0",
-													"left": 1630,
+													"left": 1800,
 													"top": 175,
 													"width": 210,
 													"height": 50,
@@ -382,7 +382,7 @@
 											],
 											"font": "Arial;13;0",
 											"fillColor": "#ffffff",
-											"left": 1630,
+											"left": 1800,
 											"top": 175,
 											"width": 210,
 											"height": 50,
@@ -459,9 +459,9 @@
 														}
 													],
 													"font": "Arial;13;0",
-													"left": 845,
+													"left": 910,
 													"top": 435,
-													"width": 265,
+													"width": 275,
 													"height": 105,
 													"stereotypeLabel": {
 														"$ref": "S1JBTktJX0NPTU1fMDAxMDM5"
@@ -479,9 +479,9 @@
 											],
 											"font": "Arial;13;0",
 											"fillColor": "#ffffff",
-											"left": 845,
+											"left": 910,
 											"top": 435,
-											"width": 265,
+											"width": 275,
 											"height": 105,
 											"showType": true,
 											"showProperty": false,
@@ -556,7 +556,7 @@
 														}
 													],
 													"font": "Arial;13;0",
-													"left": 290,
+													"left": 320,
 													"top": 445,
 													"width": 155,
 													"height": 50,
@@ -576,7 +576,7 @@
 											],
 											"font": "Arial;13;0",
 											"fillColor": "#ffffff",
-											"left": 290,
+											"left": 320,
 											"top": 445,
 											"width": 155,
 											"height": 50,
@@ -653,7 +653,7 @@
 														}
 													],
 													"font": "Arial;13;0",
-													"left": 290,
+													"left": 320,
 													"top": 577,
 													"width": 155,
 													"height": 50,
@@ -673,7 +673,7 @@
 											],
 											"font": "Arial;13;0",
 											"fillColor": "#ffffff",
-											"left": 290,
+											"left": 320,
 											"top": 577,
 											"width": 155,
 											"height": 50,
@@ -750,10 +750,10 @@
 														}
 													],
 													"font": "Arial;13;0",
-													"left": 450,
+													"left": 435,
 													"top": 960,
 													"width": 150,
-													"height": 50,
+													"height": 54,
 													"stereotypeLabel": {
 														"$ref": "S1JBTktJX0NPTU1fMDAxMDYz"
 													},
@@ -770,10 +770,10 @@
 											],
 											"font": "Arial;13;0",
 											"fillColor": "#ffffff",
-											"left": 450,
+											"left": 435,
 											"top": 960,
 											"width": 150,
-											"height": 50,
+											"height": 54,
 											"showType": true,
 											"showProperty": false,
 											"nameCompartment": {
@@ -847,7 +847,7 @@
 														}
 													],
 													"font": "Arial;13;0",
-													"left": 440,
+													"left": 425,
 													"top": 1310,
 													"width": 170,
 													"height": 50,
@@ -867,7 +867,7 @@
 											],
 											"font": "Arial;13;0",
 											"fillColor": "#ffffff",
-											"left": 440,
+											"left": 425,
 											"top": 1310,
 											"width": 170,
 											"height": 50,
@@ -944,7 +944,7 @@
 														}
 													],
 													"font": "Arial;13;0",
-													"left": 910,
+													"left": 975,
 													"top": 960,
 													"width": 220,
 													"height": 60,
@@ -964,7 +964,7 @@
 											],
 											"font": "Arial;13;0",
 											"fillColor": "#ffffff",
-											"left": 910,
+											"left": 975,
 											"top": 960,
 											"width": 220,
 											"height": 60,
@@ -1041,7 +1041,7 @@
 														}
 													],
 													"font": "Arial;13;0",
-													"left": 935,
+													"left": 1000,
 													"top": 1350,
 													"width": 170,
 													"height": 50,
@@ -1061,7 +1061,7 @@
 											],
 											"font": "Arial;13;0",
 											"fillColor": "#ffffff",
-											"left": 935,
+											"left": 1000,
 											"top": 1350,
 											"width": 170,
 											"height": 50,
@@ -1138,7 +1138,7 @@
 														}
 													],
 													"font": "Arial;13;0",
-													"left": 2080,
+													"left": 2170,
 													"top": 840,
 													"width": 190,
 													"height": 50,
@@ -1158,7 +1158,7 @@
 											],
 											"font": "Arial;13;0",
 											"fillColor": "#ffffff",
-											"left": 2080,
+											"left": 2170,
 											"top": 840,
 											"width": 190,
 											"height": 50,
@@ -1235,7 +1235,7 @@
 														}
 													],
 													"font": "Arial;13;0",
-													"left": 1655,
+													"left": 1745,
 													"top": 1125,
 													"width": 245,
 													"height": 54,
@@ -1255,7 +1255,7 @@
 											],
 											"font": "Arial;13;0",
 											"fillColor": "#ffffff",
-											"left": 1655,
+											"left": 1745,
 											"top": 1125,
 											"width": 245,
 											"height": 54,
@@ -1332,7 +1332,7 @@
 														}
 													],
 													"font": "Arial;13;0",
-													"left": 1415,
+													"left": 1500,
 													"top": 840,
 													"width": 215,
 													"height": 50,
@@ -1352,7 +1352,7 @@
 											],
 											"font": "Arial;13;0",
 											"fillColor": "#ffffff",
-											"left": 1415,
+											"left": 1500,
 											"top": 840,
 											"width": 215,
 											"height": 50,
@@ -1429,7 +1429,7 @@
 														}
 													],
 													"font": "Arial;13;0",
-													"left": 1410,
+													"left": 1495,
 													"top": 503,
 													"width": 210,
 													"height": 50,
@@ -1449,7 +1449,7 @@
 											],
 											"font": "Arial;13;0",
 											"fillColor": "#ffffff",
-											"left": 1410,
+											"left": 1495,
 											"top": 503,
 											"width": 210,
 											"height": 50,
@@ -1649,7 +1649,7 @@
 												"$ref": "S1JBTktJX0NPTU1fMDAxMDEw"
 											},
 											"lineStyle": 0,
-											"points": "890:87;890:175",
+											"points": "950:87;950:175",
 											"showProperty": false,
 											"showMultiplicity": false,
 											"nameLabel": {
@@ -1738,7 +1738,7 @@
 												}
 											],
 											"font": "Arial;13;0",
-											"left": 908,
+											"left": 968,
 											"top": 111,
 											"width": 0,
 											"height": 40,
@@ -1950,7 +1950,7 @@
 												"$ref": "S1JBTktJX0NPTU1fMDAxMDEz"
 											},
 											"lineStyle": 0,
-											"points": "890:225;890:435",
+											"points": "950:225;950:435",
 											"showProperty": false,
 											"showMultiplicity": false,
 											"nameLabel": {
@@ -2004,8 +2004,8 @@
 													"font": "Arial;13;0",
 													"height": 13,
 													"alpha": 3.1415926535897931,
-													"distance": 79.5,
-													"text": "2: startSession(deckId)"
+													"distance": 85,
+													"text": "1.1: startSession(deckId)"
 												},
 												{
 													"_type": "NodeLabelView",
@@ -2039,7 +2039,7 @@
 												}
 											],
 											"font": "Arial;13;0",
-											"left": 872,
+											"left": 932,
 											"top": 310,
 											"width": 0,
 											"height": 40,
@@ -2251,7 +2251,7 @@
 												"$ref": "S1JBTktJX0NPTU1fMDAxMDEz"
 											},
 											"lineStyle": 0,
-											"points": "970:200;1230:200",
+											"points": "1030:200;1410:200",
 											"showProperty": false,
 											"showMultiplicity": false,
 											"nameLabel": {
@@ -2306,7 +2306,7 @@
 													"height": 13,
 													"alpha": 1.5707963267948966,
 													"distance": 14,
-													"text": "3: goTo(Screen.STUDY_SESSION)"
+													"text": "1.2: [!archived \u0026\u0026 !completed] goTo(Screen.STUDY_SESSION)"
 												},
 												{
 													"_type": "NodeLabelView",
@@ -2340,7 +2340,7 @@
 												}
 											],
 											"font": "Arial;13;0",
-											"left": 1080,
+											"left": 1200,
 											"top": 184,
 											"width": 40,
 											"height": 0,
@@ -2552,7 +2552,7 @@
 												"$ref": "S1JBTktJX0NPTU1fMDAxMDIx"
 											},
 											"lineStyle": 0,
-											"points": "1395:200;1630:200",
+											"points": "1575:200;1800:200",
 											"showProperty": false,
 											"showMultiplicity": false,
 											"nameLabel": {
@@ -2606,8 +2606,8 @@
 													"font": "Arial;13;0",
 													"height": 13,
 													"alpha": 0,
-													"distance": 79,
-													"text": "3.1: \u003c\u003ccreate\u003e\u003e"
+													"distance": 84.5,
+													"text": "1.2.1: \u003c\u003ccreate\u003e\u003e"
 												},
 												{
 													"_type": "NodeLabelView",
@@ -2641,12 +2641,12 @@
 												}
 											],
 											"font": "Arial;13;0",
-											"left": 1435,
+											"left": 1608,
 											"top": 156,
 											"width": 40,
 											"height": 0,
-											"alpha": 2.4842035488655418,
-											"distance": 72.006944109578768,
+											"alpha": 2.5008089294122855,
+											"distance": 73.600271738628791,
 											"hostEdge": {
 												"$ref": "S1JBTktJX0NPTU1fMDAxMTgw"
 											},
@@ -2686,8 +2686,8 @@
 													"font": "Arial;13;0",
 													"height": 13,
 													"alpha": 0,
-													"distance": 73.5,
-													"text": "3.2: initialize()"
+													"distance": 79,
+													"text": "1.2.2: initialize()"
 												},
 												{
 													"_type": "NodeLabelView",
@@ -2721,12 +2721,12 @@
 												}
 											],
 											"font": "Arial;13;0",
-											"left": 1435,
+											"left": 1608,
 											"top": 182,
 											"width": 40,
 											"height": 0,
-											"alpha": 2.835713782184941,
-											"distance": 59.774576535513823,
+											"alpha": 2.8454775077148287,
+											"distance": 61.684682053164543,
 											"hostEdge": {
 												"$ref": "S1JBTktJX0NPTU1fMDAxMTgw"
 											},
@@ -2933,7 +2933,7 @@
 												"$ref": "S1JBTktJX0NPTU1fMDAxMDI5"
 											},
 											"lineStyle": 0,
-											"points": "1735:225;1735:472;1110:472",
+											"points": "1905:225;1905:472;1185:472",
 											"showProperty": false,
 											"showMultiplicity": false,
 											"nameLabel": {
@@ -2988,7 +2988,7 @@
 													"height": 13,
 													"alpha": 1.5707963267948966,
 													"distance": 14,
-													"text": "3.2.1: getCurrentCard()"
+													"text": "1.2.2.1: getCurrentCard()"
 												},
 												{
 													"_type": "NodeLabelView",
@@ -3022,12 +3022,12 @@
 												}
 											],
 											"font": "Arial;13;0",
-											"left": 1435,
+											"left": 1525,
 											"top": 456,
 											"width": 40,
 											"height": 0,
-											"alpha": -0.057080782406264685,
-											"distance": 280.45677028732968,
+											"alpha": -0.044415215246910833,
+											"distance": 360.35538014576667,
 											"hostEdge": {
 												"$ref": "S1JBTktJX0NPTU1fMDAxMjAz"
 											},
@@ -3234,7 +3234,7 @@
 												"$ref": "S1JBTktJX0NPTU1fMDAxMDI5"
 											},
 											"lineStyle": 0,
-											"points": "1840:180;1890:180;1890:220;1840:220",
+											"points": "2010:180;2060:180;2060:220;2010:220",
 											"showProperty": false,
 											"showMultiplicity": false,
 											"nameLabel": {
@@ -3288,8 +3288,8 @@
 													"font": "Arial;13;0",
 													"height": 13,
 													"alpha": 0,
-													"distance": 199,
-													"text": "3.2.2: [initialCard.isPresent()] displayCard(cardView, false, false)"
+													"distance": 204.5,
+													"text": "1.2.2.2: [initialCard.isPresent()] displayCard(cardView, false, false)"
 												},
 												{
 													"_type": "NodeLabelView",
@@ -3323,7 +3323,7 @@
 												}
 											],
 											"font": "Arial;13;0",
-											"left": 1906,
+											"left": 2076,
 											"top": 180,
 											"width": 0,
 											"height": 40,
@@ -3535,7 +3535,7 @@
 												"$ref": "S1JBTktJX0NPTU1fMDAxMDM3"
 											},
 											"lineStyle": 0,
-											"points": "845:470;445:470",
+											"points": "910:470;475:470",
 											"showProperty": false,
 											"showMultiplicity": false,
 											"nameLabel": {
@@ -3589,8 +3589,8 @@
 													"font": "Arial;13;0",
 													"height": 13,
 													"alpha": 0,
-													"distance": 103,
-													"text": "2.1: requireWorkspace()"
+													"distance": 108.5,
+													"text": "1.1.1: requireWorkspace()"
 												},
 												{
 													"_type": "NodeLabelView",
@@ -3624,12 +3624,12 @@
 												}
 											],
 											"font": "Arial;13;0",
-											"left": 472,
+											"left": 510,
 											"top": 424,
 											"width": 40,
 											"height": 0,
-											"alpha": -0.2920563147897326,
-											"distance": 159.76545308670458,
+											"alpha": -0.27666833908189492,
+											"distance": 168.40427548016706,
 											"hostEdge": {
 												"$ref": "S1JBTktJX0NPTU1fMDAxMjM5"
 											},
@@ -3669,8 +3669,8 @@
 													"font": "Arial;13;0",
 													"height": 13,
 													"alpha": 0,
-													"distance": 188.5,
-													"text": "3.2.1.1: isActiveWorkspace(activeSessionWorkspace)"
+													"distance": 194,
+													"text": "1.2.2.1.1: isActiveWorkspace(activeSessionWorkspace)"
 												},
 												{
 													"_type": "NodeLabelView",
@@ -3704,12 +3704,12 @@
 												}
 											],
 											"font": "Arial;13;0",
-											"left": 472,
+											"left": 510,
 											"top": 450,
 											"width": 40,
 											"height": 0,
-											"alpha": -0.12998194480441061,
-											"distance": 154.30165261590687,
+											"alpha": -0.12283523887789505,
+											"distance": 163.22989922192565,
 											"hostEdge": {
 												"$ref": "S1JBTktJX0NPTU1fMDAxMjM5"
 											},
@@ -3916,7 +3916,7 @@
 												"$ref": "S1JBTktJX0NPTU1fMDAxMDM3"
 											},
 											"lineStyle": 0,
-											"points": "870:540;870:602;445:602",
+											"points": "935:540;935:602;475:602",
 											"showProperty": false,
 											"showMultiplicity": false,
 											"nameLabel": {
@@ -3970,8 +3970,8 @@
 													"font": "Arial;13;0",
 													"height": 13,
 													"alpha": 0,
-													"distance": 118.5,
-													"text": "2.2: getDeckOrThrow(deckId)"
+													"distance": 124,
+													"text": "1.1.2: getDeckOrThrow(deckId)"
 												},
 												{
 													"_type": "NodeLabelView",
@@ -4005,12 +4005,12 @@
 												}
 											],
 											"font": "Arial;13;0",
-											"left": 485,
+											"left": 525,
 											"top": 530,
 											"width": 40,
 											"height": 0,
-											"alpha": -0.19475982531034441,
-											"distance": 372.0336006330611,
+											"alpha": -0.18255985313090672,
+											"distance": 396.59046887185781,
 											"hostEdge": {
 												"$ref": "S1JBTktJX0NPTU1fMDAxMjYy"
 											},
@@ -4050,8 +4050,8 @@
 													"font": "Arial;13;0",
 													"height": 13,
 													"alpha": 0,
-													"distance": 153,
-													"text": "2.5: [!archived] computeLogicalDate(now)"
+													"distance": 158.5,
+													"text": "1.1.5: [!archived] computeLogicalDate(now)"
 												},
 												{
 													"_type": "NodeLabelView",
@@ -4085,12 +4085,12 @@
 												}
 											],
 											"font": "Arial;13;0",
-											"left": 485,
+											"left": 525,
 											"top": 556,
 											"width": 40,
 											"height": 0,
-											"alpha": -0.1253664574520017,
-											"distance": 367.8872109764078,
+											"alpha": -0.11740627505496048,
+											"distance": 392.70345045593882,
 											"hostEdge": {
 												"$ref": "S1JBTktJX0NPTU1fMDAxMjYy"
 											},
@@ -4130,8 +4130,8 @@
 													"font": "Arial;13;0",
 													"height": 13,
 													"alpha": 0,
-													"distance": 142.5,
-													"text": "3.2.1.3: [!completed] findDeck(deckId)"
+													"distance": 148,
+													"text": "1.2.2.1.3: [!completed] findDeck(deckId)"
 												},
 												{
 													"_type": "NodeLabelView",
@@ -4165,12 +4165,12 @@
 												}
 											],
 											"font": "Arial;13;0",
-											"left": 485,
+											"left": 525,
 											"top": 582,
 											"width": 40,
 											"height": 0,
-											"alpha": -0.054739780049880782,
-											"distance": 365.54753452868476,
+											"alpha": -0.05123716740341866,
+											"distance": 390.51248379533274,
 											"hostEdge": {
 												"$ref": "S1JBTktJX0NPTU1fMDAxMjYy"
 											},
@@ -4377,7 +4377,7 @@
 												"$ref": "S1JBTktJX0NPTU1fMDAxMDM3"
 											},
 											"lineStyle": 0,
-											"points": "915:540;915:678;525:678;525:960",
+											"points": "975:540;975:672;612:672;612:974;585:974",
 											"showProperty": false,
 											"showMultiplicity": false,
 											"nameLabel": {
@@ -4430,9 +4430,9 @@
 													"visible": true,
 													"font": "Arial;13;0",
 													"height": 13,
-													"alpha": 0,
-													"distance": 80,
-													"text": "2.3: isArchived()"
+													"alpha": 3.1415926535897931,
+													"distance": 65.5,
+													"text": "1.1.3: isArchived()"
 												},
 												{
 													"_type": "NodeLabelView",
@@ -4466,12 +4466,12 @@
 												}
 											],
 											"font": "Arial;13;0",
-											"left": 580,
-											"top": 632,
-											"width": 40,
-											"height": 0,
-											"alpha": -0.36605651584741805,
-											"distance": 128.51459061133875,
+											"left": 594,
+											"top": 810,
+											"width": 0,
+											"height": 40,
+											"alpha": -6.3966202989871341,
+											"distance": 159.02201105507376,
 											"hostEdge": {
 												"$ref": "S1JBTktJX0NPTU1fMDAxMjkw"
 											},
@@ -4510,9 +4510,9 @@
 													"visible": true,
 													"font": "Arial;13;0",
 													"height": 13,
-													"alpha": 0,
-													"distance": 107,
-													"text": "2.4.2: getExamDeadline()"
+													"alpha": 3.1415926535897931,
+													"distance": 92.5,
+													"text": "1.1.4.2: getExamDeadline()"
 												},
 												{
 													"_type": "NodeLabelView",
@@ -4546,12 +4546,12 @@
 												}
 											],
 											"font": "Arial;13;0",
-											"left": 580,
-											"top": 658,
-											"width": 40,
-											"height": 0,
-											"alpha": -0.16514867741462691,
-											"distance": 121.6552506059644,
+											"left": 594,
+											"top": 875,
+											"width": 0,
+											"height": 40,
+											"alpha": -6.3637281781750623,
+											"distance": 223.72527796384566,
 											"hostEdge": {
 												"$ref": "S1JBTktJX0NPTU1fMDAxMjkw"
 											},
@@ -4758,7 +4758,7 @@
 												"$ref": "S1JBTktJX0NPTU1fMDAxMDM3"
 											},
 											"lineStyle": 0,
-											"points": "990:435;990:385;1050:385;1050:435",
+											"points": "1060:435;1060:385;1120:385;1120:435",
 											"showProperty": false,
 											"showMultiplicity": false,
 											"nameLabel": {
@@ -4811,9 +4811,9 @@
 													"visible": true,
 													"font": "Arial;13;0",
 													"height": 13,
-													"alpha": 0.348771003583907,
-													"distance": 58.523499553598128,
-													"text": "2.4: [!archived] buildSchedulingStrategy(deck)"
+													"alpha": 0.32175055439664219,
+													"distance": 63.245553203367585,
+													"text": "1.1.4: [!archived] buildSchedulingStrategy(deck)"
 												},
 												{
 													"_type": "NodeLabelView",
@@ -4847,7 +4847,7 @@
 												}
 											],
 											"font": "Arial;13;0",
-											"left": 1000,
+											"left": 1070,
 											"top": 370,
 											"width": 40,
 											"height": 0,
@@ -5059,7 +5059,7 @@
 												"$ref": "S1JBTktJX0NPTU1fMDAxMDM3"
 											},
 											"lineStyle": 0,
-											"points": "1100:540;1100:582;2175:582;2175:840",
+											"points": "1175:540;1175:582;2265:582;2265:840",
 											"showProperty": false,
 											"showMultiplicity": false,
 											"nameLabel": {
@@ -5114,7 +5114,7 @@
 													"height": 13,
 													"alpha": 1.5707963267948966,
 													"distance": 14,
-													"text": "2.4.1: \u003c\u003ccreate\u003e\u003e"
+													"text": "1.1.4.1: \u003c\u003ccreate\u003e\u003e"
 												},
 												{
 													"_type": "NodeLabelView",
@@ -5148,12 +5148,12 @@
 												}
 											],
 											"font": "Arial;13;0",
-											"left": 1920,
+											"left": 2010,
 											"top": 566,
 											"width": 40,
 											"height": 0,
-											"alpha": 0.052756281772036166,
-											"distance": 303.42214816983943,
+											"alpha": 0.051567145942836304,
+											"distance": 310.41262860908222,
 											"hostEdge": {
 												"$ref": "S1JBTktJX0NPTU1fMDAxMzMx"
 											},
@@ -5360,7 +5360,7 @@
 												"$ref": "S1JBTktJX0NPTU1fMDAxMDM3"
 											},
 											"lineStyle": 0,
-											"points": "1070:540;1070:652;1777:652;1777:1125",
+											"points": "1145:540;1145:652;1867:652;1867:1125",
 											"showProperty": false,
 											"showMultiplicity": false,
 											"nameLabel": {
@@ -5415,7 +5415,7 @@
 													"height": 13,
 													"alpha": 1.5707963267948966,
 													"distance": 14,
-													"text": "2.4.3: [examDeadline != null] \u003c\u003ccreate\u003e\u003e"
+													"text": "1.1.4.3: [examDeadline != null] \u003c\u003ccreate\u003e\u003e(base, examDeadline)"
 												},
 												{
 													"_type": "NodeLabelView",
@@ -5449,12 +5449,12 @@
 												}
 											],
 											"font": "Arial;13;0",
-											"left": 1410,
+											"left": 1500,
 											"top": 636,
 											"width": 40,
 											"height": 0,
-											"alpha": 1.1583858851975093,
-											"distance": 17.464249196572979,
+											"alpha": 0.85196632717327214,
+											"distance": 21.2602916254693,
 											"hostEdge": {
 												"$ref": "S1JBTktJX0NPTU1fMDAxMzQ5"
 											},
@@ -5661,7 +5661,7 @@
 												"$ref": "S1JBTktJX0NPTU1fMDAxMDM3"
 											},
 											"lineStyle": 0,
-											"points": "985:540;985:960",
+											"points": "1075:540;1075:960",
 											"showProperty": false,
 											"showMultiplicity": false,
 											"nameLabel": {
@@ -5715,8 +5715,8 @@
 													"font": "Arial;13;0",
 													"height": 13,
 													"alpha": 3.1415926535897931,
-													"distance": 91,
-													"text": "2.6: [!archived] \u003c\u003ccreate\u003e\u003e"
+													"distance": 199.5,
+													"text": "1.1.6: [!archived] \u003c\u003ccreate\u003e\u003e(deck, strategy, logicalToday, clock)"
 												},
 												{
 													"_type": "NodeLabelView",
@@ -5750,7 +5750,7 @@
 												}
 											],
 											"font": "Arial;13;0",
-											"left": 967,
+											"left": 1057,
 											"top": 695,
 											"width": 0,
 											"height": 40,
@@ -5795,8 +5795,8 @@
 													"font": "Arial;13;0",
 													"height": 13,
 													"alpha": 3.1415926535897931,
-													"distance": 98,
-													"text": "2.7: [!archived] isCompleted()"
+													"distance": 103.5,
+													"text": "1.1.7: [!archived] isCompleted()"
 												},
 												{
 													"_type": "NodeLabelView",
@@ -5830,7 +5830,7 @@
 												}
 											],
 											"font": "Arial;13;0",
-											"left": 967,
+											"left": 1057,
 											"top": 747,
 											"width": 0,
 											"height": 40,
@@ -5875,8 +5875,8 @@
 													"font": "Arial;13;0",
 													"height": 13,
 													"alpha": 3.1415926535897931,
-													"distance": 99.5,
-													"text": "3.2.1.2: [active] isCompleted()"
+													"distance": 209,
+													"text": "1.2.2.1.2: [activeSession != null \u0026\u0026 activeWorkspace] isCompleted()"
 												},
 												{
 													"_type": "NodeLabelView",
@@ -5910,7 +5910,7 @@
 												}
 											],
 											"font": "Arial;13;0",
-											"left": 967,
+											"left": 1057,
 											"top": 799,
 											"width": 0,
 											"height": 40,
@@ -5955,8 +5955,8 @@
 													"font": "Arial;13;0",
 													"height": 13,
 													"alpha": 3.1415926535897931,
-													"distance": 116,
-													"text": "3.2.1.4: [liveDeck] getCurrentCard()"
+													"distance": 121.5,
+													"text": "1.2.2.1.4: [liveDeck] getCurrentCard()"
 												},
 												{
 													"_type": "NodeLabelView",
@@ -5990,7 +5990,7 @@
 												}
 											],
 											"font": "Arial;13;0",
-											"left": 967,
+											"left": 1057,
 											"top": 851,
 											"width": 0,
 											"height": 40,
@@ -6035,8 +6035,8 @@
 													"font": "Arial;13;0",
 													"height": 13,
 													"alpha": 3.1415926535897931,
-													"distance": 118,
-													"text": "3.2.1.5: [liveDeck] previewIntervals()"
+													"distance": 123.5,
+													"text": "1.2.2.1.5: [liveDeck] previewIntervals()"
 												},
 												{
 													"_type": "NodeLabelView",
@@ -6070,7 +6070,7 @@
 												}
 											],
 											"font": "Arial;13;0",
-											"left": 967,
+											"left": 1057,
 											"top": 903,
 											"width": 0,
 											"height": 40,
@@ -6282,7 +6282,7 @@
 												"$ref": "S1JBTktJX0NPTU1fMDAxMDM3"
 											},
 											"lineStyle": 0,
-											"points": "1035:540;1035:738;1522:738;1522:840",
+											"points": "1115:540;1115:738;1607:738;1607:840",
 											"showProperty": false,
 											"showMultiplicity": false,
 											"nameLabel": {
@@ -6337,7 +6337,7 @@
 													"height": 13,
 													"alpha": 1.5707963267948966,
 													"distance": 14,
-													"text": "3.2.1.6: [liveDeck] *[for each rating] toDuration()"
+													"text": "1.2.2.1.6: [liveDeck] *[for each rating] toDuration()"
 												},
 												{
 													"_type": "NodeLabelView",
@@ -6371,12 +6371,12 @@
 												}
 											],
 											"font": "Arial;13;0",
-											"left": 1265,
+											"left": 1345,
 											"top": 722,
 											"width": 40,
 											"height": 0,
-											"alpha": 1.1583858851975093,
-											"distance": 17.464249196572979,
+											"alpha": 1.3258176636680326,
+											"distance": 16.492422502470642,
 											"hostEdge": {
 												"$ref": "S1JBTktJX0NPTU1fMDAxNDA1"
 											},
@@ -6583,7 +6583,7 @@
 												"$ref": "S1JBTktJX0NPTU1fMDAxMDM3"
 											},
 											"lineStyle": 0,
-											"points": "1110:528;1410:528",
+											"points": "1185:528;1495:528",
 											"showProperty": false,
 											"showMultiplicity": false,
 											"nameLabel": {
@@ -6637,8 +6637,8 @@
 													"font": "Arial;13;0",
 													"height": 13,
 													"alpha": 0,
-													"distance": 120,
-													"text": "3.2.1.7: [liveDeck] \u003c\u003ccreate\u003e\u003e"
+													"distance": 125.5,
+													"text": "1.2.2.1.7: [liveDeck] \u003c\u003ccreate\u003e\u003e"
 												},
 												{
 													"_type": "NodeLabelView",
@@ -6672,12 +6672,12 @@
 												}
 											],
 											"font": "Arial;13;0",
-											"left": 1142,
+											"left": 1212,
 											"top": 508,
 											"width": 40,
 											"height": 0,
-											"alpha": 2.9402755452151523,
-											"distance": 100.01999800039989,
+											"alpha": 2.9584818363273091,
+											"distance": 109.83624174196785,
 											"hostEdge": {
 												"$ref": "S1JBTktJX0NPTU1fMDAxNDIz"
 											},
@@ -6884,7 +6884,7 @@
 												"$ref": "S1JBTktJX0NPTU1fMDAxMDc3"
 											},
 											"lineStyle": 0,
-											"points": "1020:1020;1020:1350",
+											"points": "1085:1020;1085:1350",
 											"showProperty": false,
 											"showMultiplicity": false,
 											"nameLabel": {
@@ -6938,8 +6938,8 @@
 													"font": "Arial;13;0",
 													"height": 13,
 													"alpha": 0,
-													"distance": 64.5,
-													"text": "2.6.1: \u003c\u003ccreate\u003e\u003e"
+													"distance": 70,
+													"text": "1.1.6.1: \u003c\u003ccreate\u003e\u003e"
 												},
 												{
 													"_type": "NodeLabelView",
@@ -6973,7 +6973,7 @@
 												}
 											],
 											"font": "Arial;13;0",
-											"left": 1038,
+											"left": 1103,
 											"top": 1195,
 											"width": 0,
 											"height": 40,
@@ -7018,8 +7018,8 @@
 													"font": "Arial;13;0",
 													"height": 13,
 													"alpha": 0,
-													"distance": 131,
-													"text": "2.6.3: [!cardQueue.isEmpty()] startCard()"
+													"distance": 136.5,
+													"text": "1.1.6.3: [!cardQueue.isEmpty()] startCard()"
 												},
 												{
 													"_type": "NodeLabelView",
@@ -7053,7 +7053,7 @@
 												}
 											],
 											"font": "Arial;13;0",
-											"left": 1038,
+											"left": 1103,
 											"top": 1265,
 											"width": 0,
 											"height": 40,
@@ -7265,7 +7265,7 @@
 												"$ref": "S1JBTktJX0NPTU1fMDAxMDc3"
 											},
 											"lineStyle": 0,
-											"points": "910:985;600:985",
+											"points": "975:998;585:998",
 											"showProperty": false,
 											"showMultiplicity": false,
 											"nameLabel": {
@@ -7319,8 +7319,8 @@
 													"font": "Arial;13;0",
 													"height": 13,
 													"alpha": 0,
-													"distance": 153,
-													"text": "2.6.2: selectCardsForStudy(logicalToday)"
+													"distance": 158.5,
+													"text": "1.1.6.2: selectCardsForStudy(logicalToday)"
 												},
 												{
 													"_type": "NodeLabelView",
@@ -7354,12 +7354,12 @@
 												}
 											],
 											"font": "Arial;13;0",
-											"left": 614,
-											"top": 1008,
+											"left": 625,
+											"top": 1020,
 											"width": 40,
 											"height": 0,
-											"alpha": -6.0953435967673029,
-											"distance": 123.16655390161731,
+											"alpha": -6.121642383368961,
+											"distance": 136.78084661238211,
 											"hostEdge": {
 												"$ref": "S1JBTktJX0NPTU1fMDAxNDY0"
 											},
@@ -7399,8 +7399,8 @@
 													"font": "Arial;13;0",
 													"height": 13,
 													"alpha": 0,
-													"distance": 131,
-													"text": "3.2.1.4.1: findCard(currentCardId)"
+													"distance": 136,
+													"text": "1.2.2.1.4.1: findCard(currentCardId)"
 												},
 												{
 													"_type": "NodeLabelView",
@@ -7434,12 +7434,12 @@
 												}
 											],
 											"font": "Arial;13;0",
-											"left": 614,
-											"top": 1034,
+											"left": 625,
+											"top": 1046,
 											"width": 40,
 											"height": 0,
-											"alpha": -5.89841153065146,
-											"distance": 130.5450113945378,
+											"alpha": -5.9415698165317794,
+											"distance": 143.27944723511465,
 											"hostEdge": {
 												"$ref": "S1JBTktJX0NPTU1fMDAxNDY0"
 											},
@@ -7646,7 +7646,7 @@
 												"$ref": "S1JBTktJX0NPTU1fMDAxMDYx"
 											},
 											"lineStyle": 0,
-											"points": "450:965;405:965;405:1005;450:1005",
+											"points": "435:967;390:967;390:1007;435:1007",
 											"showProperty": false,
 											"showMultiplicity": false,
 											"nameLabel": {
@@ -7700,8 +7700,8 @@
 													"font": "Arial;13;0",
 													"height": 13,
 													"alpha": 3.1415926535897931,
-													"distance": 161.5,
-													"text": "2.6.2.1: getRemainingNewCardsLimit(logicalToday)"
+													"distance": 167,
+													"text": "1.1.6.2.1: getRemainingNewCardsLimit(logicalToday)"
 												},
 												{
 													"_type": "NodeLabelView",
@@ -7735,8 +7735,8 @@
 												}
 											],
 											"font": "Arial;13;0",
-											"left": 389,
-											"top": 965,
+											"left": 374,
+											"top": 967,
 											"width": 0,
 											"height": 40,
 											"alpha": -1.570796326799897,
@@ -7947,7 +7947,7 @@
 												"$ref": "S1JBTktJX0NPTU1fMDAxMDYx"
 											},
 											"lineStyle": 0,
-											"points": "525:1010;525:1310",
+											"points": "510:1014;510:1310",
 											"showProperty": false,
 											"showMultiplicity": false,
 											"nameLabel": {
@@ -8001,8 +8001,8 @@
 													"font": "Arial;13;0",
 													"height": 13,
 													"alpha": 3.1415926535897931,
-													"distance": 181,
-													"text": "2.6.2.2: *[for each card] isAvailableForStudy(logicalToday)"
+													"distance": 186.5,
+													"text": "1.1.6.2.2: *[for each card] isAvailableForStudy(logicalToday)"
 												},
 												{
 													"_type": "NodeLabelView",
@@ -8036,12 +8036,12 @@
 												}
 											],
 											"font": "Arial;13;0",
-											"left": 507,
+											"left": 492,
 											"top": 1065,
 											"width": 0,
 											"height": 40,
-											"alpha": -2.9060476728695956,
-											"distance": 77.129760793094647,
+											"alpha": -2.9119502113053342,
+											"distance": 79.075912893876861,
 											"hostEdge": {
 												"$ref": "S1JBTktJX0NPTU1fMDAxNTA1"
 											},
@@ -8081,8 +8081,8 @@
 													"font": "Arial;13;0",
 													"height": 13,
 													"alpha": 3.1415926535897931,
-													"distance": 135.5,
-													"text": "2.6.2.3: *[for each card] [available] isNew()"
+													"distance": 141,
+													"text": "1.1.6.2.3: *[for each card] [available] isNew()"
 												},
 												{
 													"_type": "NodeLabelView",
@@ -8116,12 +8116,12 @@
 												}
 											],
 											"font": "Arial;13;0",
-											"left": 507,
+											"left": 492,
 											"top": 1135,
 											"width": 0,
 											"height": 40,
-											"alpha": -1.8417431771339832,
-											"distance": 18.681541692269406,
+											"alpha": -1.9416876156082346,
+											"distance": 19.313207915827967,
 											"hostEdge": {
 												"$ref": "S1JBTktJX0NPTU1fMDAxNTA1"
 											},
@@ -8161,8 +8161,8 @@
 													"font": "Arial;13;0",
 													"height": 13,
 													"alpha": 3.1415926535897931,
-													"distance": 197,
-													"text": "2.6.2.4: *[for each card] [available \u0026\u0026 !new] isDue(logicalToday)"
+													"distance": 202.5,
+													"text": "1.1.6.2.4: *[for each card] [available \u0026\u0026 !new] isDue(logicalToday)"
 												},
 												{
 													"_type": "NodeLabelView",
@@ -8196,12 +8196,12 @@
 												}
 											],
 											"font": "Arial;13;0",
-											"left": 507,
+											"left": 492,
 											"top": 1205,
 											"width": 0,
 											"height": 40,
-											"alpha": -6.5533385068916576,
-											"distance": 67.446274915669,
+											"alpha": -6.5614849661853736,
+											"distance": 65.520989003524662,
 											"hostEdge": {
 												"$ref": "S1JBTktJX0NPTU1fMDAxNTA1"
 											},
@@ -8408,7 +8408,7 @@
 												"$ref": "S1JBTktJX0NPTU1fMDAxMDc3"
 											},
 											"lineStyle": 0,
-											"points": "945:1020;945:1335;610:1335",
+											"points": "1010:1020;1010:1335;595:1335",
 											"showProperty": false,
 											"showMultiplicity": false,
 											"nameLabel": {
@@ -8463,7 +8463,7 @@
 													"height": 13,
 													"alpha": 1.5707963267948966,
 													"distance": 14,
-													"text": "3.2.1.5.1: getProgress()"
+													"text": "1.2.2.1.5.1: getProgress()"
 												},
 												{
 													"_type": "NodeLabelView",
@@ -8497,12 +8497,12 @@
 												}
 											],
 											"font": "Arial;13;0",
-											"left": 757,
+											"left": 782,
 											"top": 1319,
 											"width": 40,
 											"height": 0,
-											"alpha": -0.094951706342756292,
-											"distance": 168.7601848778319,
+											"alpha": -0.0767718912697779,
+											"distance": 208.61447696648477,
 											"hostEdge": {
 												"$ref": "S1JBTktJX0NPTU1fMDAxNTMz"
 											},
@@ -8709,7 +8709,7 @@
 												"$ref": "S1JBTktJX0NPTU1fMDAxMDc3"
 											},
 											"lineStyle": 0,
-											"points": "1130:975;1522:975;1522:890",
+											"points": "1195:975;1607:975;1607:890",
 											"showProperty": false,
 											"showMultiplicity": false,
 											"nameLabel": {
@@ -8763,8 +8763,8 @@
 													"font": "Arial;13;0",
 													"height": 13,
 													"alpha": 3.1415926535897931,
-													"distance": 125,
-													"text": "3.2.1.5.3: *[for each rating] \u003c\u003ccreate\u003e\u003e"
+													"distance": 130.5,
+													"text": "1.2.2.1.5.3: *[for each rating] \u003c\u003ccreate\u003e\u003e"
 												},
 												{
 													"_type": "NodeLabelView",
@@ -8798,7 +8798,7 @@
 												}
 											],
 											"font": "Arial;13;0",
-											"left": 1504,
+											"left": 1589,
 											"top": 912,
 											"width": 0,
 											"height": 40,
@@ -9010,7 +9010,7 @@
 												"$ref": "S1JBTktJX0NPTU1fMDAxMDc3"
 											},
 											"lineStyle": 0,
-											"points": "1100:1020;1100:1152;1655:1152",
+											"points": "1165:1020;1165:1152;1745:1152",
 											"showProperty": false,
 											"showMultiplicity": false,
 											"nameLabel": {
@@ -9065,7 +9065,7 @@
 													"height": 13,
 													"alpha": 1.5707963267948966,
 													"distance": 14,
-													"text": "3.2.1.5.2: *[for each rating] schedule(currentProgress, rating, logicalToday)"
+													"text": "1.2.2.1.5.2: *[for each rating] schedule(currentProgress, rating, logicalToday)"
 												},
 												{
 													"_type": "NodeLabelView",
@@ -9099,12 +9099,12 @@
 												}
 											],
 											"font": "Arial;13;0",
-											"left": 1357,
+											"left": 1435,
 											"top": 1136,
 											"width": 40,
 											"height": 0,
-											"alpha": 0.057697622052508842,
-											"distance": 277.46170906991836,
+											"alpha": 0.055116534294087326,
+											"distance": 290.44104393146642,
 											"hostEdge": {
 												"$ref": "S1JBTktJX0NPTU1fMDAxNTY5"
 											},
@@ -9311,7 +9311,7 @@
 												"$ref": "S1JBTktJX0NPTU1fMDAxMTAx"
 											},
 											"lineStyle": 0,
-											"points": "1900:1152;2175:1152;2175:890",
+											"points": "1990:1152;2265:1152;2265:890",
 											"showProperty": false,
 											"showMultiplicity": false,
 											"nameLabel": {
@@ -9365,8 +9365,8 @@
 													"font": "Arial;13;0",
 													"height": 13,
 													"alpha": 3.1415926535897931,
-													"distance": 184,
-													"text": "3.2.1.5.2.1: schedule(currentProgress, rating, logicalToday)"
+													"distance": 189.5,
+													"text": "1.2.2.1.5.2.1: schedule(currentProgress, rating, logicalToday)"
 												},
 												{
 													"_type": "NodeLabelView",
@@ -9400,7 +9400,7 @@
 												}
 											],
 											"font": "Arial;13;0",
-											"left": 2157,
+											"left": 2247,
 											"top": 1000,
 											"width": 0,
 											"height": 40,
@@ -9612,7 +9612,7 @@
 												"$ref": "S1JBTktJX0NPTU1fMDAxMTAx"
 											},
 											"lineStyle": 0,
-											"points": "1740:1179;1740:1230;1815:1230;1815:1179",
+											"points": "1830:1179;1830:1230;1905:1230;1905:1179",
 											"showProperty": false,
 											"showMultiplicity": false,
 											"nameLabel": {
@@ -9667,7 +9667,7 @@
 													"height": 13,
 													"alpha": -1.5707963267948966,
 													"distance": 14,
-													"text": "3.2.1.5.2.2: [remainingPrepDays \u003e 0 \u0026\u0026 intervalDays \u003e 0] compressIntervalDays(baseInterval, remainingPrepDays)"
+													"text": "1.2.2.1.5.2.2: [remainingPrepDays \u003e 0 \u0026\u0026 intervalDays \u003e 0] compressIntervalDays(baseInterval, remainingPrepDays)"
 												},
 												{
 													"_type": "NodeLabelView",
@@ -9701,7 +9701,7 @@
 												}
 											],
 											"font": "Arial;13;0",
-											"left": 1757,
+											"left": 1847,
 											"top": 1246,
 											"width": 40,
 											"height": 0,
@@ -9752,7 +9752,7 @@
 									"_parent": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDA0"
 									},
-									"name": "2: startSession(deckId)",
+									"name": "1.1: startSession(deckId)",
 									"source": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDEy"
 									},
@@ -9762,7 +9762,7 @@
 									"connector": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMTQx"
 									},
-									"sequenceNumber": "2",
+									"sequenceNumber": "1.1",
 									"messageSort": "synchCall"
 								},
 								{
@@ -9771,7 +9771,7 @@
 									"_parent": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDA0"
 									},
-									"name": "3: goTo(Screen.STUDY_SESSION)",
+									"name": "1.2: [!archived \u0026\u0026 !completed] goTo(Screen.STUDY_SESSION)",
 									"source": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDEy"
 									},
@@ -9781,7 +9781,7 @@
 									"connector": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMTU5"
 									},
-									"sequenceNumber": "3",
+									"sequenceNumber": "1.2",
 									"messageSort": "synchCall"
 								},
 								{
@@ -9790,7 +9790,7 @@
 									"_parent": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDA0"
 									},
-									"name": "3.1: \u003c\u003ccreate\u003e\u003e",
+									"name": "1.2.1: \u003c\u003ccreate\u003e\u003e",
 									"source": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDIw"
 									},
@@ -9800,7 +9800,7 @@
 									"connector": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMTc3"
 									},
-									"sequenceNumber": "3.1",
+									"sequenceNumber": "1.2.1",
 									"messageSort": "synchCall"
 								},
 								{
@@ -9809,7 +9809,7 @@
 									"_parent": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDA0"
 									},
-									"name": "3.2: initialize()",
+									"name": "1.2.2: initialize()",
 									"source": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDIw"
 									},
@@ -9819,7 +9819,7 @@
 									"connector": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMTc3"
 									},
-									"sequenceNumber": "3.2",
+									"sequenceNumber": "1.2.2",
 									"messageSort": "synchCall"
 								},
 								{
@@ -9828,7 +9828,7 @@
 									"_parent": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDA0"
 									},
-									"name": "3.2.1: getCurrentCard()",
+									"name": "1.2.2.1: getCurrentCard()",
 									"source": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDI4"
 									},
@@ -9838,7 +9838,7 @@
 									"connector": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMjAw"
 									},
-									"sequenceNumber": "3.2.1",
+									"sequenceNumber": "1.2.2.1",
 									"messageSort": "synchCall"
 								},
 								{
@@ -9847,7 +9847,7 @@
 									"_parent": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDA0"
 									},
-									"name": "3.2.2: [initialCard.isPresent()] displayCard(cardView, false, false)",
+									"name": "1.2.2.2: [initialCard.isPresent()] displayCard(cardView, false, false)",
 									"source": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDI4"
 									},
@@ -9857,7 +9857,7 @@
 									"connector": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMjE4"
 									},
-									"sequenceNumber": "3.2.2",
+									"sequenceNumber": "1.2.2.2",
 									"messageSort": "synchCall"
 								},
 								{
@@ -9866,7 +9866,7 @@
 									"_parent": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDA0"
 									},
-									"name": "2.1: requireWorkspace()",
+									"name": "1.1.1: requireWorkspace()",
 									"source": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDM2"
 									},
@@ -9876,7 +9876,7 @@
 									"connector": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMjM2"
 									},
-									"sequenceNumber": "2.1",
+									"sequenceNumber": "1.1.1",
 									"messageSort": "synchCall"
 								},
 								{
@@ -9885,7 +9885,7 @@
 									"_parent": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDA0"
 									},
-									"name": "3.2.1.1: isActiveWorkspace(activeSessionWorkspace)",
+									"name": "1.2.2.1.1: isActiveWorkspace(activeSessionWorkspace)",
 									"source": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDM2"
 									},
@@ -9895,7 +9895,7 @@
 									"connector": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMjM2"
 									},
-									"sequenceNumber": "3.2.1.1",
+									"sequenceNumber": "1.2.2.1.1",
 									"messageSort": "synchCall"
 								},
 								{
@@ -9904,7 +9904,7 @@
 									"_parent": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDA0"
 									},
-									"name": "2.2: getDeckOrThrow(deckId)",
+									"name": "1.1.2: getDeckOrThrow(deckId)",
 									"source": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDM2"
 									},
@@ -9914,7 +9914,7 @@
 									"connector": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMjU5"
 									},
-									"sequenceNumber": "2.2",
+									"sequenceNumber": "1.1.2",
 									"messageSort": "synchCall"
 								},
 								{
@@ -9923,7 +9923,7 @@
 									"_parent": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDA0"
 									},
-									"name": "2.5: [!archived] computeLogicalDate(now)",
+									"name": "1.1.5: [!archived] computeLogicalDate(now)",
 									"source": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDM2"
 									},
@@ -9933,7 +9933,7 @@
 									"connector": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMjU5"
 									},
-									"sequenceNumber": "2.5",
+									"sequenceNumber": "1.1.5",
 									"messageSort": "synchCall"
 								},
 								{
@@ -9942,7 +9942,7 @@
 									"_parent": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDA0"
 									},
-									"name": "3.2.1.3: [!completed] findDeck(deckId)",
+									"name": "1.2.2.1.3: [!completed] findDeck(deckId)",
 									"source": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDM2"
 									},
@@ -9952,7 +9952,7 @@
 									"connector": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMjU5"
 									},
-									"sequenceNumber": "3.2.1.3",
+									"sequenceNumber": "1.2.2.1.3",
 									"messageSort": "synchCall"
 								},
 								{
@@ -9961,7 +9961,7 @@
 									"_parent": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDA0"
 									},
-									"name": "2.3: isArchived()",
+									"name": "1.1.3: isArchived()",
 									"source": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDM2"
 									},
@@ -9971,7 +9971,7 @@
 									"connector": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMjg3"
 									},
-									"sequenceNumber": "2.3",
+									"sequenceNumber": "1.1.3",
 									"messageSort": "synchCall"
 								},
 								{
@@ -9980,7 +9980,7 @@
 									"_parent": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDA0"
 									},
-									"name": "2.4.2: getExamDeadline()",
+									"name": "1.1.4.2: getExamDeadline()",
 									"source": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDM2"
 									},
@@ -9990,7 +9990,7 @@
 									"connector": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMjg3"
 									},
-									"sequenceNumber": "2.4.2",
+									"sequenceNumber": "1.1.4.2",
 									"messageSort": "synchCall"
 								},
 								{
@@ -9999,7 +9999,7 @@
 									"_parent": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDA0"
 									},
-									"name": "2.4: [!archived] buildSchedulingStrategy(deck)",
+									"name": "1.1.4: [!archived] buildSchedulingStrategy(deck)",
 									"source": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDM2"
 									},
@@ -10009,7 +10009,7 @@
 									"connector": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMzEw"
 									},
-									"sequenceNumber": "2.4",
+									"sequenceNumber": "1.1.4",
 									"messageSort": "synchCall"
 								},
 								{
@@ -10018,7 +10018,7 @@
 									"_parent": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDA0"
 									},
-									"name": "2.4.1: \u003c\u003ccreate\u003e\u003e",
+									"name": "1.1.4.1: \u003c\u003ccreate\u003e\u003e",
 									"source": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDM2"
 									},
@@ -10028,7 +10028,7 @@
 									"connector": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMzI4"
 									},
-									"sequenceNumber": "2.4.1",
+									"sequenceNumber": "1.1.4.1",
 									"messageSort": "synchCall"
 								},
 								{
@@ -10037,7 +10037,7 @@
 									"_parent": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDA0"
 									},
-									"name": "2.4.3: [examDeadline != null] \u003c\u003ccreate\u003e\u003e",
+									"name": "1.1.4.3: [examDeadline != null] \u003c\u003ccreate\u003e\u003e(base, examDeadline)",
 									"source": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDM2"
 									},
@@ -10047,7 +10047,7 @@
 									"connector": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMzQ2"
 									},
-									"sequenceNumber": "2.4.3",
+									"sequenceNumber": "1.1.4.3",
 									"messageSort": "synchCall"
 								},
 								{
@@ -10056,7 +10056,7 @@
 									"_parent": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDA0"
 									},
-									"name": "2.6: [!archived] \u003c\u003ccreate\u003e\u003e",
+									"name": "1.1.6: [!archived] \u003c\u003ccreate\u003e\u003e(deck, strategy, logicalToday, clock)",
 									"source": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDM2"
 									},
@@ -10066,7 +10066,7 @@
 									"connector": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMzY0"
 									},
-									"sequenceNumber": "2.6",
+									"sequenceNumber": "1.1.6",
 									"messageSort": "synchCall"
 								},
 								{
@@ -10075,7 +10075,7 @@
 									"_parent": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDA0"
 									},
-									"name": "2.7: [!archived] isCompleted()",
+									"name": "1.1.7: [!archived] isCompleted()",
 									"source": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDM2"
 									},
@@ -10085,7 +10085,7 @@
 									"connector": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMzY0"
 									},
-									"sequenceNumber": "2.7",
+									"sequenceNumber": "1.1.7",
 									"messageSort": "synchCall"
 								},
 								{
@@ -10094,7 +10094,7 @@
 									"_parent": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDA0"
 									},
-									"name": "3.2.1.2: [active] isCompleted()",
+									"name": "1.2.2.1.2: [activeSession != null \u0026\u0026 activeWorkspace] isCompleted()",
 									"source": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDM2"
 									},
@@ -10104,7 +10104,7 @@
 									"connector": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMzY0"
 									},
-									"sequenceNumber": "3.2.1.2",
+									"sequenceNumber": "1.2.2.1.2",
 									"messageSort": "synchCall"
 								},
 								{
@@ -10113,7 +10113,7 @@
 									"_parent": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDA0"
 									},
-									"name": "3.2.1.4: [liveDeck] getCurrentCard()",
+									"name": "1.2.2.1.4: [liveDeck] getCurrentCard()",
 									"source": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDM2"
 									},
@@ -10123,7 +10123,7 @@
 									"connector": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMzY0"
 									},
-									"sequenceNumber": "3.2.1.4",
+									"sequenceNumber": "1.2.2.1.4",
 									"messageSort": "synchCall"
 								},
 								{
@@ -10132,7 +10132,7 @@
 									"_parent": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDA0"
 									},
-									"name": "3.2.1.5: [liveDeck] previewIntervals()",
+									"name": "1.2.2.1.5: [liveDeck] previewIntervals()",
 									"source": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDM2"
 									},
@@ -10142,7 +10142,7 @@
 									"connector": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMzY0"
 									},
-									"sequenceNumber": "3.2.1.5",
+									"sequenceNumber": "1.2.2.1.5",
 									"messageSort": "synchCall"
 								},
 								{
@@ -10151,7 +10151,7 @@
 									"_parent": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDA0"
 									},
-									"name": "3.2.1.6: [liveDeck] *[for each rating] toDuration()",
+									"name": "1.2.2.1.6: [liveDeck] *[for each rating] toDuration()",
 									"source": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDM2"
 									},
@@ -10161,7 +10161,7 @@
 									"connector": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxNDAy"
 									},
-									"sequenceNumber": "3.2.1.6",
+									"sequenceNumber": "1.2.2.1.6",
 									"messageSort": "synchCall"
 								},
 								{
@@ -10170,7 +10170,7 @@
 									"_parent": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDA0"
 									},
-									"name": "3.2.1.7: [liveDeck] \u003c\u003ccreate\u003e\u003e",
+									"name": "1.2.2.1.7: [liveDeck] \u003c\u003ccreate\u003e\u003e",
 									"source": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDM2"
 									},
@@ -10180,7 +10180,7 @@
 									"connector": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxNDIw"
 									},
-									"sequenceNumber": "3.2.1.7",
+									"sequenceNumber": "1.2.2.1.7",
 									"messageSort": "synchCall"
 								},
 								{
@@ -10189,7 +10189,7 @@
 									"_parent": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDA0"
 									},
-									"name": "2.6.1: \u003c\u003ccreate\u003e\u003e",
+									"name": "1.1.6.1: \u003c\u003ccreate\u003e\u003e",
 									"source": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDc2"
 									},
@@ -10199,7 +10199,7 @@
 									"connector": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxNDM4"
 									},
-									"sequenceNumber": "2.6.1",
+									"sequenceNumber": "1.1.6.1",
 									"messageSort": "synchCall"
 								},
 								{
@@ -10208,7 +10208,7 @@
 									"_parent": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDA0"
 									},
-									"name": "2.6.3: [!cardQueue.isEmpty()] startCard()",
+									"name": "1.1.6.3: [!cardQueue.isEmpty()] startCard()",
 									"source": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDc2"
 									},
@@ -10218,7 +10218,7 @@
 									"connector": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxNDM4"
 									},
-									"sequenceNumber": "2.6.3",
+									"sequenceNumber": "1.1.6.3",
 									"messageSort": "synchCall"
 								},
 								{
@@ -10227,7 +10227,7 @@
 									"_parent": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDA0"
 									},
-									"name": "2.6.2: selectCardsForStudy(logicalToday)",
+									"name": "1.1.6.2: selectCardsForStudy(logicalToday)",
 									"source": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDc2"
 									},
@@ -10237,7 +10237,7 @@
 									"connector": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxNDYx"
 									},
-									"sequenceNumber": "2.6.2",
+									"sequenceNumber": "1.1.6.2",
 									"messageSort": "synchCall"
 								},
 								{
@@ -10246,7 +10246,7 @@
 									"_parent": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDA0"
 									},
-									"name": "3.2.1.4.1: findCard(currentCardId)",
+									"name": "1.2.2.1.4.1: findCard(currentCardId)",
 									"source": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDc2"
 									},
@@ -10256,7 +10256,7 @@
 									"connector": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxNDYx"
 									},
-									"sequenceNumber": "3.2.1.4.1",
+									"sequenceNumber": "1.2.2.1.4.1",
 									"messageSort": "synchCall"
 								},
 								{
@@ -10265,7 +10265,7 @@
 									"_parent": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDA0"
 									},
-									"name": "2.6.2.1: getRemainingNewCardsLimit(logicalToday)",
+									"name": "1.1.6.2.1: getRemainingNewCardsLimit(logicalToday)",
 									"source": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDYw"
 									},
@@ -10275,7 +10275,7 @@
 									"connector": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxNDg0"
 									},
-									"sequenceNumber": "2.6.2.1",
+									"sequenceNumber": "1.1.6.2.1",
 									"messageSort": "synchCall"
 								},
 								{
@@ -10284,7 +10284,7 @@
 									"_parent": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDA0"
 									},
-									"name": "2.6.2.2: *[for each card] isAvailableForStudy(logicalToday)",
+									"name": "1.1.6.2.2: *[for each card] isAvailableForStudy(logicalToday)",
 									"source": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDYw"
 									},
@@ -10294,7 +10294,7 @@
 									"connector": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxNTAy"
 									},
-									"sequenceNumber": "2.6.2.2",
+									"sequenceNumber": "1.1.6.2.2",
 									"messageSort": "synchCall"
 								},
 								{
@@ -10303,7 +10303,7 @@
 									"_parent": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDA0"
 									},
-									"name": "2.6.2.3: *[for each card] [available] isNew()",
+									"name": "1.1.6.2.3: *[for each card] [available] isNew()",
 									"source": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDYw"
 									},
@@ -10313,7 +10313,7 @@
 									"connector": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxNTAy"
 									},
-									"sequenceNumber": "2.6.2.3",
+									"sequenceNumber": "1.1.6.2.3",
 									"messageSort": "synchCall"
 								},
 								{
@@ -10322,7 +10322,7 @@
 									"_parent": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDA0"
 									},
-									"name": "2.6.2.4: *[for each card] [available \u0026\u0026 !new] isDue(logicalToday)",
+									"name": "1.1.6.2.4: *[for each card] [available \u0026\u0026 !new] isDue(logicalToday)",
 									"source": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDYw"
 									},
@@ -10332,7 +10332,7 @@
 									"connector": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxNTAy"
 									},
-									"sequenceNumber": "2.6.2.4",
+									"sequenceNumber": "1.1.6.2.4",
 									"messageSort": "synchCall"
 								},
 								{
@@ -10341,7 +10341,7 @@
 									"_parent": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDA0"
 									},
-									"name": "3.2.1.5.1: getProgress()",
+									"name": "1.2.2.1.5.1: getProgress()",
 									"source": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDc2"
 									},
@@ -10351,7 +10351,7 @@
 									"connector": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxNTMw"
 									},
-									"sequenceNumber": "3.2.1.5.1",
+									"sequenceNumber": "1.2.2.1.5.1",
 									"messageSort": "synchCall"
 								},
 								{
@@ -10360,7 +10360,7 @@
 									"_parent": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDA0"
 									},
-									"name": "3.2.1.5.3: *[for each rating] \u003c\u003ccreate\u003e\u003e",
+									"name": "1.2.2.1.5.3: *[for each rating] \u003c\u003ccreate\u003e\u003e",
 									"source": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDc2"
 									},
@@ -10370,7 +10370,7 @@
 									"connector": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxNTQ4"
 									},
-									"sequenceNumber": "3.2.1.5.3",
+									"sequenceNumber": "1.2.2.1.5.3",
 									"messageSort": "synchCall"
 								},
 								{
@@ -10379,7 +10379,7 @@
 									"_parent": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDA0"
 									},
-									"name": "3.2.1.5.2: *[for each rating] schedule(currentProgress, rating, logicalToday)",
+									"name": "1.2.2.1.5.2: *[for each rating] schedule(currentProgress, rating, logicalToday)",
 									"source": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDc2"
 									},
@@ -10389,7 +10389,7 @@
 									"connector": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxNTY2"
 									},
-									"sequenceNumber": "3.2.1.5.2",
+									"sequenceNumber": "1.2.2.1.5.2",
 									"messageSort": "synchCall"
 								},
 								{
@@ -10398,7 +10398,7 @@
 									"_parent": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDA0"
 									},
-									"name": "3.2.1.5.2.1: schedule(currentProgress, rating, logicalToday)",
+									"name": "1.2.2.1.5.2.1: schedule(currentProgress, rating, logicalToday)",
 									"source": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMTAw"
 									},
@@ -10408,7 +10408,7 @@
 									"connector": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxNTg0"
 									},
-									"sequenceNumber": "3.2.1.5.2.1",
+									"sequenceNumber": "1.2.2.1.5.2.1",
 									"messageSort": "synchCall"
 								},
 								{
@@ -10417,7 +10417,7 @@
 									"_parent": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMDA0"
 									},
-									"name": "3.2.1.5.2.2: [remainingPrepDays \u003e 0 \u0026\u0026 intervalDays \u003e 0] compressIntervalDays(baseInterval, remainingPrepDays)",
+									"name": "1.2.2.1.5.2.2: [remainingPrepDays \u003e 0 \u0026\u0026 intervalDays \u003e 0] compressIntervalDays(baseInterval, remainingPrepDays)",
 									"source": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxMTAw"
 									},
@@ -10427,7 +10427,7 @@
 									"connector": {
 										"$ref": "S1JBTktJX0NPTU1fMDAxNjAy"
 									},
-									"sequenceNumber": "3.2.1.5.2.2",
+									"sequenceNumber": "1.2.2.1.5.2.2",
 									"messageSort": "synchCall"
 								}
 							],
