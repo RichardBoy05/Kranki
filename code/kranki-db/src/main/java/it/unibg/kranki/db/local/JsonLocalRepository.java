@@ -38,6 +38,10 @@ import it.unibg.kranki.db.serialization.JsonCodec;
 /**
  * {@link LocalRepository} implementation storing user decks, index tombstones,
  * and preferences as atomic JSON files under the active user's local directory.
+ *
+ * <p>
+ * Requirements: REQ-02, REQ-03, REQ-20, REQ-21, REQ-22.
+ * </p>
  */
 public class JsonLocalRepository implements LocalRepository {
 
@@ -58,6 +62,10 @@ public class JsonLocalRepository implements LocalRepository {
 
     /**
      * {@inheritDoc}
+     *
+     * <p>
+     * Requirements: REQ-02, REQ-03, REQ-20.
+     * </p>
      */
     @Override
     public synchronized Workspace loadWorkspace() throws StorageException {
@@ -77,6 +85,10 @@ public class JsonLocalRepository implements LocalRepository {
 
     /**
      * {@inheritDoc}
+     *
+     * <p>
+     * Requirements: REQ-02, REQ-03.
+     * </p>
      */
     @Override
     public synchronized void saveDeck(Deck deck) throws StorageException {
@@ -92,6 +104,10 @@ public class JsonLocalRepository implements LocalRepository {
 
     /**
      * {@inheritDoc}
+     *
+     * <p>
+     * Requirements: REQ-02, REQ-03.
+     * </p>
      */
     @Override
     public synchronized void deleteDeck(String deckId, Instant deletedAt) throws StorageException {
@@ -113,6 +129,10 @@ public class JsonLocalRepository implements LocalRepository {
 
     /**
      * {@inheritDoc}
+     *
+     * <p>
+     * Requirements: REQ-02, REQ-03.
+     * </p>
      */
     @Override
     public synchronized void removeDeckTombstones(Collection<String> deckIds) throws StorageException {
@@ -142,6 +162,10 @@ public class JsonLocalRepository implements LocalRepository {
 
     /**
      * {@inheritDoc}
+     *
+     * <p>
+     * Requirements: REQ-02, REQ-20.
+     * </p>
      */
     @Override
     public synchronized void savePreferences(UserPreferences preferences) throws StorageException {
@@ -165,6 +189,10 @@ public class JsonLocalRepository implements LocalRepository {
 
     /**
      * {@inheritDoc}
+     *
+     * <p>
+     * Requirements: REQ-02, REQ-21, REQ-22.
+     * </p>
      */
     @Override
     public synchronized StudyStats loadStats() throws StorageException {
@@ -191,6 +219,10 @@ public class JsonLocalRepository implements LocalRepository {
 
     /**
      * {@inheritDoc}
+     *
+     * <p>
+     * Requirements: REQ-02, REQ-21, REQ-22.
+     * </p>
      */
     @Override
     public synchronized void saveStatsPartition(YearMonth month, Map<LocalDate, DailyStats> partition)

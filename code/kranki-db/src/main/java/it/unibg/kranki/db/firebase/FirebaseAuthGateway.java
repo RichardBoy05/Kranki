@@ -18,6 +18,14 @@ import it.unibg.kranki.core.exception.ErrorCode;
 import it.unibg.kranki.core.port.AuthGateway;
 import it.unibg.kranki.db.config.LocalConfig;
 
+/**
+ * {@link AuthGateway} implementation backed by Firebase Authentication REST
+ * APIs and local session persistence for startup restoration and offline usage.
+ *
+ * <p>
+ * Requirements: REQ-01.
+ * </p>
+ */
 public class FirebaseAuthGateway implements AuthGateway {
     private static final Logger LOGGER = LogManager.getLogger(FirebaseAuthGateway.class);
     private final FirebaseRestClient restClient;

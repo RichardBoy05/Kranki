@@ -8,6 +8,10 @@ import it.unibg.kranki.core.model.Deck;
 /**
  * Port interface defining local deck export and import operations across
  * supported exchange formats ({@code .json} and {@code .kranki}).
+ *
+ * <p>
+ * Requirements: REQ-04.
+ * </p>
  */
 public interface DeckExchangePort {
     /**

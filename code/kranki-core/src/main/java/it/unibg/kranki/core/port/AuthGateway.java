@@ -1,12 +1,15 @@
 package it.unibg.kranki.core.port;
 
 import java.util.Optional;
-
 import it.unibg.kranki.core.exception.AuthException;
 
 /**
  * Port interface defining authentication operations required by the core
  * application layer.
+ *
+ * <p>
+ * Requirements: REQ-01.
+ * </p>
  */
 public interface AuthGateway {
     /**

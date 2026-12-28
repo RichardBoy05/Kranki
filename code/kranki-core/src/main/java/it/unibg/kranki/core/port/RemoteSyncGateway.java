@@ -17,12 +17,20 @@ import it.unibg.kranki.core.model.UserPreferences;
 /**
  * Port interface defining remote cloud synchronization operations required by
  * the core layer.
+ *
+ * <p>
+ * Requirements: REQ-02, REQ-03, REQ-20, REQ-21, REQ-22.
+ * </p>
  */
 public interface RemoteSyncGateway {
 
     /**
      * Fetches the lightweight remote deck index for the authenticated user,
      * including active decks and deleted-deck tombstones.
+     *
+     * <p>
+     * Requirements: REQ-02, REQ-03.
+     * </p>
      *
      * @return list of {@link RemoteDeckEntry} metadata (empty if no remote index
      *         exists yet)
@@ -33,6 +41,10 @@ public interface RemoteSyncGateway {
 
     /**
      * Downloads a single deck and its flashcards from the remote repository.
+     *
+     * <p>
+     * Requirements: REQ-02, REQ-03.
+     * </p>
      *
      * @param deckId identifier of the deck to download
      * @return an {@link Optional} containing the remote {@link Deck}, or empty if
@@ -46,6 +58,10 @@ public interface RemoteSyncGateway {
      * Uploads a single deck to the remote repository and updates its entry in the
      * remote deck index.
      *
+     * <p>
+     * Requirements: REQ-02, REQ-03.
+     * </p>
+     *
      * @param deck the deck to upload (must not be {@code null})
      * @throws SyncException if network communication or serialization fails
      * @throws AuthException if the user session is missing, expired, or revoked
@@ -55,6 +71,10 @@ public interface RemoteSyncGateway {
     /**
      * Removes a deck from the remote repository and records a deletion tombstone in
      * the remote deck index.
+     *
+     * <p>
+     * Requirements: REQ-02, REQ-03.
+     * </p>
      *
      * @param deckId    identifier of the deleted deck
      * @param deletedAt timestamp of the deletion
@@ -66,6 +86,10 @@ public interface RemoteSyncGateway {
     /**
      * Downloads the user's global preferences from the remote repository.
      *
+     * <p>
+     * Requirements: REQ-02, REQ-20.
+     * </p>
+     *
      * @return an {@link Optional} containing the remote {@link UserPreferences}, or
      *         empty if not set
      * @throws SyncException if network communication or remote parsing fails
@@ -75,6 +99,10 @@ public interface RemoteSyncGateway {
 
     /**
      * Uploads the user's global preferences to the remote repository.
+     *
+     * <p>
+     * Requirements: REQ-02, REQ-20.
+     * </p>
      *
      * @param preferences the preferences to upload (must not be {@code null})
      * @throws SyncException if network communication or serialization fails
@@ -86,6 +114,10 @@ public interface RemoteSyncGateway {
      * Downloads all persisted monthly study-statistics partitions for the
      * authenticated user from the remote repository.
      *
+     * <p>
+     * Requirements: REQ-02, REQ-21, REQ-22.
+     * </p>
+     *
      * @return map of {@link YearMonth} partitions containing per-day
      *         {@link DailyStats} (empty if no remote statistics exist yet)
      * @throws SyncException if network communication or remote parsing fails
@@ -96,6 +128,10 @@ public interface RemoteSyncGateway {
     /**
      * Uploads or replaces a single monthly study-statistics partition on the remote
      * repository.
+     *
+     * <p>
+     * Requirements: REQ-02, REQ-21, REQ-22.
+     * </p>
      *
      * @param month     target {@link YearMonth} partition (must not be
      *                  {@code null})
