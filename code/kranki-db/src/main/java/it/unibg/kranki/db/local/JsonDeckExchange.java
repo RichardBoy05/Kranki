@@ -26,6 +26,10 @@ import it.unibg.kranki.db.serialization.JsonCodec;
 /**
  * {@link DeckExchangePort} implementation supporting standalone {@code .json}
  * files and compressed {@code .kranki} (ZIP) deck archives.
+ *
+ * <p>
+ * Requirements: REQ-04.
+ * </p>
  */
 public class JsonDeckExchange implements DeckExchangePort {
 
