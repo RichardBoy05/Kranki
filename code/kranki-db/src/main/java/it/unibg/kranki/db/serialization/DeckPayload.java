@@ -8,6 +8,10 @@ import java.util.Map;
 
 /**
  * JSON serialization schema for {@link it.unibg.kranki.core.model.Deck}.
+ *
+ * <p>
+ * Requirements: REQ-02, REQ-03, REQ-04.
+ * </p>
  */
 record DeckPayload(String id, String name, Instant updatedAt, Instant lastSyncedAt, LocalDate examDeadline,
         boolean archived, Integer dailyNewCardsLimit, int newCardsStudiedToday, LocalDate newCardsCounterDate,

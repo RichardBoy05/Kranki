@@ -11,6 +11,10 @@ import it.unibg.kranki.core.types.CardType;
 
 /**
  * JSON serialization schema for {@link it.unibg.kranki.core.model.Flashcard}.
+ *
+ * <p>
+ * Requirements: REQ-02, REQ-04.
+ * </p>
  */
 record CardPayload(String id, String front, String back, CardType type, CardStatus status, LocalDate buriedLogicalDate,
         CardFlag flag, Set<String> tags, String linkedCardId, ReviewProgressPayload progress) {
