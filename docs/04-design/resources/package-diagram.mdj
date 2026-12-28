@@ -4392,8 +4392,8 @@
 							"left": 16,
 							"top": 776,
 							"width": 465,
-							"height": 218,
-							"text": "Dipendenze cross-modulo (import Java reali):\n* it.unibg.kranki.app → ui.{controller, navigation, helper},\n  core.{service, port, observer}, db.{config, local, firebase}\n* ui.controller → core.{service, dto, observer, types, exception}\n  (mai model, port, study, scheduling, né kranki-db)\n* ui.helper → core.{exception, types}\n  (ui.navigation: nessuna dipendenza da core)\n* db.local / db.firebase → core.{port, model, exception}\n  (mai service, dto, observer, né kranki-ui)\n* db.serialization → core.{model, exception, types}\nDipendenze dirette omesse in kranki-core per leggibilità (Opzione A):\n* service, study, scheduling, port → core.exception\n* service, study, scheduling → core.types"
+							"height": 177,
+							"text": "Dipendenze cross-modulo:\n* it.unibg.kranki.app → ui.{controller, navigation, helper},\n  core.{service, port, observer}, db.{config, local, firebase}\n* ui.controller → core.{service, dto, observer, types, exception}\n* ui.helper → core.{exception, types}\n* db.local / db.firebase → core.{port, model, exception}\n* db.serialization → core.{model, exception, types}\nDipendenze dirette omesse in kranki-core per leggibilità:\n* service, study, scheduling, port → core.exception\n* service, study, scheduling → core.types"
 						},
 						{
 							"_type": "UMLNoteView",
@@ -4405,7 +4405,7 @@
 							"left": 648,
 							"top": 768,
 							"width": 512,
-							"height": 216,
+							"height": 185,
 							"text": "Note architettoniche:\n* Architettura a 3 strati rigida (UI → CORE ← DB) con Composition Root (app);\n  grafo aciclico (0 cicli tra moduli e package).\n* Le frecce tratteggiate indicano gli import Java (dipendenze di compilazione).\n  Secondo la metrica di instabilità di Martin (I = Ce / (Ce + Ca)), i package\n  sono disposti dai più instabili in alto (I vicino a 1) ai più stabili in basso\n  (I vicino a 0)."
 						},
 						{
