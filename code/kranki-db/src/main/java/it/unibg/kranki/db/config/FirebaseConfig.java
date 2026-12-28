@@ -9,6 +9,10 @@ import java.util.Properties;
 
 /**
  * Holds Firebase configuration properties and builds REST endpoint URIs.
+ *
+ * <p>
+ * Requirements: REQ-01, REQ-02.
+ * </p>
  */
 public class FirebaseConfig {
     private static final String DEFAULT_PROPERTIES_FILE = "firebase.properties"; // standard declaration for a constant
@@ -17,7 +21,7 @@ public class FirebaseConfig {
     private static final String AUTH_URL_PROPERTY = "firebase.auth.url";
     private static final String TOKEN_URL_PROPERTY = "firebase.token.url";
     private final String apiKey;
-    private final String rtdbUrl; // will be used in REQ-02
+    private final String rtdbUrl;
     private final String authUrl;
     private final String tokenUrl;
 
@@ -46,6 +50,10 @@ public class FirebaseConfig {
     /**
      * Builds the Firebase Auth endpoint URI for registering a new user.
      *
+     * <p>
+     * Requirements: REQ-01.
+     * </p>
+     *
      * @return the sign-up REST endpoint {@link URI}
      */
     public URI getSignUpUri() {
@@ -55,6 +63,10 @@ public class FirebaseConfig {
 
     /**
      * Builds the Firebase Auth endpoint URI for signing in.
+     *
+     * <p>
+     * Requirements: REQ-01.
+     * </p>
      *
      * @return the sing-in REST endpoint {@link URI}
      */
@@ -66,6 +78,10 @@ public class FirebaseConfig {
      * Builds the Firebase Secure Token endpoint URI for refreshing an expired ID
      * token.
      *
+     * <p>
+     * Requirements: REQ-01.
+     * </p>
+     *
      * @return the token refresh REST endpoint {@link URI}
      */
     public URI getRefreshTokenUri() {
@@ -75,6 +91,10 @@ public class FirebaseConfig {
     /**
      * Builds an authenticated Firebase Realtime Database REST endpoint URI for the
      * given node path.
+     *
+     * <p>
+     * Requirements: REQ-02.
+     * </p>
      *
      * @param nodePath relative database node path (e.g.
      *                 {@code "users/<uid>/decksIndex"})
