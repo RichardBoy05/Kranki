@@ -36,6 +36,10 @@ import it.unibg.kranki.core.model.UserPreferences;
 /**
  * Stateless JSON serializer and deserializer converting between domain models
  * and internal serialization payloads.
+ *
+ * <p>
+ * Requirements: REQ-02, REQ-03, REQ-04, REQ-20, REQ-21, REQ-22.
+ * </p>
  */
 public final class JsonCodec {
     private static final Gson GSON = createGson();
@@ -52,6 +56,10 @@ public final class JsonCodec {
 
     /**
      * Serializes a {@link Deck} (and all its flashcards) into a JSON string.
+     *
+     * <p>
+     * Requirements: REQ-02, REQ-03, REQ-04.
+     * </p>
      *
      * @param deck the deck to serialize (must not be {@code null})
      * @return formatted JSON representation of the deck
@@ -71,6 +79,10 @@ public final class JsonCodec {
 
     /**
      * Deserializes a {@link Deck} from its JSON representation.
+     *
+     * <p>
+     * Requirements: REQ-02, REQ-03, REQ-04.
+     * </p>
      *
      * @param json the JSON string representing a deck
      * @return the reconstructed {@link Deck}
@@ -95,6 +107,10 @@ public final class JsonCodec {
     /**
      * Serializes {@link UserPreferences} into a JSON string.
      *
+     * <p>
+     * Requirements: REQ-02, REQ-20.
+     * </p>
+     *
      * @param preferences the user preferences to serialize (must not be
      *                    {@code null})
      * @return formatted JSON representation of the preferences
@@ -108,6 +124,10 @@ public final class JsonCodec {
 
     /**
      * Deserializes {@link UserPreferences} from its JSON representation.
+     *
+     * <p>
+     * Requirements: REQ-02, REQ-20.
+     * </p>
      *
      * @param json the JSON string representing user preferences
      * @return the reconstructed {@link UserPreferences}
@@ -127,6 +147,10 @@ public final class JsonCodec {
      * Serializes a single {@link RemoteDeckEntry} for a {@code decksIndex/{deckId}}
      * node.
      *
+     * <p>
+     * Requirements: REQ-02, REQ-03.
+     * </p>
+     *
      * @param entry the index entry to serialize (must not be {@code null})
      * @return JSON representation of the index entry
      */
@@ -139,6 +163,10 @@ public final class JsonCodec {
     /**
      * Serializes a collection of {@link RemoteDeckEntry} items into a
      * {@code decksIndex} JSON map.
+     *
+     * <p>
+     * Requirements: REQ-02, REQ-03.
+     * </p>
      *
      * @param entries the index entries to serialize (must not be {@code null})
      * @return formatted JSON map keyed by deck ID
@@ -157,6 +185,10 @@ public final class JsonCodec {
      * Deserializes a {@code decksIndex} JSON map into a list of
      * {@link RemoteDeckEntry} objects. Returns an empty list when the JSON is
      * {@code null}, blank, or {@code "null"}.
+     *
+     * <p>
+     * Requirements: REQ-02, REQ-03.
+     * </p>
      *
      * @param json the JSON string representing the deck index map
      * @return immutable list of {@link RemoteDeckEntry} items
@@ -195,6 +227,10 @@ public final class JsonCodec {
      * Serializes a single monthly partition of {@link DailyStats} into a JSON map
      * keyed by ISO-8601 date strings in chronological order.
      *
+     * <p>
+     * Requirements: REQ-02, REQ-21, REQ-22.
+     * </p>
+     *
      * @param month     target {@link YearMonth} partition (must not be
      *                  {@code null})
      * @param partition daily statistics belonging to {@code month} (must not be
@@ -225,6 +261,10 @@ public final class JsonCodec {
      * of {@link LocalDate} to {@link DailyStats}. Returns an empty map when the
      * JSON is {@code null}, blank, or {@code "null"}.
      *
+     * <p>
+     * Requirements: REQ-02, REQ-21, REQ-22.
+     * </p>
+     *
      * @param expectedMonth expected {@link YearMonth} partition for date validation
      *                      (must not be {@code null})
      * @param json          JSON string representing the monthly stats map
@@ -254,6 +294,10 @@ public final class JsonCodec {
      * ({@code YYYY-MM -> YYYY-MM-DD ->
      * DailyStats}) returned by remote storage. Returns an empty map when the JSON
      * is {@code null}, blank, or {@code "null"}.
+     *
+     * <p>
+     * Requirements: REQ-02, REQ-21, REQ-22.
+     * </p>
      *
      * @param json JSON string representing all monthly stats partitions
      * @return unmodifiable sorted map of monthly partitions
