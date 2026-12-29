@@ -253,6 +253,7 @@ Nella revisione `1.3` è stato ridefinito il perimetro dei requisiti opzionali e
   * **`REQ-10`** (*Supporto multimediale nelle Flashcard*);
   * **`REQ-24`** (*Sistema globale di Undo/Redo*).
 * **Implementazione parziale di `REQ-11` (*Tipologie di Flashcard speciali*):** rispetto alle varianti originariamente previste, l'opzione *Type in the Answer* non viene implementata, mantenendo esclusivamente il supporto al modello *Carta Invertita*.
+* **Implementazione parziale di `REQ-20` (*Preferenze globali e automatismi*):** rispetto alle funzionalità originariamente previste, non viene implementato nelle preferenze globali il comando manuale per seppellire in blocco tutte le nuove *Flashcard*, in quanto l'operazione di seppellimento risulta già gestibile direttamente tramite il *Browser*, mantenendo le restanti impostazioni di sistema.
 
 ## 1.14 Consegna
 
@@ -340,6 +341,7 @@ Una volta definito lo *Sprint Backlog*, i membri del team prelevano in autonomia
 | :--- | :--- | :--- | :--- |
 | **1.0** | 12/11/2026 | Berardi Francesco, Meoli Richard, Pullano Gabriele, Rapetti Giorgio | Redazione della prima versione completa del documento *Requisiti* e dei diagrammi dei casi d'uso associati. |
 | **1.1** | 17/11/2026 | Meoli Richard, Rapetti Giorgio | Precisazioni su persistenza locale immediata, sincronizzazione esplicita e ambito in memoria locale di *Undo/Redo* (`REQ-02`, `REQ-03`, `REQ-24`). |
+| **1.2** | 24/12/2026 | Pullano Gabriele | Allineamento dei diagrammi dei casi d'uso al perimetro finale implementato secondo le priorità *MoSCoW*: esclusione dei requisiti *COULD* non realizzati (`REQ-03`, `REQ-05`, `REQ-10`, `REQ-24`), riduzione parziale di `REQ-11` (esclusione di *Type in the Answer*, mantenendo *Carta Invertita*).|
 
 ## 3.1 Ingegneria dei requisiti
 
@@ -471,12 +473,13 @@ Questa categoria valuta l'adattabilità del software ai cambiamenti ambientali e
 
 | Versione | Data | Autori | Descrizione delle modifiche |
 | :--- | :--- | :--- | :--- |
-| **0.1** | 17/11/2026 | Meoli Richard, Rapetti Giorgio | Stesura dell'introduzione relativa alle viste architettoniche, secondo il modello di *Krutchen*. |
+| **0.1** | 17/11/2026 | Meoli Richard, Rapetti Giorgio | Stesura dell'introduzione relativa alle viste architettoniche, secondo il modello di *Kruchten*. |
 | **0.2** | 18/11/2026 | Berardi Francesco, Meoli Richard | Stesura della parte del documento relativa allo stile architettonico e alle più importanti decisioni di progetto. |
 | **1.0** | 26/11/2026 | Berardi Francesco, Meoli Richard | Annessione della sezione relativa ai design pattern utilizzati nel sistema. |
 | **1.1** | 17/12/2026 | Berardi Francesco, Pullano Gabriele, Rapetti Giorgio| Creazione del diagramma di sequenza e del diagramma degli stati. |
-| **1.2** | 25/12/2026 | Berardi Francesco | Aggiunta della sezione sulle librerie esterne. |
-| **1.3** | 28/12/2026 | Berardi Francesco | Creazione del diagramma dei package e del diagramma delle componenti. |
+| **1.2** | 24/12/2026 | Pullano Gabriele | Allineamento dei diagrammi di sequenza (avvio e login) all'introduzione di `AppSession` e `LocalRepository`. |
+| **1.3** | 25/12/2026 | Berardi Francesco | Aggiunta della sezione sulle librerie esterne. |
+| **1.4** | 28/12/2026 | Berardi Francesco | Creazione del diagramma dei package e del diagramma delle componenti. |
 
 ## 4.1 Architettura del software
 

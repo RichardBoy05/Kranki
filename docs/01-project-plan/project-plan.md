@@ -246,6 +246,7 @@ Nella revisione `1.3` è stato ridefinito il perimetro dei requisiti opzionali e
   * **`REQ-10`** (*Supporto multimediale nelle Flashcard*);
   * **`REQ-24`** (*Sistema globale di Undo/Redo*).
 * **Implementazione parziale di `REQ-11` (*Tipologie di Flashcard speciali*):** rispetto alle varianti originariamente previste, l'opzione *Type in the Answer* non viene implementata, mantenendo esclusivamente il supporto al modello *Carta Invertita*.
+* **Implementazione parziale di `REQ-20` (*Preferenze globali e automatismi*):** rispetto alle funzionalità originariamente previste, non viene implementato nelle preferenze globali il comando manuale per seppellire in blocco tutte le nuove *Flashcard*, in quanto l'operazione di seppellimento risulta già gestibile direttamente tramite il *Browser*, mantenendo le restanti impostazioni di sistema.
 
 ## 1.14 Consegna
 
