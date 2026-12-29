@@ -298,6 +298,8 @@ public class MainController implements WorkspaceObserver {
     private void setupTooltips() {
         browserNavButton.setTooltip(new Tooltip(ShortcutRegistry
                 .withShortcut(resources.getString("main.nav.browser.tooltip"), ShortcutRegistry.MAIN_OPEN_BROWSER)));
+        statsNavButton.setTooltip(new Tooltip(ShortcutRegistry
+                .withShortcut(resources.getString("main.nav.stats.tooltip"), ShortcutRegistry.MAIN_OPEN_STATS)));
         syncButton.setTooltip(new Tooltip(ShortcutRegistry.withShortcut(resources.getString("main.action.sync.tooltip"),
                 ShortcutRegistry.MAIN_SYNC)));
         settingsButton.setTooltip(new Tooltip(ShortcutRegistry
@@ -315,6 +317,7 @@ public class MainController implements WorkspaceObserver {
                 Map.of(ShortcutRegistry.MAIN_NEW_DECK, () -> runWhenIdle(this::handleCreateDeck),
                         ShortcutRegistry.MAIN_IMPORT_DECK, () -> runWhenIdle(this::handleImportDeck),
                         ShortcutRegistry.MAIN_OPEN_BROWSER, () -> runWhenIdle(() -> navigator.goTo(Screen.BROWSER)),
+                        ShortcutRegistry.MAIN_OPEN_STATS, () -> runWhenIdle(() -> navigator.goTo(Screen.STATS)),
                         ShortcutRegistry.MAIN_SYNC, () -> runWhenIdle(this::handleSync), ShortcutRegistry.MAIN_SETTINGS,
                         () -> runWhenIdle(() -> navigator.openModal(Screen.SETTINGS))));
     }

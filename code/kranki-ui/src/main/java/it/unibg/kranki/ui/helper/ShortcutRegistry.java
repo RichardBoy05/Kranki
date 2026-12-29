@@ -64,6 +64,10 @@ public final class ShortcutRegistry {
     public static final KeyCombination MAIN_OPEN_BROWSER = new KeyCodeCombination(KeyCode.B,
             KeyCombination.SHORTCUT_DOWN);
 
+    /** Opens the global statistics dashboard from the main workspace. */
+    public static final KeyCombination MAIN_OPEN_STATS = new KeyCodeCombination(KeyCode.G,
+            KeyCombination.SHORTCUT_DOWN);
+
     /** Triggers remote synchronization from the main workspace. */
     public static final KeyCombination MAIN_SYNC = new KeyCodeCombination(KeyCode.S, KeyCombination.SHORTCUT_DOWN);
 
@@ -161,6 +165,9 @@ public final class ShortcutRegistry {
 
     /** Resets learning progress for the selected flashcards in the browser. */
     public static final KeyCombination BROWSER_RESET = new KeyCodeCombination(KeyCode.R, KeyCombination.SHORTCUT_DOWN);
+
+    /** Exits the statistics dashboard back to the main workspace. */
+    public static final KeyCombination STATS_EXIT = new KeyCodeCombination(KeyCode.ESCAPE);
 
     private ShortcutRegistry() {
         // utility class

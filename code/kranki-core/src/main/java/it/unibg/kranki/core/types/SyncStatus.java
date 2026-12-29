@@ -3,6 +3,10 @@ package it.unibg.kranki.core.types;
 /**
  * Represents the synchronization state of the local workspace relative to the
  * remote cloud repository.
+ *
+ * <p>
+ * Requirements: REQ-02.
+ * </p>
  */
 public enum SyncStatus {
 
@@ -12,9 +16,6 @@ public enum SyncStatus {
     /** Local changes exist that have not yet been synchronized remotely. */
     PENDING_CHANGES,
 
-    /**
-     * Remote synchronization detected diverging local and remote versions requiring
-     * manual conflict resolution.
-     */
+    /** A situation involving a conflict (for future implementations). */
     CONFLICT
 }

@@ -20,7 +20,10 @@ Rappresenta il comportamento dinamico del sistema in fase di esecuzione, focaliz
 
 #### Punto di vista della distribuzione
 Descrive l'architettura fisica del sistema, illustrando come gli artefatti software vengono distribuiti e allocati sui rispettivi nodi di esecuzione.
-* Diagramma di deployment: [link immagine](), [link file]()
+#### Punto di vista della distribuzione
+Descrive l'architettura fisica del sistema, illustrando come gli artefatti software vengono distribuiti e allocati sui rispettivi nodi di esecuzione.
+
+Il *diagramma di deployment* UML non viene incluso in quanto non rientra tra i diagrammi trattati durante il corso. L'architettura di distribuzione effettiva di **Kranki** è comunque lineare: il sistema è concepito ed eseguito esclusivamente come **applicazione Java Desktop locale**, che ospita i quattro moduli del progetto e l'archivio locale persistente in formato JSON. Non è previsto alcun server applicativo o database da installare localmente o in proprio: l'unica comunicazione esterna avviene tramite richieste HTTPS/REST verso i servizi cloud gestiti *Firebase Authentication* e *Firebase Realtime Database*, utilizzati per autenticazione e sincronizzazione remota su richiesta dell'utente.
 
 #### Punto di vista degli scenari (+1)
 Raccoglie l'insieme dei casi d'uso fondamentali del sistema. Questa prospettiva guida l'intero processo di progettazione architetturale e svolge un ruolo di validazione e integrazione per gli altri quattro punti di vista tecnici.
