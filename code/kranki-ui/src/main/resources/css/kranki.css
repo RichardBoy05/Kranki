@@ -128,6 +128,29 @@
 	-kranki-row-selected-overlay: rgba(56, 189, 248, 0.30);
 	-kranki-row-selected-border: rgba(56, 189, 248, 0.65);
 	-kranki-row-selected-inner-border: rgba(56, 189, 248, 0.22);
+	
+	/* --- stats heatmap intensity scale (0 = empty, 1..5 = volume tiers) --- */
+	-kranki-heatmap-0: #13223A;
+	-kranki-heatmap-0-border: rgba(140, 166, 201, 0.16);
+	-kranki-heatmap-1: #164E63;
+	-kranki-heatmap-2: #0C6994;
+	-kranki-heatmap-3: #0284C7;
+	-kranki-heatmap-4: #38BDF8;
+	-kranki-heatmap-5: #7DD3FC;
+	-kranki-heatmap-streak-border: #F59E0B;
+	-kranki-heatmap-hover-border: #E6F1FF;
+
+	/* --- stats daily bar chart and milestone rail accents --- */
+	-kranki-bar-hover-overlay: rgba(230, 241, 255, 0.06);
+	-kranki-milestone-next-bg: rgba(56, 189, 248, 0.07);
+	-kranki-milestone-next-border: rgba(56, 189, 248, 0.36);
+
+	/* --- stats collection donut slices (aligned with Browser row semantics) --- */
+	-kranki-collection-new: #38BDF8;
+	-kranki-collection-studied: #10B981;
+	-kranki-collection-suspended: #B5A65C;
+	-kranki-collection-buried: #B36F48;
+	-kranki-collection-empty-ring: #1F365C;
 }
 
 /* ==========================================================================
@@ -1660,6 +1683,13 @@
     -fx-border-width: 0;
 }
 
+.browser-table:resizing-split .virtual-flow > .scroll-bar:horizontal {
+    -fx-opacity: 0;
+    -fx-min-height: 0;
+    -fx-pref-height: 0;
+    -fx-max-height: 0;
+}
+
 .browser-table .table-cell.browser-col-center {
     -fx-alignment: center;
 }
@@ -1903,4 +1933,486 @@
 .toggle-switch:selected > .box > .mark {
     -fx-background-color: -color-fg-emphasis;
     -fx-translate-x: 9px;
+}
+
+/* ==========================================================================
+ * Statistics & Milestones view (dual-pane layout, heatmap, daily bars, donut)
+ * ========================================================================== */
+
+.stats-header .nav-btn {
+    -fx-padding: 6px 11px;
+}
+
+.stats-toggle-btn {
+    -fx-border-width: 1px;
+    -fx-border-radius: 8px;
+    -fx-cursor: hand;
+}
+
+.stats-toggle-btn:selected {
+    -fx-background-color: -color-accent-subtle;
+    -fx-border-color: -color-accent-muted;
+    -fx-text-fill: -color-accent-fg;
+}
+
+.stats-toggle-btn:selected .btn-icon {
+    -fx-fill: -color-accent-fg;
+}
+
+.stats-toggle-btn:selected:hover {
+    -fx-background-color: -color-neutral-subtle;
+    -fx-border-color: -color-accent-fg;
+    -fx-text-fill: -color-accent-fg;
+}
+
+.stats-toggle-btn:selected:hover .btn-icon {
+    -fx-fill: -color-accent-fg;
+}
+
+.stats-rail-scroll,
+.stats-rail-scroll:focused {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.stats-rail-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.stats-card {
+    -fx-border-color: -color-border-muted;
+    -fx-padding: 16px 20px;
+    -fx-effect: none;
+}
+
+.stats-card-title {
+    -fx-font-size: 15.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-default;
+}
+
+.stats-card-footer {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-fg-subtle;
+}
+
+.stats-kpi-card {
+    -fx-border-color: -color-border-muted;
+    -fx-padding: 14px 16px;
+    -fx-effect: none;
+}
+
+.stats-kpi-value {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-emphasis;
+}
+
+.stats-switch {
+    -fx-padding: 3px;
+}
+
+.stats-switch .mode-tab {
+    -fx-font-size: 12px;
+    -fx-padding: 4px 10px;
+}
+
+/* --- Activity heatmap --- */
+
+.stats-heatmap-frame {
+    -fx-min-height: 186px;
+    -fx-pref-height: 186px;
+    -fx-max-height: 186px;
+}
+
+.stats-heatmap-scroll,
+.stats-heatmap-scroll:focused {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.stats-heatmap-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.stats-heatmap-scroll .scroll-bar:horizontal {
+    -fx-pref-height: 6px;
+    -fx-min-height: 6px;
+    -fx-max-height: 6px;
+    -fx-padding: 0;
+}
+
+.stats-heatmap-scroll .scroll-bar:horizontal > .track,
+.stats-heatmap-scroll .scroll-bar:horizontal > .thumb {
+    -fx-background-insets: 0;
+    -fx-background-radius: 999px;
+}
+
+.stats-heatmap-month {
+    -fx-font-size: 10.5px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.stats-heatmap-weekday {
+    -fx-font-size: 10.5px;
+    -fx-text-fill: -color-fg-subtle;
+}
+
+.stats-heatmap-cell,
+.stats-heatmap-legend-cell {
+    -fx-background-radius: 3px;
+    -fx-border-radius: 3px;
+    -fx-border-width: 1px;
+    -fx-border-color: transparent;
+}
+
+.stats-heatmap-level-0 {
+    -fx-background-color: -kranki-heatmap-0;
+    -fx-border-color: -kranki-heatmap-0-border;
+}
+
+.stats-heatmap-level-1 {
+    -fx-background-color: -kranki-heatmap-1;
+}
+
+.stats-heatmap-level-2 {
+    -fx-background-color: -kranki-heatmap-2;
+}
+
+.stats-heatmap-level-3 {
+    -fx-background-color: -kranki-heatmap-3;
+}
+
+.stats-heatmap-level-4 {
+    -fx-background-color: -kranki-heatmap-4;
+}
+
+.stats-heatmap-level-5 {
+    -fx-background-color: -kranki-heatmap-5;
+}
+
+.stats-heatmap-streak {
+    -fx-border-color: -kranki-heatmap-streak-border;
+    -fx-border-width: 1.5px;
+}
+
+.stats-heatmap-cell:hover,
+.stats-heatmap-cell.stats-heatmap-streak:hover {
+    -fx-border-color: -kranki-heatmap-hover-border;
+    -fx-border-width: 1.5px;
+}
+
+.stats-heatmap-legend-cell {
+    -fx-min-width: 11px;
+    -fx-pref-width: 11px;
+    -fx-max-width: 11px;
+    -fx-min-height: 11px;
+    -fx-pref-height: 11px;
+    -fx-max-height: 11px;
+}
+
+.stats-heatmap-legend-label {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -color-fg-subtle;
+}
+
+/* --- Daily bar chart --- */
+
+.stats-bar-axis-label {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-subtle;
+}
+
+.stats-bar-gridline {
+    -fx-background-color: -color-border-subtle;
+    -fx-min-height: 1px;
+    -fx-pref-height: 1px;
+    -fx-max-height: 1px;
+}
+
+.stats-bar-column {
+    -fx-background-radius: 6px;
+}
+
+.stats-bar-column:hover {
+    -fx-background-color: -kranki-bar-hover-overlay;
+}
+
+.stats-bar-segment-again {
+    -fx-background-color: -color-danger-emphasis;
+}
+
+.stats-bar-segment-hard {
+    -fx-background-color: -color-warning-emphasis;
+}
+
+.stats-bar-segment-good {
+    -fx-background-color: -color-success-emphasis;
+}
+
+.stats-bar-segment-easy {
+    -fx-background-color: -color-accent-fg;
+}
+
+.stats-bar-segment-time {
+    -fx-background-color: -color-accent-emphasis;
+    -fx-background-radius: 4px 4px 1px 1px;
+}
+
+.stats-bar-column:hover .stats-bar-segment-time {
+    -fx-background-color: -kranki-accent-hover;
+}
+
+.stats-bar-top-cap {
+    -fx-background-radius: 4px 4px 0 0;
+}
+
+.stats-bar-empty-label {
+    -fx-font-size: 13px;
+    -fx-text-fill: -color-fg-subtle;
+}
+
+.stats-legend-dot {
+    -fx-background-radius: 999px;
+    -fx-min-width: 9px;
+    -fx-pref-width: 9px;
+    -fx-max-width: 9px;
+    -fx-min-height: 9px;
+    -fx-pref-height: 9px;
+    -fx-max-height: 9px;
+}
+
+.stats-legend-label {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+/* --- Lifetime rating distribution bars --- */
+
+.stats-rating-name {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-default;
+}
+
+.stats-rating-value {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.stats-rating-bar {
+    -fx-pref-height: 10px;
+    -fx-min-height: 10px;
+    -fx-max-height: 10px;
+}
+
+.stats-rating-bar > .track {
+    -fx-background-color: -color-bg-inset;
+    -fx-background-radius: 999px;
+    -fx-background-insets: 0;
+}
+
+.stats-rating-bar > .bar {
+    -fx-background-radius: 999px;
+    -fx-background-insets: 0;
+}
+
+.stats-rating-bar-again > .bar {
+    -fx-background-color: -color-danger-emphasis;
+}
+
+.stats-rating-bar-hard > .bar {
+    -fx-background-color: -color-warning-emphasis;
+}
+
+.stats-rating-bar-good > .bar {
+    -fx-background-color: -color-success-emphasis;
+}
+
+.stats-rating-bar-easy > .bar {
+    -fx-background-color: -color-accent-fg;
+}
+
+/* --- Collection donut chart --- */
+
+.stats-donut-chart {
+    -fx-padding: 0;
+    -fx-background-color: transparent;
+}
+
+.stats-donut-chart > .chart-content {
+    -fx-padding: 0;
+}
+
+.stats-donut-chart .chart-pie {
+    -fx-border-color: -color-bg-overlay;
+    -fx-border-width: 1.5px;
+    -fx-cursor: hand;
+}
+
+.stats-donut-chart .chart-pie:hover {
+    -fx-opacity: 0.88;
+}
+
+.stats-donut-chart .chart-pie.stats-donut-slice-single {
+    -fx-border-width: 0;
+}
+
+.stats-donut-slice-new {
+    -fx-pie-color: -kranki-collection-new;
+}
+
+.stats-donut-slice-studied {
+    -fx-pie-color: -kranki-collection-studied;
+}
+
+.stats-donut-slice-suspended {
+    -fx-pie-color: -kranki-collection-suspended;
+}
+
+.stats-donut-slice-buried {
+    -fx-pie-color: -kranki-collection-buried;
+}
+
+.stats-donut-hole {
+    -fx-fill: -color-bg-overlay;
+    -fx-stroke: -color-border-muted;
+    -fx-stroke-width: 1px;
+}
+
+.stats-donut-empty-ring {
+    -fx-fill: transparent;
+    -fx-stroke: -kranki-collection-empty-ring;
+    -fx-stroke-width: 14px;
+}
+
+.stats-donut-total-value {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-emphasis;
+}
+
+.stats-donut-total-label {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.stats-collection-dot-new {
+    -fx-background-color: -kranki-collection-new;
+}
+
+.stats-collection-dot-studied {
+    -fx-background-color: -kranki-collection-studied;
+}
+
+.stats-collection-dot-suspended {
+    -fx-background-color: -kranki-collection-suspended;
+}
+
+.stats-collection-dot-buried {
+    -fx-background-color: -kranki-collection-buried;
+}
+
+.stats-collection-row {
+    -fx-padding: 3px 6px;
+    -fx-background-radius: 6px;
+}
+
+.stats-collection-row:hover {
+    -fx-background-color: -color-neutral-subtle;
+}
+
+/* --- Milestones right rail --- */
+
+.stats-milestones-panel {
+    -fx-border-color: -color-border-muted;
+    -fx-padding: 16px 8px 10px 14px;
+    -fx-effect: none;
+}
+
+.stats-milestone-group-title {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.stats-milestone-row {
+    -fx-background-color: -color-bg-inset;
+    -fx-border-color: -color-border-muted;
+    -fx-border-width: 1px;
+    -fx-background-radius: 10px;
+    -fx-border-radius: 10px;
+    -fx-padding: 7px 10px;
+}
+
+.stats-milestone-unlocked {
+    -fx-background-color: -color-bg-subtle;
+    -fx-border-color: -color-border-default;
+}
+
+.stats-milestone-next {
+    -fx-background-color: -kranki-milestone-next-bg;
+    -fx-border-color: -kranki-milestone-next-border;
+}
+
+.stats-milestone-locked {
+    -fx-opacity: 0.62;
+}
+
+.stats-milestone-badge {
+    -fx-min-width: 46px;
+    -fx-min-height: 46px;
+    -fx-pref-width: 46px;
+    -fx-pref-height: 46px;
+    -fx-max-width: 46px;
+    -fx-max-height: 46px;
+    -fx-background-radius: 10px;
+    -fx-border-radius: 10px;
+    -fx-border-width: 1px;
+}
+
+.stats-milestone-badge-custom {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+}
+
+.stats-milestone-title {
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-default;
+}
+
+.stats-milestone-meta {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.stats-milestone-progress {
+    -fx-pref-height: 5px;
+    -fx-min-height: 5px;
+    -fx-max-height: 5px;
+}
+
+.stats-milestone-status-unlocked {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-success-fg;
+}
+
+.stats-milestone-status-next {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-accent-fg;
+}
+
+.stats-milestone-status-locked {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-subtle;
 }
