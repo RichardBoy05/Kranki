@@ -36,7 +36,10 @@ import it.unibg.kranki.core.types.CardType;
  * Initially generated from the StarUML class diagram and manually refined.
  * </p>
  *
- * <p>Requirements: REQ-02, REQ-06, REQ-07, REQ-08, REQ-11, REQ-14, REQ-16, REQ-17, REQ-19.</p>
+ * <p>
+ * Requirements: REQ-02, REQ-06, REQ-07, REQ-08, REQ-11, REQ-14, REQ-16, REQ-17,
+ * REQ-19.
+ * </p>
  */
 public final class Deck {
 
@@ -170,7 +173,9 @@ public final class Deck {
      * Creates an isolated deep snapshot of this deck preserving all identifiers,
      * twin links, learning progress, settings, and synchronization timestamps.
      *
-     * <p>Requirements: REQ-02.</p>
+     * <p>
+     * Requirements: REQ-02.
+     * </p>
      *
      * @return deep snapshot copy of this {@link Deck}
      */
@@ -239,7 +244,9 @@ public final class Deck {
      * Checks whether this deck has local modifications that have not yet been
      * synchronized with remote storage.
      *
-     * <p>Requirements: REQ-02.</p>
+     * <p>
+     * Requirements: REQ-02.
+     * </p>
      *
      * @return {@code true} if never synced or modified strictly after
      *         {@code lastSyncedAt}
@@ -251,7 +258,9 @@ public final class Deck {
     /**
      * Returns the optional exam-mode deadline assigned to this deck.
      *
-     * <p>Requirements: REQ-14, REQ-19.</p>
+     * <p>
+     * Requirements: REQ-14, REQ-19.
+     * </p>
      *
      * @return an {@link Optional} containing the deadline {@link LocalDate}
      */
@@ -263,7 +272,9 @@ public final class Deck {
      * Returns whether this deck is currently archived. Archived decks expose no due
      * or new cards for study until unarchived.
      *
-     * <p>Requirements: REQ-19.</p>
+     * <p>
+     * Requirements: REQ-19.
+     * </p>
      *
      * @return {@code true} if archived, {@code false} otherwise
      */
@@ -275,7 +286,9 @@ public final class Deck {
      * Returns the configured daily maximum number of new cards for this deck, or
      * empty if unlimited.
      *
-     * <p>Requirements: REQ-19.</p>
+     * <p>
+     * Requirements: REQ-19.
+     * </p>
      *
      * @return an {@link Optional} containing the non-negative daily new-card limit
      */
@@ -288,7 +301,9 @@ public final class Deck {
      * {@code logicalToday}. This operation is strictly read-only and returns
      * {@code 0} if the persisted counter belongs to another logical date.
      *
-     * <p>Requirements: REQ-19.</p>
+     * <p>
+     * Requirements: REQ-19.
+     * </p>
      *
      * @param logicalToday current logical study date (must not be {@code null})
      * @return number of new cards already studied on {@code logicalToday}
@@ -303,7 +318,9 @@ public final class Deck {
      * Returns the remaining daily quota of new cards for {@code logicalToday}, or
      * empty if no daily limit is configured.
      *
-     * <p>Requirements: REQ-19.</p>
+     * <p>
+     * Requirements: REQ-19.
+     * </p>
      *
      * @param logicalToday current logical study date (must not be {@code null})
      * @return an {@link Optional} containing the remaining quota ({@code >= 0}), or
@@ -354,7 +371,9 @@ public final class Deck {
      * {@code logicalToday}. Returns {@code 0} if this deck is archived. This
      * operation is strictly read-only.
      *
-     * <p>Requirements: REQ-16, REQ-19.</p>
+     * <p>
+     * Requirements: REQ-16, REQ-19.
+     * </p>
      *
      * @param logicalToday current logical study date (must not be {@code null})
      * @return number of due review flashcards (excluding new cards), or {@code 0}
@@ -374,7 +393,9 @@ public final class Deck {
      * {@code logicalToday}, capped by any remaining daily new-card limit. Returns
      * {@code 0} if this deck is archived. This operation is strictly read-only.
      *
-     * <p>Requirements: REQ-16, REQ-19.</p>
+     * <p>
+     * Requirements: REQ-16, REQ-19.
+     * </p>
      *
      * @param logicalToday current logical study date (must not be {@code null})
      * @return number of studyable new flashcards for {@code logicalToday}
@@ -397,7 +418,9 @@ public final class Deck {
      * new-card limit without mutating card states. Returns an empty list if this
      * deck is archived.
      *
-     * <p>Requirements: REQ-16, REQ-19.</p>
+     * <p>
+     * Requirements: REQ-16, REQ-19.
+     * </p>
      *
      * @param logicalToday current logical study date (must not be {@code null})
      * @return unmodifiable ordered list of flashcards to study
@@ -438,7 +461,9 @@ public final class Deck {
      * combined with {@code tags} via logical {@code OR}.
      * </p>
      *
-     * <p>Requirements: REQ-08, REQ-17.</p>
+     * <p>
+     * Requirements: REQ-08, REQ-17.
+     * </p>
      *
      * @param query           optional case-insensitive substring matched against
      *                        front and back (may be {@code null} or blank)
@@ -485,7 +510,9 @@ public final class Deck {
      * Returns an immutable set of distinct tags currently assigned across all
      * flashcards in this deck (case-sensitive, matching {@link Flashcard#hasTag}).
      *
-     * <p>Requirements: REQ-08, REQ-17.</p>
+     * <p>
+     * Requirements: REQ-08, REQ-17.
+     * </p>
      *
      * @return immutable set of distinct tag strings
      */
@@ -501,7 +528,9 @@ public final class Deck {
      * Records a successful remote synchronization timestamp without altering
      * {@code updatedAt}.
      *
-     * <p>Requirements: REQ-02.</p>
+     * <p>
+     * Requirements: REQ-02.
+     * </p>
      *
      * @param syncedAt synchronization timestamp (must not be {@code null})
      * @throws NullPointerException if {@code syncedAt} is {@code null}
@@ -514,7 +543,9 @@ public final class Deck {
      * Archives this deck so it no longer exposes due or new cards for study,
      * updating its modification timestamp if its state changed.
      *
-     * <p>Requirements: REQ-19.</p>
+     * <p>
+     * Requirements: REQ-19.
+     * </p>
      *
      * @param now modification timestamp (must not be {@code null})
      * @throws NullPointerException if {@code now} is {@code null}
@@ -532,7 +563,9 @@ public final class Deck {
      * Restores an archived deck to active status, updating its modification
      * timestamp if its state changed.
      *
-     * <p>Requirements: REQ-19.</p>
+     * <p>
+     * Requirements: REQ-19.
+     * </p>
      *
      * @param now modification timestamp (must not be {@code null})
      * @throws NullPointerException if {@code now} is {@code null}
@@ -550,7 +583,9 @@ public final class Deck {
      * Sets the maximum number of new flashcards allowed per logical day for this
      * deck.
      *
-     * <p>Requirements: REQ-19.</p>
+     * <p>
+     * Requirements: REQ-19.
+     * </p>
      *
      * @param limit non-negative daily new-card limit
      * @param now   modification timestamp (must not be {@code null})
@@ -571,7 +606,9 @@ public final class Deck {
      * Removes the daily new-card limit from this deck, allowing unlimited new cards
      * per day.
      *
-     * <p>Requirements: REQ-19.</p>
+     * <p>
+     * Requirements: REQ-19.
+     * </p>
      *
      * @param now modification timestamp (must not be {@code null})
      * @throws NullPointerException if {@code now} is {@code null}
@@ -591,7 +628,9 @@ public final class Deck {
      * before {@code examDeadline}, preserving card statuses and new cards. The
      * deadline must be strictly after {@code logicalToday} (at least tomorrow).
      *
-     * <p>Requirements: REQ-14, REQ-19.</p>
+     * <p>
+     * Requirements: REQ-14, REQ-19.
+     * </p>
      *
      * @param examDeadline target exam date (must not be {@code null} and must be
      *                     strictly after {@code logicalToday})
@@ -622,7 +661,9 @@ public final class Deck {
      * Removes the exam-mode deadline from this deck, returning it to standard
      * scheduling.
      *
-     * <p>Requirements: REQ-14, REQ-19.</p>
+     * <p>
+     * Requirements: REQ-14, REQ-19.
+     * </p>
      *
      * @param now modification timestamp (must not be {@code null})
      * @throws NullPointerException if {@code now} is {@code null}
@@ -641,7 +682,9 @@ public final class Deck {
      * updates the daily counter if the card was previously unstudied, and updates
      * the deck's modification timestamp atomically.
      *
-     * <p>Requirements: REQ-16, REQ-19.</p>
+     * <p>
+     * Requirements: REQ-16, REQ-19.
+     * </p>
      *
      * @param cardId       identifier of the reviewed flashcard
      * @param newProgress  updated scheduling state produced by the scheduler (must
@@ -687,7 +730,9 @@ public final class Deck {
      * linked flashcards ({@code front -> back} and {@code back -> front}) are
      * created atomically.
      *
-     * <p>Requirements: REQ-07, REQ-11.</p>
+     * <p>
+     * Requirements: REQ-07, REQ-11.
+     * </p>
      *
      * @param front question text (must not be {@code null} or blank)
      * @param back  answer text (must not be {@code null} or blank when {@code type}
@@ -724,7 +769,9 @@ public final class Deck {
      * linked to a reversed twin still present in this deck, the twin is updated
      * symmetrically.
      *
-     * <p>Requirements: REQ-07, REQ-11.</p>
+     * <p>
+     * Requirements: REQ-07, REQ-11.
+     * </p>
      *
      * @param cardId identifier of the flashcard to update
      * @param front  new question text (must not be {@code null} or blank)
@@ -752,7 +799,9 @@ public final class Deck {
      * Removes a flashcard from this deck and unlinks its reversed twin if still
      * present.
      *
-     * <p>Requirements: REQ-07, REQ-08, REQ-11.</p>
+     * <p>
+     * Requirements: REQ-07, REQ-08, REQ-11.
+     * </p>
      *
      * @param cardId identifier of the flashcard to remove
      * @param now    modification timestamp (must not be {@code null})
@@ -772,7 +821,9 @@ public final class Deck {
      * Indefinitely suspends a flashcard in this deck, updating the modification
      * timestamp if its state changed.
      *
-     * <p>Requirements: REQ-17.</p>
+     * <p>
+     * Requirements: REQ-17.
+     * </p>
      *
      * @param cardId identifier of the flashcard to suspend
      * @param now    modification timestamp (must not be {@code null})
@@ -793,11 +844,13 @@ public final class Deck {
     }
 
     /**
-     * Temporarily buries a flashcard in this deck for {@code logicalToday},
-     * leaving suspended cards unchanged and updating the modification timestamp if
-     * its state changed.
+     * Temporarily buries a flashcard in this deck for {@code logicalToday}, leaving
+     * suspended cards unchanged and updating the modification timestamp if its
+     * state changed.
      *
-     * <p>Requirements: REQ-17.</p>
+     * <p>
+     * Requirements: REQ-17.
+     * </p>
      *
      * @param cardId       identifier of the flashcard to bury
      * @param logicalToday current logical study date (must not be {@code null})
@@ -821,10 +874,12 @@ public final class Deck {
     }
 
     /**
-     * Restores a flashcard in this deck to active status, updating the
-     * modification timestamp if its state changed.
+     * Restores a flashcard in this deck to active status, updating the modification
+     * timestamp if its state changed.
      *
-     * <p>Requirements: REQ-17.</p>
+     * <p>
+     * Requirements: REQ-17.
+     * </p>
      *
      * @param cardId identifier of the flashcard to activate
      * @param now    modification timestamp (must not be {@code null})
@@ -848,7 +903,9 @@ public final class Deck {
      * Manually overrides the due date of a flashcard in this deck, updating the
      * modification timestamp if its progress changed.
      *
-     * <p>Requirements: REQ-17.</p>
+     * <p>
+     * Requirements: REQ-17.
+     * </p>
      *
      * @param cardId       identifier of the flashcard to update
      * @param newDueDate   forced due date (must not be {@code null} or before
@@ -878,7 +935,9 @@ public final class Deck {
      * Resets all learning progress and restores active status of a flashcard in
      * this deck, updating the modification timestamp if its state changed.
      *
-     * <p>Requirements: REQ-17.</p>
+     * <p>
+     * Requirements: REQ-17.
+     * </p>
      *
      * @param cardId identifier of the flashcard to reset
      * @param now    modification timestamp (must not be {@code null})
@@ -902,7 +961,9 @@ public final class Deck {
      * Assigns a visual flag to a flashcard in this deck, updating the modification
      * timestamp if its flag changed.
      *
-     * <p>Requirements: REQ-17.</p>
+     * <p>
+     * Requirements: REQ-17.
+     * </p>
      *
      * @param cardId identifier of the flashcard to update
      * @param flag   flag to assign (must not be {@code null})
@@ -929,7 +990,9 @@ public final class Deck {
      * linked reversed twin if present, updating the modification timestamp if
      * either card changed.
      *
-     * <p>Requirements: REQ-11, REQ-17.</p>
+     * <p>
+     * Requirements: REQ-11, REQ-17.
+     * </p>
      *
      * @param cardId identifier of the flashcard to update
      * @param tag    tag to add (must not be {@code null} or blank)
@@ -957,7 +1020,9 @@ public final class Deck {
      * removal to its linked reversed twin if present, updating the modification
      * timestamp if either card changed.
      *
-     * <p>Requirements: REQ-11, REQ-17.</p>
+     * <p>
+     * Requirements: REQ-11, REQ-17.
+     * </p>
      *
      * @param cardId identifier of the flashcard to update
      * @param tag    tag to remove (ignored if {@code null} or blank)
@@ -984,7 +1049,9 @@ public final class Deck {
      * set to its linked reversed twin if present, updating the modification
      * timestamp if either card changed.
      *
-     * <p>Requirements: REQ-11, REQ-17.</p>
+     * <p>
+     * Requirements: REQ-11, REQ-17.
+     * </p>
      *
      * @param cardId identifier of the flashcard to update
      * @param tags   new set of tags (must not be {@code null} or contain blank
@@ -1015,7 +1082,9 @@ public final class Deck {
      * external callers must go through {@link Workspace#renameDeck} to preserve
      * workspace-wide name uniqueness.
      *
-     * <p>Requirements: REQ-06.</p>
+     * <p>
+     * Requirements: REQ-06.
+     * </p>
      *
      * @param newName new deck name (must not be {@code null} or blank)
      * @param now     modification timestamp (must not be {@code null})
@@ -1124,7 +1193,9 @@ public final class Deck {
      * day before {@code examDeadline}, leaving new cards and cards already
      * scheduled on or before {@code examDeadline.minusDays(1)} untouched.
      *
-     * <p>Requirements: REQ-14.</p>
+     * <p>
+     * Requirements: REQ-14.
+     * </p>
      *
      * @param examDeadline target exam date (strictly after {@code logicalToday})
      * @param logicalToday current logical study date
@@ -1151,7 +1222,9 @@ public final class Deck {
      * pre-exam preparation window. Keeps {@code intervalDays >= 1} so consolidated
      * cards stay in the SM-2 review phase instead of resetting to initial steps.
      *
-     * <p>Requirements: REQ-14.</p>
+     * <p>
+     * Requirements: REQ-14.
+     * </p>
      *
      * @param current           existing scheduled progress of the card
      * @param currentDue        current scheduled due date (strictly after

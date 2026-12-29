@@ -13,7 +13,9 @@ import it.unibg.kranki.core.types.AppLanguage;
  * time, UI language, and automatic burying of newly created cards) and
  * computing the logical study date.
  *
- * <p>Requirements: REQ-20.</p>
+ * <p>
+ * Requirements: REQ-20.
+ * </p>
  */
 public final class UserPreferences {
 
@@ -145,7 +147,6 @@ public final class UserPreferences {
         return autoBuryNewCards == other.autoBuryNewCards && Objects.equals(rolloverTime, other.rolloverTime)
                 && language == other.language;
     }
-
 
     @Override
     public int hashCode() {

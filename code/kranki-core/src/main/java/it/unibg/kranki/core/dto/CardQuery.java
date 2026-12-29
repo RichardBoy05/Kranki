@@ -19,7 +19,9 @@ import it.unibg.kranki.core.types.CardStatus;
  * with {@code tags} via logical {@code OR}.
  * </p>
  *
- * <p>Requirements: REQ-08, REQ-17.</p>
+ * <p>
+ * Requirements: REQ-08, REQ-17.
+ * </p>
  *
  * @param deckId          optional owning deck identifier ({@code null} to query
  *                        all decks)

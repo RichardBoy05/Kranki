@@ -8,7 +8,9 @@ import java.util.Objects;
  * consumption displayed by the deck settings modal, composing
  * {@link DeckSummary} to avoid duplicating summary fields and validation.
  *
- * <p>Requirements: REQ-19.</p>
+ * <p>
+ * Requirements: REQ-19.
+ * </p>
  *
  * @param deck                 summary projection of the deck (id, name, counts,
  *                             examDeadline, archived)

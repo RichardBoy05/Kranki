@@ -26,7 +26,9 @@ import it.unibg.kranki.core.exception.ValidationException;
  * Initially generated from the StarUML class diagram and manually refined.
  * </p>
  *
- * <p>Requirements: REQ-02, REQ-04, REQ-06, REQ-20, REQ-22.</p>
+ * <p>
+ * Requirements: REQ-02, REQ-04, REQ-06, REQ-20, REQ-22.
+ * </p>
  */
 public final class Workspace {
 
@@ -154,7 +156,9 @@ public final class Workspace {
      * Returns an unmodifiable snapshot of pending deleted-deck tombstones mapping
      * deck identifiers to their deletion timestamps.
      *
-     * <p>Requirements: REQ-02.</p>
+     * <p>
+     * Requirements: REQ-02.
+     * </p>
      *
      * @return unmodifiable map of deleted deck tombstones
      */
@@ -165,7 +169,9 @@ public final class Workspace {
     /**
      * Returns the current user preferences associated with this workspace.
      *
-     * <p>Requirements: REQ-20.</p>
+     * <p>
+     * Requirements: REQ-20.
+     * </p>
      *
      * @return the immutable {@link UserPreferences} instance
      */
@@ -177,7 +183,9 @@ public final class Workspace {
      * Computes the logical study date for the given zoned moment according to the
      * configured rollover time in {@link UserPreferences}.
      *
-     * <p>Requirements: REQ-20.</p>
+     * <p>
+     * Requirements: REQ-20.
+     * </p>
      *
      * @param moment zoned date-time to evaluate (must not be {@code null})
      * @return the logical {@link LocalDate}
@@ -190,7 +198,9 @@ public final class Workspace {
     /**
      * Replaces the user preferences associated with this workspace.
      *
-     * <p>Requirements: REQ-20.</p>
+     * <p>
+     * Requirements: REQ-20.
+     * </p>
      *
      * @param newPreferences updated immutable preferences (must not be
      *                       {@code null})
@@ -203,7 +213,9 @@ public final class Workspace {
     /**
      * Creates a new deck with a unique name and adds it to this workspace.
      *
-     * <p>Requirements: REQ-06.</p>
+     * <p>
+     * Requirements: REQ-06.
+     * </p>
      *
      * @param name deck name (must not be {@code null}, blank, or already in use)
      * @param now  creation timestamp (must not be {@code null})
@@ -223,7 +235,9 @@ public final class Workspace {
      * Adds an externally imported deck to this workspace while enforcing deck ID,
      * tombstone disjointness, and workspace-wide name uniqueness invariants.
      *
-     * <p>Requirements: REQ-04.</p>
+     * <p>
+     * Requirements: REQ-04.
+     * </p>
      *
      * @param importedDeck imported deck to register (must not be {@code null})
      * @throws ValidationException      if a deck with the same name
@@ -246,7 +260,9 @@ public final class Workspace {
     /**
      * Renames an existing deck while enforcing workspace-wide name uniqueness.
      *
-     * <p>Requirements: REQ-06.</p>
+     * <p>
+     * Requirements: REQ-06.
+     * </p>
      *
      * @param deckId  identifier of the deck to rename
      * @param newName new deck name (must not be {@code null}, blank, or used by
@@ -271,7 +287,9 @@ public final class Workspace {
      * Permanently deletes a deck (along with all its flashcards) from this
      * workspace and records a deletion tombstone for remote synchronization.
      *
-     * <p>Requirements: REQ-02, REQ-06.</p>
+     * <p>
+     * Requirements: REQ-02, REQ-06.
+     * </p>
      *
      * @param deckId identifier of the deck to delete
      * @param now    deletion timestamp (must not be {@code null})
@@ -291,7 +309,9 @@ public final class Workspace {
      * Removes deletion tombstones that have been successfully synchronized with
      * remote storage.
      *
-     * <p>Requirements: REQ-02.</p>
+     * <p>
+     * Requirements: REQ-02.
+     * </p>
      *
      * @param deckIds identifiers of deleted decks confirmed by remote sync (must
      *                not be {@code null})
@@ -307,11 +327,13 @@ public final class Workspace {
     }
 
     /**
-     * Inserts or replaces a deck received from remote synchronization,
-     * clearing any stale local deletion tombstone for the same identifier
-     * while enforcing workspace-wide name uniqueness against other decks.
+     * Inserts or replaces a deck received from remote synchronization, clearing any
+     * stale local deletion tombstone for the same identifier while enforcing
+     * workspace-wide name uniqueness against other decks.
      *
-     * <p>Requirements: REQ-02.</p>
+     * <p>
+     * Requirements: REQ-02.
+     * </p>
      *
      * @param remoteDeck deck synchronized from remote storage (must not be
      *                   {@code null})
@@ -334,7 +356,9 @@ public final class Workspace {
      * Removes a deck (and any matching local deletion tombstone) as the result of a
      * remote deletion without creating a new local tombstone.
      *
-     * <p>Requirements: REQ-02.</p>
+     * <p>
+     * Requirements: REQ-02.
+     * </p>
      *
      * @param deckId identifier of the remotely deleted deck (must not be
      *               {@code null} or blank)
@@ -357,7 +381,9 @@ public final class Workspace {
      * active (non-archived) decks. New, buried, suspended, and archived-deck cards
      * are excluded.
      *
-     * <p>Requirements: REQ-22.</p>
+     * <p>
+     * Requirements: REQ-22.
+     * </p>
      *
      * @param logicalToday current logical study date (must not be {@code null})
      * @return total number of due review cards across active decks ({@code >= 0})

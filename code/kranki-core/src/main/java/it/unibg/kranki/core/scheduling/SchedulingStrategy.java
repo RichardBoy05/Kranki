@@ -16,7 +16,9 @@ import it.unibg.kranki.core.types.ReviewRating;
  * generate interval previews before committing a review.
  * </p>
  * 
- * <p>Requirements: REQ-13, REQ-14.</p>
+ * <p>
+ * Requirements: REQ-13, REQ-14.
+ * </p>
  */
 @FunctionalInterface
 public interface SchedulingStrategy {

@@ -105,11 +105,13 @@ public class BrowserController implements WorkspaceObserver {
     private static final PseudoClass SELECTED_TOP_PSEUDO = PseudoClass.getPseudoClass("selected-top");
     private static final PseudoClass SELECTED_BOTTOM_PSEUDO = PseudoClass.getPseudoClass("selected-bottom");
     private static final PseudoClass COMPACT_TAGS_PSEUDO = PseudoClass.getPseudoClass("compact");
+    private static final PseudoClass RESIZING_SPLIT_PSEUDO = PseudoClass.getPseudoClass("resizing-split");
     private static final String LAST_COL_CLASS = "browser-col-last";
     private static final String SORTED_COL_CLASS = "browser-col-sorted";
     private static final String EMPTY_CELL_PLACEHOLDER = "\u2014";
 
     private static final String FILTER_ACTIVE_CLASS = "filter-btn-active";
+    private static final String DIVIDER_GUARD_KEY = "kranki.dividerGuardAttached";
     private static final String DANGER_MENU_ITEM_CLASS = "menu-item-danger";
 
     private static final String FLAG_ICON_PATH = "M3 2.5a.75.75 0 0 1 1.5 0V3h7.75a.75.75 0 0 1 .6 1.2L10.94 6.75l1.91 2.55a.75.75 0 0 1-.6 1.2H4.5v3.25a.75.75 0 0 1-1.5 0v-11.25z";
@@ -308,6 +310,7 @@ public class BrowserController implements WorkspaceObserver {
         configureTable();
         configureHeaderColumnsContextMenu();
         configureDeselectOutsideTable();
+        configureSplitPaneDividerBehavior();
         configureSearchField();
         configureTooltipsAndMenuTexts();
         configureMoreActionsPopupAlignment();
@@ -491,6 +494,7 @@ public class BrowserController implements WorkspaceObserver {
             } else {
                 workspaceService.removeObserver(this);
                 AnimationHelper.cancelDelayed(previewWebView);
+                setResizeTargetsMouseTransparent(false);
             }
         });
     }
@@ -982,9 +986,9 @@ public class BrowserController implements WorkspaceObserver {
                 otherWidth += column.getWidth();
             }
         }
-        double target = Math.max(flexColumn.getMinWidth(), available - otherWidth - 1.0);
+        double target = Math.max(flexColumn.getMinWidth(), available - otherWidth - 2.0);
         double delta = target - flexColumn.getWidth();
-        if (Math.abs(delta) >= 0.5) {
+        if (Math.abs(delta) >= 0.25) {
             cardsTable.resizeColumn(flexColumn, delta);
         }
     }
@@ -1031,9 +1035,106 @@ public class BrowserController implements WorkspaceObserver {
     }
 
     /**
+     * Suppresses mouse hit-testing on the table and preview WebView while the
+     * split-pane divider is being dragged so adjacent scrollbars and embedded web
+     * content cannot interfere with resizing.
+     */
+    private void configureSplitPaneDividerBehavior() {
+        Runnable attach = () -> Platform.runLater(this::attachSplitDividerDragGuard);
+        if (contentSplitPane.getSkin() != null) {
+            attach.run();
+        }
+        contentSplitPane.skinProperty().addListener((_, _, skin) -> {
+            if (skin != null) {
+                attach.run();
+            }
+        });
+    }
+
+    /**
+     * Attaches the pressed-state listener to the split-pane divider at most once
+     * per skin instance.
+     */
+    private void attachSplitDividerDragGuard() {
+        Node divider = contentSplitPane.lookup(".split-pane-divider");
+        if (divider == null || divider.getProperties().putIfAbsent(DIVIDER_GUARD_KEY, Boolean.TRUE) != null) {
+            return;
+        }
+        divider.pressedProperty()
+                .addListener((_, _, pressed) -> onSplitDividerPressedChanged(Boolean.TRUE.equals(pressed)));
+    }
+
+    /**
+     * Suppresses mouse hit-testing and transient horizontal-scrollbar flicker while
+     * the split-pane divider is dragged, then settles column widths and scrollbar
+     * visibility once released.
+     *
+     * @param dragging {@code true} when the divider press begins, {@code false} on
+     *                 release
+     */
+    private void onSplitDividerPressedChanged(boolean dragging) {
+        setResizeTargetsMouseTransparent(dragging);
+        if (dragging) {
+            if (!isHorizontalScrollBarVisible()) {
+                cardsTable.pseudoClassStateChanged(RESIZING_SPLIT_PSEUDO, true);
+            }
+            return;
+        }
+        cardsTable.pseudoClassStateChanged(RESIZING_SPLIT_PSEUDO, false);
+        Platform.runLater(() -> {
+            fitFlexibleColumn();
+            cardsTable.requestLayout();
+        });
+    }
+
+    /**
+     * Checks whether the table's horizontal scrollbar is currently visible.
+     *
+     * @return {@code true} if the horizontal scrollbar is shown
+     */
+    private boolean isHorizontalScrollBarVisible() {
+        Node hbar = cardsTable.lookup(".virtual-flow > .scroll-bar:horizontal");
+        return hbar != null && hbar.isVisible();
+    }
+
+    /**
+     * Toggles mouse transparency on {@link #cardsTable} and {@link #previewWebView}
+     * during split-pane resizing and ensures the resizing pseudo-class is cleared
+     * when leaving drag mode.
+     *
+     * @param transparent {@code true} to bypass hit-testing while dragging,
+     *                    {@code false} to restore normal interaction
+     */
+    private void setResizeTargetsMouseTransparent(boolean transparent) {
+        cardsTable.setMouseTransparent(transparent);
+        previewWebView.setMouseTransparent(transparent);
+        if (!transparent) {
+            cardsTable.pseudoClassStateChanged(RESIZING_SPLIT_PSEUDO, false);
+        }
+    }
+
+    /**
+     * Checks whether {@code target} belongs to the {@link #contentSplitPane}
+     * divider or its grabber handle.
+     *
+     * @param target hit scene node
+     * @return {@code true} if the node lies inside the split-pane divider
+     */
+    private boolean isInsideSplitDivider(Node target) {
+        Node current = target;
+        while (current != null && current != contentSplitPane) {
+            if (current.getStyleClass().contains("split-pane-divider")) {
+                return true;
+            }
+            current = current.getParent();
+        }
+        return false;
+    }
+
+    /**
      * Returns whether {@code target} lies inside a region where clicking must keep
-     * the current selection intact (table rows, header actions, filter bar
-     * controls, or active preview).
+     * the current selection intact (table rows, split-pane divider, header actions,
+     * filter bar controls, or active preview).
      *
      * @param target hit scene node
      * @return {@code true} to preserve selection, {@code false} to clear it
@@ -1042,6 +1143,9 @@ public class BrowserController implements WorkspaceObserver {
         if (isDescendantOfAny(target, cardsTable, flagMenuButton, editButton, moreActionsMenuButton, searchField,
                 clearSearchButton, deckFilterCombo, statusFilterMenu, scheduleFilterMenu, flagFilterMenu, tagFilterMenu,
                 resetFiltersButton)) {
+            return true;
+        }
+        if (isInsideSplitDivider(target)) {
             return true;
         }
         return previewContentBox.isVisible() && isDescendantOf(target, previewContentBox);

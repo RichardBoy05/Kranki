@@ -11,7 +11,9 @@ package it.unibg.kranki.core.dto;
  * {@code totalCardsCount}.
  * </p>
  *
- * <p>Requirements: REQ-21.</p>
+ * <p>
+ * Requirements: REQ-21.
+ * </p>
  *
  * @param activeDecksCount    number of non-archived decks ({@code >= 0})
  * @param archivedDecksCount  number of archived decks ({@code >= 0})

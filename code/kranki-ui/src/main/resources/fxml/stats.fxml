@@ -1,14 +1,759 @@
 <?xml version="1.0" encoding="UTF-8"?>
-
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.chart.PieChart?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressBar?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
+<?import javafx.scene.shape.SVGPath?>
 
-<VBox fx:id="root" alignment="CENTER" prefHeight="620.0" prefWidth="1100.0" spacing="16.0" styleClass="app-root"
-      xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="it.unibg.kranki.ui.controller.StatsController">
-    <children>
-        <Label styleClass="app-title" text="%screen.stats.title" />
-        <Button mnemonicParsing="false" onAction="#handleBack" styleClass="accent" text="Back to Main" />
-    </children>
-</VBox>
+<BorderPane fx:id="root" prefHeight="640.0" prefWidth="1120.0" styleClass="app-root"
+	xmlns="http://javafx.com/javafx"
+	xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="it.unibg.kranki.ui.controller.StatsController">
+	<fx:define>
+		<ToggleGroup fx:id="heatmapRangeGroup" />
+		<ToggleGroup fx:id="dailyModeGroup" />
+		<ToggleGroup fx:id="dailyRangeGroup" />
+	</fx:define>
+
+	<top>
+		<HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="header-bar, stats-header">
+			<padding>
+				<Insets bottom="8.0" left="20.0" right="20.0" top="8.0" />
+			</padding>
+			<children>
+				<Button fx:id="backButton" focusTraversable="false" mnemonicParsing="false"
+                        onAction="#handleBack" styleClass="nav-btn" text="%stats.nav.back">
+					<graphic>
+						<SVGPath content="M15 8a.75.75 0 0 1-.75.75H3.56l3.22 3.22a.75.75 0 1 1-1.06 1.06l-4.5-4.5a.75.75 0 0 1 0-1.06l4.5-4.5a.75.75 0 0 1 1.06 1.06L3.56 7.25h10.69A.75.75 0 0 1 15 8z"
+                                 fillRule="EVEN_ODD" styleClass="btn-icon" />
+					</graphic>
+				</Button>
+				<Separator orientation="VERTICAL" styleClass="header-separator" />
+				<Label minWidth="0.0" styleClass="header-brand" text="%stats.header.title"
+                       textOverrun="ELLIPSIS" />
+                       <Region HBox.hgrow="ALWAYS" />
+				<ToggleButton fx:id="milestonesToggleButton" focusTraversable="false"
+                              mnemonicParsing="false" selected="true"
+                              styleClass="nav-btn, stats-toggle-btn"
+                              text="%stats.header.milestones_toggle">
+					<graphic>
+						<SVGPath content="M10 1.8L3.5 4.5v5.1c0 4.2 2.7 7.6 6.5 8.6 3.8-1 6.5-4.4 6.5-8.6V4.5L10 1.8zM10 5.8l1.2 2.5 2.8.4-2 2 .5 2.8-2.5-1.3-2.5 1.3.5-2.8-2-2 2.8-.4L10 5.8z"
+                                 fillRule="EVEN_ODD" styleClass="btn-icon" />
+					</graphic>
+				</ToggleButton>
+			</children>
+		</HBox>
+	</top>
+
+	<center>
+		<HBox alignment="TOP_CENTER" minHeight="0.0" minWidth="0.0">
+			<padding>
+				<Insets bottom="16.0" left="20.0" right="20.0" top="16.0" />
+			</padding>
+			<children>
+				<HBox fx:id="mainLayout" maxWidth="1860.0" minHeight="0.0" minWidth="0.0"
+                      spacing="16.0" HBox.hgrow="ALWAYS">
+					<children>
+						<!-- Left independent scrollable analytics column -->
+						<ScrollPane fx:id="analyticsScrollPane" fitToWidth="true" hbarPolicy="AS_NEEDED"
+                                    minHeight="0.0" minWidth="0.0" styleClass="app-scroll"
+                                    HBox.hgrow="ALWAYS">
+							<content>
+								<VBox fx:id="analyticsContent" minWidth="800.0" spacing="14.0">
+									<padding>
+										<Insets bottom="4.0" left="0.0" right="12.0" top="0.0" />
+									</padding>
+									<children>
+										<!-- Band 1: 4 lifetime KPI cards -->
+										<GridPane hgap="12.0" maxWidth="Infinity" minWidth="0.0">
+											<columnConstraints>
+												<ColumnConstraints hgrow="ALWAYS" minWidth="0.0" percentWidth="25.0" />
+												<ColumnConstraints hgrow="ALWAYS" minWidth="0.0" percentWidth="25.0" />
+												<ColumnConstraints hgrow="ALWAYS" minWidth="0.0" percentWidth="25.0" />
+												<ColumnConstraints hgrow="ALWAYS" minWidth="0.0" percentWidth="25.0" />
+											</columnConstraints>
+											<rowConstraints>
+												<RowConstraints vgrow="SOMETIMES" />
+											</rowConstraints>
+											<children>
+												<VBox maxHeight="Infinity" maxWidth="Infinity" minWidth="0.0"
+                                                      spacing="4.0" styleClass="card-surface, stats-kpi-card"
+                                                      GridPane.columnIndex="0">
+													<children>
+														<Label minWidth="0.0" styleClass="stat-card-kicker"
+                                                               text="%stats.kpi.total_reviews" textOverrun="ELLIPSIS" />
+														<Label fx:id="kpiTotalReviewsValueLabel" minWidth="0.0"
+                                                               styleClass="stats-kpi-value" text="0"
+                                                               textOverrun="ELLIPSIS" />
+														<Label fx:id="kpiTotalReviewsHintLabel" minWidth="0.0"
+                                                               styleClass="field-hint" text=""
+                                                               textOverrun="ELLIPSIS" />
+													</children>
+												</VBox>
+												<VBox maxHeight="Infinity" maxWidth="Infinity" minWidth="0.0"
+                                                      spacing="4.0" styleClass="card-surface, stats-kpi-card"
+                                                      GridPane.columnIndex="1">
+													<children>
+														<Label minWidth="0.0" styleClass="stat-card-kicker"
+                                                               text="%stats.kpi.active_days" textOverrun="ELLIPSIS" />
+														<Label fx:id="kpiActiveDaysValueLabel" minWidth="0.0"
+                                                               styleClass="stats-kpi-value" text="0"
+                                                               textOverrun="ELLIPSIS" />
+														<Label fx:id="kpiActiveDaysHintLabel" minWidth="0.0"
+                                                               styleClass="field-hint" text=""
+                                                               textOverrun="ELLIPSIS" />
+													</children>
+												</VBox>
+												<VBox maxHeight="Infinity" maxWidth="Infinity" minWidth="0.0"
+                                                      spacing="4.0" styleClass="card-surface, stats-kpi-card"
+                                                      GridPane.columnIndex="2">
+													<children>
+														<Label minWidth="0.0" styleClass="stat-card-kicker"
+                                                               text="%stats.kpi.study_time" textOverrun="ELLIPSIS" />
+														<Label fx:id="kpiStudyTimeValueLabel" minWidth="0.0"
+                                                               styleClass="stats-kpi-value" text="0s"
+                                                               textOverrun="ELLIPSIS" />
+														<Label fx:id="kpiStudyTimeHintLabel" minWidth="0.0"
+                                                               styleClass="field-hint" text=""
+                                                               textOverrun="ELLIPSIS" />
+													</children>
+												</VBox>
+												<VBox maxHeight="Infinity" maxWidth="Infinity" minWidth="0.0"
+                                                      spacing="4.0" styleClass="card-surface, stats-kpi-card"
+                                                      GridPane.columnIndex="3">
+													<children>
+														<Label minWidth="0.0" styleClass="stat-card-kicker"
+                                                               text="%stats.kpi.positive_rate" textOverrun="ELLIPSIS" />
+														<Label fx:id="kpiPositiveRateValueLabel" minWidth="0.0"
+                                                               styleClass="stats-kpi-value" text="0%"
+                                                               textOverrun="ELLIPSIS" />
+														<Label fx:id="kpiPositiveRateHintLabel" minWidth="0.0"
+                                                               styleClass="field-hint" text=""
+                                                               textOverrun="ELLIPSIS" />
+													</children>
+												</VBox>
+											</children>
+										</GridPane>
+
+										<Separator styleClass="accent-divider" />
+
+										<!-- Band 2: Activity calendar heatmap -->
+										<VBox minWidth="0.0" spacing="12.0" styleClass="card-surface, stats-card">
+											<children>
+												<HBox alignment="CENTER_LEFT" minHeight="32.0" spacing="12.0">
+													<children>
+														<VBox minWidth="0.0" spacing="2.0" HBox.hgrow="ALWAYS">
+															<children>
+																<Label minWidth="0.0" styleClass="stats-card-title"
+                                                                       text="%stats.heatmap.title"
+                                                                       textOverrun="ELLIPSIS" />
+																<Label fx:id="heatmapSubtitleLabel" minWidth="0.0"
+                                                                       styleClass="field-hint" text=""
+                                                                       textOverrun="ELLIPSIS" />
+															</children>
+														</VBox>
+														<HBox alignment="CENTER_LEFT" spacing="2.0"
+                                                              styleClass="mode-switch, stats-switch">
+															<children>
+																<ToggleButton fx:id="heatmap3mButton"
+                                                                              focusTraversable="false"
+                                                                              mnemonicParsing="false"
+                                                                              selected="true"
+                                                                              styleClass="mode-tab"
+                                                                              text="%stats.heatmap.range.3m"
+                                                                              toggleGroup="$heatmapRangeGroup" />
+																<ToggleButton fx:id="heatmap6mButton"
+                                                                              focusTraversable="false"
+                                                                              mnemonicParsing="false"
+                                                                              styleClass="mode-tab"
+                                                                              text="%stats.heatmap.range.6m"
+                                                                              toggleGroup="$heatmapRangeGroup" />
+																<ToggleButton fx:id="heatmap1yButton"
+                                                                              focusTraversable="false"
+                                                                              mnemonicParsing="false"
+                                                                              styleClass="mode-tab"
+                                                                              text="%stats.heatmap.range.1y"
+                                                                              toggleGroup="$heatmapRangeGroup" />
+															</children>
+														</HBox>
+													</children>
+												</HBox>
+
+												<StackPane maxHeight="186.0" minHeight="186.0" minWidth="0.0"
+                                                           prefHeight="186.0" styleClass="stats-heatmap-frame">
+													<children>
+														<ScrollPane fx:id="heatmapScrollPane" fitToHeight="true"
+                                                                    fitToWidth="true" hbarPolicy="AS_NEEDED"
+                                                                    minWidth="0.0"
+                                                                    styleClass="stats-heatmap-scroll"
+                                                                    vbarPolicy="NEVER">
+															<content>
+																<HBox alignment="CENTER" minWidth="0.0">
+																	<children>
+																		<GridPane fx:id="heatmapGrid" alignment="CENTER"
+                                                                                  minWidth="-Infinity">
+																			<padding>
+																				<Insets bottom="2.0" right="4.0" />
+																			</padding>
+																		</GridPane>
+																	</children>
+																</HBox>
+															</content>
+														</ScrollPane>
+													</children>
+												</StackPane>
+
+												<HBox alignment="CENTER_LEFT" minHeight="18.0" spacing="10.0">
+													<children>
+														<HBox alignment="CENTER_LEFT" spacing="6.0">
+															<children>
+																<Region styleClass="stats-heatmap-legend-cell, stats-heatmap-level-0, stats-heatmap-streak" />
+																<Label styleClass="stats-heatmap-legend-label"
+                                                                       text="%stats.heatmap.legend.streak" />
+															</children>
+														</HBox>
+														<Region HBox.hgrow="ALWAYS" />
+														<HBox alignment="CENTER_RIGHT" spacing="4.0">
+															<children>
+																<Label styleClass="stats-heatmap-legend-label"
+                                                                       text="%stats.heatmap.legend.less">
+																	<HBox.margin>
+																		<Insets right="2.0" />
+																	</HBox.margin>
+																</Label>
+																<Region fx:id="heatmapLegendLevel0"
+                                                                        styleClass="stats-heatmap-legend-cell, stats-heatmap-level-0" />
+																<Region fx:id="heatmapLegendLevel1"
+                                                                        styleClass="stats-heatmap-legend-cell, stats-heatmap-level-1" />
+																<Region fx:id="heatmapLegendLevel2"
+                                                                        styleClass="stats-heatmap-legend-cell, stats-heatmap-level-2" />
+																<Region fx:id="heatmapLegendLevel3"
+                                                                        styleClass="stats-heatmap-legend-cell, stats-heatmap-level-3" />
+																<Region fx:id="heatmapLegendLevel4"
+                                                                        styleClass="stats-heatmap-legend-cell, stats-heatmap-level-4" />
+																<Region fx:id="heatmapLegendLevel5"
+                                                                        styleClass="stats-heatmap-legend-cell, stats-heatmap-level-5" />
+																<Label styleClass="stats-heatmap-legend-label"
+                                                                       text="%stats.heatmap.legend.more">
+																	<HBox.margin>
+																		<Insets left="2.0" />
+																	</HBox.margin>
+																</Label>
+															</children>
+														</HBox>
+													</children>
+												</HBox>
+											</children>
+										</VBox>
+
+										<!-- Band 3: Daily bar chart (Ratings stacked / Active time) -->
+										<VBox minWidth="0.0" spacing="12.0" styleClass="card-surface, stats-card">
+											<children>
+												<HBox alignment="CENTER_LEFT" minHeight="32.0" spacing="10.0">
+													<children>
+														<VBox minWidth="0.0" spacing="2.0" HBox.hgrow="ALWAYS">
+															<children>
+																<Label minWidth="0.0" styleClass="stats-card-title"
+                                                                       text="%stats.daily.title"
+                                                                       textOverrun="ELLIPSIS" />
+																<Label fx:id="dailySubtitleLabel" minWidth="0.0"
+                                                                       styleClass="field-hint" text=""
+                                                                       textOverrun="ELLIPSIS" />
+															</children>
+														</VBox>
+														<HBox alignment="CENTER_RIGHT" spacing="8.0">
+															<children>
+																<HBox alignment="CENTER_LEFT" spacing="2.0"
+                                                                      styleClass="mode-switch, stats-switch">
+																	<children>
+																		<ToggleButton fx:id="dailyRatingsModeButton"
+                                                                                      focusTraversable="false"
+                                                                                      mnemonicParsing="false"
+                                                                                      selected="true"
+                                                                                      styleClass="mode-tab"
+                                                                                      text="%stats.daily.mode.ratings"
+                                                                                      toggleGroup="$dailyModeGroup" />
+																		<ToggleButton fx:id="dailyTimeModeButton"
+                                                                                      focusTraversable="false"
+                                                                                      mnemonicParsing="false"
+                                                                                      styleClass="mode-tab"
+                                                                                      text="%stats.daily.mode.time"
+                                                                                      toggleGroup="$dailyModeGroup" />
+																	</children>
+																</HBox>
+																<HBox alignment="CENTER_LEFT" spacing="2.0"
+                                                                      styleClass="mode-switch, stats-switch">
+																	<children>
+																		<ToggleButton fx:id="daily7dButton"
+                                                                                      focusTraversable="false"
+                                                                                      mnemonicParsing="false"
+                                                                                      styleClass="mode-tab"
+                                                                                      text="%stats.daily.range.7d"
+                                                                                      toggleGroup="$dailyRangeGroup" />
+																		<ToggleButton fx:id="daily14dButton"
+                                                                                      focusTraversable="false"
+                                                                                      mnemonicParsing="false"
+                                                                                      selected="true"
+                                                                                      styleClass="mode-tab"
+                                                                                      text="%stats.daily.range.14d"
+                                                                                      toggleGroup="$dailyRangeGroup" />
+																		<ToggleButton fx:id="daily30dButton"
+                                                                                      focusTraversable="false"
+                                                                                      mnemonicParsing="false"
+                                                                                      styleClass="mode-tab"
+                                                                                      text="%stats.daily.range.30d"
+                                                                                      toggleGroup="$dailyRangeGroup" />
+																	</children>
+																</HBox>
+															</children>
+														</HBox>
+													</children>
+												</HBox>
+
+												<VBox minWidth="0.0" spacing="4.0">
+													<children>
+														<HBox maxHeight="152.0" minHeight="152.0" minWidth="0.0"
+                                                              prefHeight="152.0" spacing="8.0">
+															<children>
+																<VBox alignment="TOP_RIGHT" maxWidth="46.0"
+                                                                      minWidth="46.0" prefWidth="46.0">
+																	<children>
+																		<Label fx:id="dailyYMaxLabel"
+                                                                               styleClass="stats-bar-axis-label"
+                                                                               text="" />
+																		<Region VBox.vgrow="ALWAYS" />
+																		<Label fx:id="dailyYMidLabel"
+                                                                               styleClass="stats-bar-axis-label"
+                                                                               text="" />
+																		<Region VBox.vgrow="ALWAYS" />
+																		<Label fx:id="dailyYZeroLabel"
+                                                                               styleClass="stats-bar-axis-label"
+                                                                               text="0" />
+																	</children>
+																</VBox>
+																<StackPane minHeight="0.0" minWidth="0.0"
+                                                                           HBox.hgrow="ALWAYS">
+																	<children>
+																		<VBox mouseTransparent="true">
+																			<children>
+																				<Region styleClass="stats-bar-gridline" />
+																				<Region VBox.vgrow="ALWAYS" />
+																				<Region styleClass="stats-bar-gridline" />
+																				<Region VBox.vgrow="ALWAYS" />
+																				<Region styleClass="stats-bar-gridline" />
+																			</children>
+																		</VBox>
+																		<HBox fx:id="dailyBarsBox"
+                                                                              alignment="BOTTOM_CENTER" minWidth="0.0"
+                                                                              spacing="6.0" />
+																		<Label fx:id="dailyEmptyLabel" managed="false"
+                                                                               styleClass="stats-bar-empty-label"
+                                                                               text="" visible="false" />
+																	</children>
+																</StackPane>
+															</children>
+														</HBox>
+
+														<HBox minWidth="0.0" spacing="8.0">
+															<children>
+																<Region maxWidth="46.0" minWidth="46.0"
+                                                                        prefWidth="46.0" />
+																<HBox fx:id="dailyXAxisBox" alignment="CENTER"
+                                                                      minWidth="0.0" spacing="6.0"
+                                                                      HBox.hgrow="ALWAYS" />
+															</children>
+														</HBox>
+													</children>
+												</VBox>
+
+												<StackPane alignment="CENTER_LEFT" minHeight="22.0" prefHeight="22.0">
+													<children>
+														<HBox fx:id="dailyRatingsLegendBox" alignment="CENTER_LEFT"
+                                                              spacing="14.0">
+															<children>
+																<HBox alignment="CENTER_LEFT" spacing="6.0">
+																	<children>
+																		<Region styleClass="stats-legend-dot, stats-bar-segment-again" />
+																		<Label styleClass="stats-legend-label"
+                                                                               text="%study.rating.again" />
+																	</children>
+																</HBox>
+																<HBox alignment="CENTER_LEFT" spacing="6.0">
+																	<children>
+																		<Region styleClass="stats-legend-dot, stats-bar-segment-hard" />
+																		<Label styleClass="stats-legend-label"
+                                                                               text="%study.rating.hard" />
+																	</children>
+																</HBox>
+																<HBox alignment="CENTER_LEFT" spacing="6.0">
+																	<children>
+																		<Region styleClass="stats-legend-dot, stats-bar-segment-good" />
+																		<Label styleClass="stats-legend-label"
+                                                                               text="%study.rating.good" />
+																	</children>
+																</HBox>
+																<HBox alignment="CENTER_LEFT" spacing="6.0">
+																	<children>
+																		<Region styleClass="stats-legend-dot, stats-bar-segment-easy" />
+																		<Label styleClass="stats-legend-label"
+                                                                               text="%study.rating.easy" />
+																	</children>
+																</HBox>
+															</children>
+														</HBox>
+														<Label fx:id="dailyTimeSummaryLabel" managed="false"
+                                                               styleClass="stats-card-footer" text=""
+                                                               visible="false" />
+													</children>
+												</StackPane>
+											</children>
+										</VBox>
+
+										<!-- Band 4: Lifetime rating distribution | Collection donut -->
+										<GridPane hgap="14.0" maxWidth="Infinity" minWidth="0.0">
+											<columnConstraints>
+												<ColumnConstraints hgrow="ALWAYS" minWidth="0.0" percentWidth="50.0" />
+												<ColumnConstraints hgrow="ALWAYS" minWidth="0.0" percentWidth="50.0" />
+											</columnConstraints>
+											<rowConstraints>
+												<RowConstraints vgrow="ALWAYS" />
+											</rowConstraints>
+											<children>
+												<!-- Left: Lifetime rating distribution -->
+												<VBox maxHeight="Infinity" maxWidth="Infinity" minWidth="0.0"
+                                                      spacing="12.0" styleClass="card-surface, stats-card"
+                                                      GridPane.columnIndex="0">
+													<children>
+														<VBox minWidth="0.0" spacing="2.0">
+															<children>
+																<Label minWidth="0.0" styleClass="stats-card-title"
+                                                                       text="%stats.ratings.title"
+                                                                       textOverrun="ELLIPSIS" />
+																<Label minWidth="0.0" styleClass="field-hint"
+                                                                       text="%stats.ratings.subtitle"
+                                                                       textOverrun="ELLIPSIS" />
+															</children>
+														</VBox>
+
+														<VBox alignment="CENTER" minWidth="0.0" spacing="12.0"
+                                                              VBox.vgrow="ALWAYS">
+															<children>
+																<VBox minWidth="0.0" spacing="4.0">
+																	<children>
+																		<HBox alignment="CENTER_LEFT" spacing="8.0">
+																			<children>
+																				<Label styleClass="stats-rating-name"
+                                                                                       text="%study.rating.again" />
+																				<Region HBox.hgrow="ALWAYS" />
+																				<Label fx:id="againValueLabel"
+                                                                                       minWidth="-Infinity"
+                                                                                       styleClass="stats-rating-value"
+                                                                                       text="" />
+																			</children>
+																		</HBox>
+																		<ProgressBar fx:id="againProgressBar"
+                                                                                     maxWidth="Infinity"
+                                                                                     progress="0.0"
+                                                                                     styleClass="stats-rating-bar, stats-rating-bar-again" />
+																	</children>
+																</VBox>
+																<VBox minWidth="0.0" spacing="4.0">
+																	<children>
+																		<HBox alignment="CENTER_LEFT" spacing="8.0">
+																			<children>
+																				<Label styleClass="stats-rating-name"
+                                                                                       text="%study.rating.hard" />
+																				<Region HBox.hgrow="ALWAYS" />
+																				<Label fx:id="hardValueLabel"
+                                                                                       minWidth="-Infinity"
+                                                                                       styleClass="stats-rating-value"
+                                                                                       text="" />
+																			</children>
+																		</HBox>
+																		<ProgressBar fx:id="hardProgressBar"
+                                                                                     maxWidth="Infinity"
+                                                                                     progress="0.0"
+                                                                                     styleClass="stats-rating-bar, stats-rating-bar-hard" />
+																	</children>
+																</VBox>
+																<VBox minWidth="0.0" spacing="4.0">
+																	<children>
+																		<HBox alignment="CENTER_LEFT" spacing="8.0">
+																			<children>
+																				<Label styleClass="stats-rating-name"
+                                                                                       text="%study.rating.good" />
+																				<Region HBox.hgrow="ALWAYS" />
+																				<Label fx:id="goodValueLabel"
+                                                                                       minWidth="-Infinity"
+                                                                                       styleClass="stats-rating-value"
+                                                                                       text="" />
+																			</children>
+																		</HBox>
+																		<ProgressBar fx:id="goodProgressBar"
+                                                                                     maxWidth="Infinity"
+                                                                                     progress="0.0"
+                                                                                     styleClass="stats-rating-bar, stats-rating-bar-good" />
+																	</children>
+																</VBox>
+																<VBox minWidth="0.0" spacing="4.0">
+																	<children>
+																		<HBox alignment="CENTER_LEFT" spacing="8.0">
+																			<children>
+																				<Label styleClass="stats-rating-name"
+                                                                                       text="%study.rating.easy" />
+																				<Region HBox.hgrow="ALWAYS" />
+																				<Label fx:id="easyValueLabel"
+                                                                                       minWidth="-Infinity"
+                                                                                       styleClass="stats-rating-value"
+                                                                                       text="" />
+																			</children>
+																		</HBox>
+																		<ProgressBar fx:id="easyProgressBar"
+                                                                                     maxWidth="Infinity"
+                                                                                     progress="0.0"
+                                                                                     styleClass="stats-rating-bar, stats-rating-bar-easy" />
+																	</children>
+																</VBox>
+															</children>
+														</VBox>
+
+														<Label fx:id="ratingsFooterLabel" minWidth="0.0"
+                                                               styleClass="stats-card-footer" text=""
+                                                               textOverrun="ELLIPSIS" />
+													</children>
+												</VBox>
+
+												<!-- Right: Collection status donut -->
+												<VBox maxHeight="Infinity" maxWidth="Infinity" minWidth="0.0"
+                                                      spacing="12.0" styleClass="card-surface, stats-card"
+                                                      GridPane.columnIndex="1">
+													<children>
+														<VBox minWidth="0.0" spacing="2.0">
+															<children>
+																<Label minWidth="0.0" styleClass="stats-card-title"
+                                                                       text="%stats.collection.title"
+                                                                       textOverrun="ELLIPSIS" />
+																<Label minWidth="0.0" styleClass="field-hint"
+                                                                       text="%stats.collection.subtitle"
+                                                                       textOverrun="ELLIPSIS" />
+															</children>
+														</VBox>
+
+														<HBox alignment="CENTER" minWidth="0.0" VBox.vgrow="ALWAYS">
+															<children>
+																<HBox alignment="CENTER_LEFT" maxWidth="460.0"
+                                                                      minWidth="0.0" spacing="20.0"
+                                                                      HBox.hgrow="ALWAYS">
+																	<children>
+																		<StackPane maxHeight="140.0" maxWidth="140.0"
+                                                                                   minHeight="140.0" minWidth="140.0"
+                                                                                   prefHeight="140.0" prefWidth="140.0">
+																			<children>
+																				<Circle fx:id="collectionEmptyRing"
+                                                                                        managed="false" radius="54.0"
+                                                                                        styleClass="stats-donut-empty-ring"
+                                                                                        visible="false" />
+																				<PieChart fx:id="collectionPieChart"
+                                                                                          animated="false"
+                                                                                          labelsVisible="false"
+                                                                                          legendVisible="false"
+                                                                                          maxHeight="140.0" maxWidth="140.0"
+                                                                                          minHeight="140.0" minWidth="140.0"
+                                                                                          prefHeight="140.0" prefWidth="140.0"
+                                                                                          styleClass="stats-donut-chart" />
+																				<Circle mouseTransparent="true" radius="40.0"
+                                                                                        styleClass="stats-donut-hole" />
+																				<VBox alignment="CENTER"
+                                                                                      mouseTransparent="true">
+																					<children>
+																						<Label fx:id="collectionTotalValueLabel"
+                                                                                               styleClass="stats-donut-total-value"
+                                                                                               text="0" />
+																						<Label fx:id="collectionTotalCaptionLabel"
+                                                                                               styleClass="stats-donut-total-label"
+                                                                                               text="" />
+																					</children>
+																				</VBox>
+																			</children>
+																		</StackPane>
+
+																		<VBox alignment="CENTER_LEFT" minWidth="0.0"
+                                                                              spacing="8.0" HBox.hgrow="ALWAYS">
+																			<children>
+																				<HBox fx:id="collectionNewRow"
+                                                                                      alignment="CENTER_LEFT" minWidth="0.0"
+                                                                                      spacing="8.0"
+                                                                                      styleClass="stats-collection-row">
+																					<children>
+																						<Region styleClass="stats-legend-dot, stats-collection-dot-new" />
+																						<Label minWidth="0.0"
+                                                                                               styleClass="stats-legend-label"
+                                                                                               text="%stats.collection.new_active"
+                                                                                               textOverrun="ELLIPSIS" />
+																						<Region HBox.hgrow="ALWAYS" />
+																						<Label fx:id="collectionNewValueLabel"
+                                                                                               minWidth="-Infinity"
+                                                                                               styleClass="stats-rating-value"
+                                                                                               text="" />
+																					</children>
+																				</HBox>
+																				<HBox fx:id="collectionStudiedRow"
+                                                                                      alignment="CENTER_LEFT" minWidth="0.0"
+                                                                                      spacing="8.0"
+                                                                                      styleClass="stats-collection-row">
+																					<children>
+																						<Region styleClass="stats-legend-dot, stats-collection-dot-studied" />
+																						<Label minWidth="0.0"
+                                                                                               styleClass="stats-legend-label"
+                                                                                               text="%stats.collection.studied_active"
+                                                                                               textOverrun="ELLIPSIS" />
+																						<Region HBox.hgrow="ALWAYS" />
+																						<Label fx:id="collectionStudiedValueLabel"
+                                                                                               minWidth="-Infinity"
+                                                                                               styleClass="stats-rating-value"
+                                                                                               text="" />
+																					</children>
+																				</HBox>
+																				<HBox fx:id="collectionSuspendedRow"
+                                                                                      alignment="CENTER_LEFT" minWidth="0.0"
+                                                                                      spacing="8.0"
+                                                                                      styleClass="stats-collection-row">
+																					<children>
+																						<Region styleClass="stats-legend-dot, stats-collection-dot-suspended" />
+																						<Label minWidth="0.0"
+                                                                                               styleClass="stats-legend-label"
+                                                                                               text="%stats.collection.suspended"
+                                                                                               textOverrun="ELLIPSIS" />
+																						<Region HBox.hgrow="ALWAYS" />
+																						<Label fx:id="collectionSuspendedValueLabel"
+                                                                                               minWidth="-Infinity"
+                                                                                               styleClass="stats-rating-value"
+                                                                                               text="" />
+																					</children>
+																				</HBox>
+																				<HBox fx:id="collectionBuriedRow"
+                                                                                      alignment="CENTER_LEFT" minWidth="0.0"
+                                                                                      spacing="8.0"
+                                                                                      styleClass="stats-collection-row">
+																					<children>
+																						<Region styleClass="stats-legend-dot, stats-collection-dot-buried" />
+																						<Label minWidth="0.0"
+                                                                                               styleClass="stats-legend-label"
+                                                                                               text="%stats.collection.buried"
+                                                                                               textOverrun="ELLIPSIS" />
+																						<Region HBox.hgrow="ALWAYS" />
+																						<Label fx:id="collectionBuriedValueLabel"
+                                                                                               minWidth="-Infinity"
+                                                                                               styleClass="stats-rating-value"
+                                                                                               text="" />
+																					</children>
+																				</HBox>
+																			</children>
+																		</VBox>
+																	</children>
+																</HBox>
+															</children>
+														</HBox>
+
+														<Label fx:id="collectionFooterLabel" minWidth="0.0"
+                                                               styleClass="stats-card-footer" text=""
+                                                               textOverrun="ELLIPSIS" />
+													</children>
+												</VBox>
+											</children>
+										</GridPane>
+									</children>
+								</VBox>
+							</content>
+						</ScrollPane>
+
+						<!-- Right independent milestones rail -->
+						<VBox fx:id="milestonesPanel" maxWidth="396.0" minHeight="0.0" minWidth="264.0"
+                              prefWidth="316.0" spacing="10.0"
+                              styleClass="card-surface, stats-milestones-panel">
+							<children>
+								<HBox alignment="CENTER_LEFT" minHeight="24.0" prefHeight="24.0" spacing="8.0">
+									<padding>
+										<Insets right="6.0" />
+									</padding>
+									<children>
+										<Label minWidth="0.0" styleClass="stats-card-title"
+                                               text="%stats.milestones.title" textOverrun="ELLIPSIS"
+                                               HBox.hgrow="ALWAYS" />
+										<Label fx:id="milestonesSummaryLabel" minWidth="-Infinity"
+                                               styleClass="status-pill, status-pill-idle" text="" />
+									</children>
+								</HBox>
+
+								<ScrollPane fx:id="milestonesScrollPane" fitToWidth="true" hbarPolicy="NEVER"
+                                            minHeight="0.0" minWidth="0.0" styleClass="stats-rail-scroll"
+                                            VBox.vgrow="ALWAYS">
+									<content>
+										<VBox fx:id="milestonesContent" minWidth="0.0" spacing="10.0">
+											<padding>
+												<Insets bottom="4.0" left="0.0" right="10.0" top="0.0" />
+											</padding>
+											<children>
+												<VBox minWidth="0.0" spacing="6.0">
+													<children>
+														<HBox alignment="CENTER_LEFT" spacing="8.0">
+															<children>
+																<Label minWidth="0.0"
+                                                                       styleClass="stats-milestone-group-title"
+                                                                       text="%main.gamification.milestone_volume.title"
+                                                                       textOverrun="ELLIPSIS" HBox.hgrow="ALWAYS" />
+																<Label fx:id="volumeTrackMetaLabel"
+                                                                       minWidth="-Infinity" styleClass="field-hint"
+                                                                       text="" />
+															</children>
+														</HBox>
+														<VBox fx:id="volumeMilestonesBox" minWidth="0.0"
+                                                              spacing="6.0" />
+													</children>
+												</VBox>
+
+												<Separator styleClass="accent-divider" />
+
+												<VBox minWidth="0.0" spacing="6.0">
+													<children>
+														<HBox alignment="CENTER_LEFT" spacing="8.0">
+															<children>
+																<Label minWidth="0.0"
+                                                                       styleClass="stats-milestone-group-title"
+                                                                       text="%main.gamification.milestone_streak.title"
+                                                                       textOverrun="ELLIPSIS" HBox.hgrow="ALWAYS" />
+																<Label fx:id="streakTrackMetaLabel"
+                                                                       minWidth="-Infinity" styleClass="field-hint"
+                                                                       text="" />
+															</children>
+														</HBox>
+														<VBox fx:id="streakMilestonesBox" minWidth="0.0"
+                                                              spacing="6.0" />
+													</children>
+												</VBox>
+											</children>
+										</VBox>
+									</content>
+								</ScrollPane>
+							</children>
+						</VBox>
+					</children>
+				</HBox>
+			</children>
+		</HBox>
+	</center>
+</BorderPane>

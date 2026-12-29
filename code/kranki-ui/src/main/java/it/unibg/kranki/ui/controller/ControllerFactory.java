@@ -56,7 +56,6 @@ public class ControllerFactory implements Callback<Class<?>, Object> {
                 () -> new StudySessionController(studyService, workspaceService, navigator));
         map.put(StatsController.class, () -> new StatsController(studyService, workspaceService, navigator));
         map.put(SettingsController.class, () -> new SettingsController(workspaceService, navigator, i18nManager));
-        map.put(ConflictDialogController.class, () -> new ConflictDialogController(syncService, navigator));
         this.factories = Map.copyOf(map);
     }
 

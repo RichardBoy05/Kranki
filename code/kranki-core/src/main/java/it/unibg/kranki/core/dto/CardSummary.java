@@ -9,7 +9,9 @@ import it.unibg.kranki.core.types.CardType;
  * Immutable summary projection of a flashcard exposed to UI views for editing
  * and browsing.
  *
- * <p>Requirements: REQ-07, REQ-08, REQ-11, REQ-17.</p>
+ * <p>
+ * Requirements: REQ-07, REQ-08, REQ-11, REQ-17.
+ * </p>
  *
  * @param id     unique flashcard identifier
  * @param deckId identifier of the owning deck

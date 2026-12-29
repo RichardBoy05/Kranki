@@ -3,6 +3,7 @@ package it.unibg.kranki.core.service;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -74,7 +75,8 @@ public class StudyService {
      * @param appSession      shared session holding the active workspace and study
      *                        statistics
      * @param notifier        shared workspace event broadcaster
-     * @param localRepository port for persisting reviewed decks
+     * @param localRepository port for persisting reviewed decks and monthly
+     *                        statistics partitions
      * @param clock           time source for logical dates and study timing
      */
     public StudyService(AppSession appSession, WorkspaceNotifier notifier, LocalRepository localRepository,
@@ -234,7 +236,8 @@ public class StudyService {
      *
      * @param rating subjective review rating selected by the user
      * @throws ValidationException   if the active card or deck is no longer valid
-     * @throws StorageException      if persisting updated deck progress fails
+     * @throws StorageException      if persisting updated deck progress or
+     *                               statistics fails
      * @throws IllegalStateException if no active card is currently queued or the
      *                               answer side has not been revealed yet
      */
@@ -255,6 +258,9 @@ public class StudyService {
 
             LocalDate statsDate = ctx.session().getLogicalToday();
             boolean streakQualified = ctx.workspace().countActiveDueCards(statsDate) == 0;
+            Map<LocalDate, DailyStats> nextPartition = studyStats.previewReviewPartition(statsDate, rating,
+                    outcome.elapsedMillis(), streakQualified);
+            localRepository.saveStatsPartition(YearMonth.from(statsDate), nextPartition);
             studyStats.recordReview(statsDate, rating, outcome.elapsedMillis(), streakQualified);
         }
         LOG.info("Rated card {} as {} in {} ms (session reviewed={})", outcome.cardId(), rating,
@@ -517,15 +523,24 @@ public class StudyService {
     }
 
     /**
-     * Re-evaluates today's streak qualification flag in {@link StudyStats} after an
-     * action alters active due cards.
+     * Re-evaluates and persists the streak qualification flag for
+     * {@code logicalDate} in {@link StudyStats} after an action alters active due
+     * cards, writing to local storage before mutating in-memory state.
      *
      * @param workspace   active workspace
      * @param studyStats  active study statistics
      * @param logicalDate logical date to reconcile
+     * @throws StorageException if persisting the updated monthly partition fails
      */
-    private static void reconcileTodayStreak(Workspace workspace, StudyStats studyStats, LocalDate logicalDate) {
+    private void reconcileTodayStreak(Workspace workspace, StudyStats studyStats, LocalDate logicalDate)
+            throws StorageException {
         boolean streakQualified = workspace.countActiveDueCards(logicalDate) == 0;
+        Optional<Map<LocalDate, DailyStats>> nextPartition = studyStats.previewStreakQualificationPartition(logicalDate,
+                streakQualified);
+        if (nextPartition.isEmpty()) {
+            return;
+        }
+        localRepository.saveStatsPartition(YearMonth.from(logicalDate), nextPartition.get());
         studyStats.updateStreakQualification(logicalDate, streakQualified);
     }
 
@@ -556,7 +571,7 @@ public class StudyService {
      */
     private ActiveContext requireActiveContext() throws ValidationException {
         Workspace workspace = appSession.requireWorkspace();
-        if (activeSession == null || !Objects.equals(activeSessionWorkspace, workspace)) {
+        if (activeSession == null || !appSession.isActiveWorkspace(activeSessionWorkspace)) {
             clearActiveSession(false);
             throw new IllegalStateException("No active study session");
         }

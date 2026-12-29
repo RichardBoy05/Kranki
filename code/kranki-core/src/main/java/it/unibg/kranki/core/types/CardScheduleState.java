@@ -11,7 +11,9 @@ package it.unibg.kranki.core.types;
  * and cards scheduled strictly after today ({@link #SCHEDULED}).
  * </p>
  *
- * <p>Requirements: REQ-08.</p>
+ * <p>
+ * Requirements: REQ-08.
+ * </p>
  */
 public enum CardScheduleState {
 

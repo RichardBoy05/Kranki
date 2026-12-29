@@ -61,7 +61,7 @@ public class KrankiApp extends Application {
         WorkspaceNotifier workspaceNotifier = new WorkspaceNotifier();
 
         AuthService authService = new AuthService(appSession, authGateway, localRepository);
-        WorkspaceService workspaceService = new WorkspaceService(workspaceNotifier);
+        WorkspaceService workspaceService = new WorkspaceService(appSession, workspaceNotifier, localRepository);
         DeckService deckService = new DeckService(appSession, workspaceNotifier, localRepository, deckExchangePort,
                 clock);
         StudyService studyService = new StudyService(appSession, workspaceNotifier, localRepository, clock);
