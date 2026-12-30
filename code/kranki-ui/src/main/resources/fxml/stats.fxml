@@ -18,7 +18,6 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.shape.Circle?>
 <?import javafx.scene.shape.SVGPath?>
-
 <BorderPane fx:id="root" prefHeight="640.0" prefWidth="1120.0" styleClass="app-root"
 	xmlns="http://javafx.com/javafx"
 	xmlns:fx="http://javafx.com/fxml/1"
@@ -28,7 +27,6 @@
 		<ToggleGroup fx:id="dailyModeGroup" />
 		<ToggleGroup fx:id="dailyRangeGroup" />
 	</fx:define>
-
 	<top>
 		<HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="header-bar, stats-header">
 			<padding>
@@ -45,7 +43,7 @@
 				<Separator orientation="VERTICAL" styleClass="header-separator" />
 				<Label minWidth="0.0" styleClass="header-brand" text="%stats.header.title"
                        textOverrun="ELLIPSIS" />
-                       <Region HBox.hgrow="ALWAYS" />
+				<Region HBox.hgrow="ALWAYS" />
 				<ToggleButton fx:id="milestonesToggleButton" focusTraversable="false"
                               mnemonicParsing="false" selected="true"
                               styleClass="nav-btn, stats-toggle-btn"
@@ -58,7 +56,6 @@
 			</children>
 		</HBox>
 	</top>
-
 	<center>
 		<HBox alignment="TOP_CENTER" minHeight="0.0" minWidth="0.0">
 			<padding>
@@ -148,9 +145,7 @@
 												</VBox>
 											</children>
 										</GridPane>
-
 										<Separator styleClass="accent-divider" />
-
 										<!-- Band 2: Activity calendar heatmap -->
 										<VBox minWidth="0.0" spacing="12.0" styleClass="card-surface, stats-card">
 											<children>
@@ -192,7 +187,6 @@
 														</HBox>
 													</children>
 												</HBox>
-
 												<StackPane maxHeight="186.0" minHeight="186.0" minWidth="0.0"
                                                            prefHeight="186.0" styleClass="stats-heatmap-frame">
 													<children>
@@ -216,7 +210,6 @@
 														</ScrollPane>
 													</children>
 												</StackPane>
-
 												<HBox alignment="CENTER_LEFT" minHeight="18.0" spacing="10.0">
 													<children>
 														<HBox alignment="CENTER_LEFT" spacing="6.0">
@@ -259,7 +252,6 @@
 												</HBox>
 											</children>
 										</VBox>
-
 										<!-- Band 3: Daily bar chart (Ratings stacked / Active time) -->
 										<VBox minWidth="0.0" spacing="12.0" styleClass="card-surface, stats-card">
 											<children>
@@ -323,7 +315,6 @@
 														</HBox>
 													</children>
 												</HBox>
-
 												<VBox minWidth="0.0" spacing="4.0">
 													<children>
 														<HBox maxHeight="152.0" minHeight="152.0" minWidth="0.0"
@@ -367,7 +358,6 @@
 																</StackPane>
 															</children>
 														</HBox>
-
 														<HBox minWidth="0.0" spacing="8.0">
 															<children>
 																<Region maxWidth="46.0" minWidth="46.0"
@@ -379,7 +369,6 @@
 														</HBox>
 													</children>
 												</VBox>
-
 												<StackPane alignment="CENTER_LEFT" minHeight="22.0" prefHeight="22.0">
 													<children>
 														<HBox fx:id="dailyRatingsLegendBox" alignment="CENTER_LEFT"
@@ -422,7 +411,6 @@
 												</StackPane>
 											</children>
 										</VBox>
-
 										<!-- Band 4: Lifetime rating distribution | Collection donut -->
 										<GridPane hgap="14.0" maxWidth="Infinity" minWidth="0.0">
 											<columnConstraints>
@@ -448,7 +436,6 @@
                                                                        textOverrun="ELLIPSIS" />
 															</children>
 														</VBox>
-
 														<VBox alignment="CENTER" minWidth="0.0" spacing="12.0"
                                                               VBox.vgrow="ALWAYS">
 															<children>
@@ -530,13 +517,11 @@
 																</VBox>
 															</children>
 														</VBox>
-
 														<Label fx:id="ratingsFooterLabel" minWidth="0.0"
                                                                styleClass="stats-card-footer" text=""
                                                                textOverrun="ELLIPSIS" />
 													</children>
 												</VBox>
-
 												<!-- Right: Collection status donut -->
 												<VBox maxHeight="Infinity" maxWidth="Infinity" minWidth="0.0"
                                                       spacing="12.0" styleClass="card-surface, stats-card"
@@ -552,7 +537,6 @@
                                                                        textOverrun="ELLIPSIS" />
 															</children>
 														</VBox>
-
 														<HBox alignment="CENTER" minWidth="0.0" VBox.vgrow="ALWAYS">
 															<children>
 																<HBox alignment="CENTER_LEFT" maxWidth="460.0"
@@ -590,7 +574,6 @@
 																				</VBox>
 																			</children>
 																		</StackPane>
-
 																		<VBox alignment="CENTER_LEFT" minWidth="0.0"
                                                                               spacing="8.0" HBox.hgrow="ALWAYS">
 																			<children>
@@ -668,7 +651,6 @@
 																</HBox>
 															</children>
 														</HBox>
-
 														<Label fx:id="collectionFooterLabel" minWidth="0.0"
                                                                styleClass="stats-card-footer" text=""
                                                                textOverrun="ELLIPSIS" />
@@ -680,7 +662,6 @@
 								</VBox>
 							</content>
 						</ScrollPane>
-
 						<!-- Right independent milestones rail -->
 						<VBox fx:id="milestonesPanel" maxWidth="396.0" minHeight="0.0" minWidth="264.0"
                               prefWidth="316.0" spacing="10.0"
@@ -698,7 +679,6 @@
                                                styleClass="status-pill, status-pill-idle" text="" />
 									</children>
 								</HBox>
-
 								<ScrollPane fx:id="milestonesScrollPane" fitToWidth="true" hbarPolicy="NEVER"
                                             minHeight="0.0" minWidth="0.0" styleClass="stats-rail-scroll"
                                             VBox.vgrow="ALWAYS">
@@ -725,9 +705,7 @@
                                                               spacing="6.0" />
 													</children>
 												</VBox>
-
 												<Separator styleClass="accent-divider" />
-
 												<VBox minWidth="0.0" spacing="6.0">
 													<children>
 														<HBox alignment="CENTER_LEFT" spacing="8.0">
