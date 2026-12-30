@@ -21,7 +21,9 @@ import it.unibg.kranki.core.types.ReviewRating;
 /**
  * Unit tests for {@link ExamModeScheduler}.
  *
- * <p>Requirements: REQ-14.</p>
+ * <p>
+ * Requirements: REQ-14.
+ * </p>
  */
 class ExamModeSchedulerTest {
 
@@ -38,7 +40,9 @@ class ExamModeSchedulerTest {
     /**
      * Verifies constructor validation on null delegate and null exam deadline.
      *
-     * <p>Requirements: REQ-14.</p>
+     * <p>
+     * Requirements: REQ-14.
+     * </p>
      */
     @Test
     @DisplayName("REQ-14: Constructor rejects null delegate and throws ValidationException on null deadline")
@@ -48,8 +52,7 @@ class ExamModeSchedulerTest {
         ValidationException exception = assertThrows(ValidationException.class,
                 () -> new ExamModeScheduler(baseScheduler, null));
 
-        assertAll(
-                () -> assertThrows(NullPointerException.class, () -> new ExamModeScheduler(null, futureDeadline)),
+        assertAll(() -> assertThrows(NullPointerException.class, () -> new ExamModeScheduler(null, futureDeadline)),
                 () -> assertEquals(ErrorCode.DECK_INVALID_EXAM_DEADLINE, exception.getErrorCode()));
     }
 
@@ -57,7 +60,9 @@ class ExamModeSchedulerTest {
      * Verifies harmonic compression on review intervals while keeping AGAIN at 0
      * days and positive reviews strictly before the exam deadline.
      *
-     * <p>Requirements: REQ-14.</p>
+     * <p>
+     * Requirements: REQ-14.
+     * </p>
      */
     @Test
     @DisplayName("REQ-14: Compresses positive intervals below exam eve while keeping AGAIN on same day")
@@ -72,16 +77,13 @@ class ExamModeSchedulerTest {
         ReviewProgress good = scheduler.schedule(current, ReviewRating.GOOD, LOGICAL_TODAY);
         ReviewProgress easy = scheduler.schedule(current, ReviewRating.EASY, LOGICAL_TODAY);
 
-        assertAll(
-                () -> assertEquals(0, again.getIntervalDays()),
+        assertAll(() -> assertEquals(0, again.getIntervalDays()),
                 () -> assertEquals(LOGICAL_TODAY, again.getDueDate().orElseThrow()),
-                () -> assertEquals(2.3, again.getEaseFactor(), DELTA),
-                () -> assertEquals(2, again.getLapses()),
+                () -> assertEquals(2.3, again.getEaseFactor(), DELTA), () -> assertEquals(2, again.getLapses()),
 
                 () -> assertEquals(5, hard.getIntervalDays()),
                 () -> assertEquals(LOGICAL_TODAY.plusDays(5), hard.getDueDate().orElseThrow()),
-                () -> assertEquals(3, hard.getRepetitions()),
-                () -> assertEquals(2.35, hard.getEaseFactor(), DELTA),
+                () -> assertEquals(3, hard.getRepetitions()), () -> assertEquals(2.35, hard.getEaseFactor(), DELTA),
 
                 () -> assertEquals(7, good.getIntervalDays()),
                 () -> assertEquals(LOGICAL_TODAY.plusDays(7), good.getDueDate().orElseThrow()),
@@ -95,7 +97,9 @@ class ExamModeSchedulerTest {
      * Verifies the tight deadline boundary (2 days until exam, 1 preparation day)
      * ensuring positive intervals advance by 1 day onto the exam eve.
      *
-     * <p>Requirements: REQ-14.</p>
+     * <p>
+     * Requirements: REQ-14.
+     * </p>
      */
     @Test
     @DisplayName("REQ-14: With one preparation day left, positive reviews clamp to exam eve without looping at 0")
@@ -111,8 +115,7 @@ class ExamModeSchedulerTest {
         ReviewProgress matureGood = scheduler.schedule(new ReviewProgress(5, 100, 2.5, LOGICAL_TODAY, 0),
                 ReviewRating.GOOD, LOGICAL_TODAY);
 
-        assertAll(
-                () -> assertEquals(0, initialAgain.getIntervalDays()),
+        assertAll(() -> assertEquals(0, initialAgain.getIntervalDays()),
                 () -> assertEquals(1, initialHard.getIntervalDays()),
                 () -> assertEquals(examEve, initialHard.getDueDate().orElseThrow()),
                 () -> assertEquals(1, initialGood.getIntervalDays()),
@@ -127,7 +130,9 @@ class ExamModeSchedulerTest {
      * Verifies that distant exam deadlines leave small initial intervals
      * practically uncompressed.
      *
-     * <p>Requirements: REQ-14.</p>
+     * <p>
+     * Requirements: REQ-14.
+     * </p>
      */
     @Test
     @DisplayName("REQ-14: Distant exam deadline preserves small initial interval")
@@ -144,16 +149,14 @@ class ExamModeSchedulerTest {
      * Verifies transparent delegation to the base strategy on exam eve, exam day,
      * and past deadlines so positive ratings never produce 0-day loops.
      *
-     * <p>Requirements: REQ-14.</p>
+     * <p>
+     * Requirements: REQ-14.
+     * </p>
      */
     @Test
     @DisplayName("REQ-14: Delegates transparently from exam eve onward (eve, exam day, past deadline)")
     void scheduleFromExamEveOnwardDelegatesWithoutCompression() throws ValidationException {
-        LocalDate[] nonCompressedDeadlines = {
-                LOGICAL_TODAY.plusDays(1),
-                LOGICAL_TODAY,
-                LOGICAL_TODAY.minusDays(4)
-        };
+        LocalDate[] nonCompressedDeadlines = { LOGICAL_TODAY.plusDays(1), LOGICAL_TODAY, LOGICAL_TODAY.minusDays(4) };
         ReviewProgress reviewCard = new ReviewProgress(2, 10, 2.5, LOGICAL_TODAY, 1);
 
         for (LocalDate deadline : nonCompressedDeadlines) {
@@ -179,7 +182,9 @@ class ExamModeSchedulerTest {
      * Verifies that compression delegates to the injected strategy and preserves
      * its repetitions, ease factor, and lapses deterministically.
      *
-     * <p>Requirements: REQ-14.</p>
+     * <p>
+     * Requirements: REQ-14.
+     * </p>
      */
     @Test
     @DisplayName("REQ-14: Delegates calculation to injected strategy and preserves non-interval fields")
@@ -191,13 +196,9 @@ class ExamModeSchedulerTest {
         ReviewProgress first = scheduler.schedule(input, ReviewRating.GOOD, LOGICAL_TODAY);
         ReviewProgress second = scheduler.schedule(input, ReviewRating.GOOD, LOGICAL_TODAY);
 
-        assertAll(
-                () -> assertNotSame(input, first),
-                () -> assertEquals(first, second),
-                () -> assertEquals(4, first.getRepetitions()),
-                () -> assertEquals(4, first.getIntervalDays()),
-                () -> assertEquals(2.75, first.getEaseFactor(), DELTA),
-                () -> assertEquals(2, first.getLapses()),
+        assertAll(() -> assertNotSame(input, first), () -> assertEquals(first, second),
+                () -> assertEquals(4, first.getRepetitions()), () -> assertEquals(4, first.getIntervalDays()),
+                () -> assertEquals(2.75, first.getEaseFactor(), DELTA), () -> assertEquals(2, first.getLapses()),
                 () -> assertEquals(LOGICAL_TODAY.plusDays(4), first.getDueDate().orElseThrow()));
     }
 
@@ -205,7 +206,9 @@ class ExamModeSchedulerTest {
      * Verifies that null arguments passed to schedule throw
      * {@link NullPointerException}.
      *
-     * <p>Requirements: REQ-14.</p>
+     * <p>
+     * Requirements: REQ-14.
+     * </p>
      */
     @Test
     @DisplayName("REQ-14: Null arguments in schedule throw NullPointerException")
@@ -216,8 +219,7 @@ class ExamModeSchedulerTest {
         assertAll(
                 () -> assertThrows(NullPointerException.class,
                         () -> scheduler.schedule(null, ReviewRating.GOOD, LOGICAL_TODAY)),
-                () -> assertThrows(NullPointerException.class,
-                        () -> scheduler.schedule(valid, null, LOGICAL_TODAY)),
+                () -> assertThrows(NullPointerException.class, () -> scheduler.schedule(valid, null, LOGICAL_TODAY)),
                 () -> assertThrows(NullPointerException.class,
                         () -> scheduler.schedule(valid, ReviewRating.GOOD, null)));
     }
