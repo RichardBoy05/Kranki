@@ -28,16 +28,19 @@ import it.unibg.kranki.core.exception.StorageException;
 import it.unibg.kranki.core.exception.SyncException;
 import it.unibg.kranki.core.exception.ValidationException;
 import it.unibg.kranki.core.observer.WorkspaceEvent;
+import it.unibg.kranki.core.observer.WorkspaceEventType;
 import it.unibg.kranki.core.observer.WorkspaceObserver;
 import it.unibg.kranki.core.service.AuthService;
 import it.unibg.kranki.core.service.DeckService;
 import it.unibg.kranki.core.service.StudyService;
 import it.unibg.kranki.core.service.SyncService;
 import it.unibg.kranki.core.service.WorkspaceService;
+import it.unibg.kranki.core.types.AppLanguage;
 import it.unibg.kranki.core.types.SyncStatus;
 import it.unibg.kranki.ui.helper.AnimationHelper;
 import it.unibg.kranki.ui.helper.DialogHelper;
 import it.unibg.kranki.ui.helper.FormatHelper;
+import it.unibg.kranki.ui.helper.I18nManager;
 import it.unibg.kranki.ui.helper.ShortcutRegistry;
 import it.unibg.kranki.ui.navigation.Navigator;
 import it.unibg.kranki.ui.navigation.Screen;
@@ -103,6 +106,7 @@ public class MainController implements WorkspaceObserver {
     private final StudyService studyService;
     private final SyncService syncService;
     private final Navigator navigator;
+    private final I18nManager i18nManager;
     private boolean workspaceBusy;
 
     @FXML
@@ -193,9 +197,6 @@ public class MainController implements WorkspaceObserver {
     private Label streakMilestoneNextLabel;
 
     @FXML
-    private Label todayStudyLabel;
-
-    @FXML
     private Label decksOverviewLabel;
 
     @FXML
@@ -229,13 +230,14 @@ public class MainController implements WorkspaceObserver {
     private Button aboutButton;
 
     MainController(AuthService authService, WorkspaceService workspaceService, DeckService deckService,
-            StudyService studyService, SyncService syncService, Navigator navigator) {
+            StudyService studyService, SyncService syncService, Navigator navigator, I18nManager i18nManager) {
         this.authService = Objects.requireNonNull(authService, "Auth service must not be null");
         this.workspaceService = Objects.requireNonNull(workspaceService, "Workspace service must not be null");
         this.deckService = Objects.requireNonNull(deckService, "Deck service must not be null");
         this.studyService = Objects.requireNonNull(studyService, "Study service must not be null");
         this.syncService = Objects.requireNonNull(syncService, "Sync service must not be null");
         this.navigator = Objects.requireNonNull(navigator, "Navigator must not be null");
+        this.i18nManager = Objects.requireNonNull(i18nManager, "I18n manager must not be null");
     }
 
     @FXML
@@ -254,7 +256,42 @@ public class MainController implements WorkspaceObserver {
     @Override
     public void onWorkspaceChanged(WorkspaceEvent event) {
         Objects.requireNonNull(event, "Workspace event must not be null");
-        Platform.runLater(this::refreshWorkspaceData);
+        Platform.runLater(() -> handleWorkspaceEvent(event));
+    }
+
+    /**
+     * Handles a workspace mutation event on the JavaFX Application Thread,
+     * reloading active views when global preferences changed the active language.
+     *
+     * @param event received workspace change event
+     */
+    private void handleWorkspaceEvent(WorkspaceEvent event) {
+        if (root.getScene() == null || !authService.isAuthenticated()) {
+            return;
+        }
+        if (event.type() == WorkspaceEventType.PREFERENCES_CHANGED && syncLanguageWithPreferences()) {
+            return;
+        }
+        refreshWorkspaceData();
+    }
+
+    /**
+     * Aligns {@link I18nManager} with the persisted workspace language and reloads
+     * active views when the language changed.
+     *
+     * @return {@code true} if the language changed and active views were reloaded,
+     *         {@code false} otherwise
+     */
+    private boolean syncLanguageWithPreferences() {
+        AppLanguage savedLanguage = workspaceService.getPreferences().language();
+        if (savedLanguage == i18nManager.getCurrentLanguage()) {
+            return false;
+        }
+        LOG.info("Language changed from {} to {}; reloading active view", i18nManager.getCurrentLanguage(),
+                savedLanguage);
+        i18nManager.setLanguage(savedLanguage);
+        navigator.reloadCurrentView();
+        return true;
     }
 
     /**

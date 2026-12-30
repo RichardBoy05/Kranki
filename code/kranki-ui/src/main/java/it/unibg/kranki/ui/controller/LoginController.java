@@ -12,9 +12,11 @@ import it.unibg.kranki.core.exception.ErrorCode;
 import it.unibg.kranki.core.exception.KrankiException;
 import it.unibg.kranki.core.exception.ValidationException;
 import it.unibg.kranki.core.service.AuthService;
+import it.unibg.kranki.core.service.WorkspaceService;
 import it.unibg.kranki.ui.helper.AnimationHelper;
 import it.unibg.kranki.ui.helper.DialogHelper;
 import it.unibg.kranki.ui.helper.ErrorMessageResolver;
+import it.unibg.kranki.ui.helper.I18nManager;
 import it.unibg.kranki.ui.navigation.Navigator;
 import it.unibg.kranki.ui.navigation.Screen;
 import javafx.application.Platform;
@@ -62,7 +64,9 @@ public class LoginController {
             + "C 10.01 6.9 9.11 6.01 8.01 6.01 L 7.89 6.01 Z";
 
     private final AuthService authService;
+    private final WorkspaceService workspaceService;
     private final Navigator navigator;
+    private final I18nManager i18nManager;
 
     private final PasswordTextField passwordField = new PasswordTextField("", PASSWORD_BULLET);
     private final PasswordTextField confirmPasswordField = new PasswordTextField("", PASSWORD_BULLET);
@@ -119,9 +123,12 @@ public class LoginController {
     @FXML
     private ResourceBundle resources;
 
-    LoginController(AuthService authService, Navigator navigator) {
+    LoginController(AuthService authService, WorkspaceService workspaceService, Navigator navigator,
+            I18nManager i18nManager) {
         this.authService = Objects.requireNonNull(authService, "Auth service must not be null");
+        this.workspaceService = Objects.requireNonNull(workspaceService, "Workspace service must not be null");
         this.navigator = Objects.requireNonNull(navigator, "Navigator must not be null");
+        this.i18nManager = Objects.requireNonNull(i18nManager, "I18n manager must not be null");
     }
 
     @FXML
@@ -272,6 +279,7 @@ public class LoginController {
         task.setOnSucceeded(_ -> {
             setLoading(false);
             if (Boolean.TRUE.equals(task.getValue())) {
+                i18nManager.setLanguage(workspaceService.getPreferences().language());
                 navigator.goTo(Screen.MAIN);
             }
         });
