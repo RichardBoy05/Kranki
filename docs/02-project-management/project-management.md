@@ -11,6 +11,7 @@
 | **1.2** | 30/11/2026 | Pullano Gabriele | Descrizione dell'obiettivo dello _Sprint 1_, ridefinizione dello scope di applicazione dell'approccio MDA. |
 | **1.3** | 17/12/2026 | Berardi Francesco | Descrizione dell'obiettivo dello _Sprint 2_. |
 | **1.4** | 24/12/2026 | Berardi Francesco | Descrizione dell'obiettivo dello _Sprint 3_. |
+| **1.5** | 29/12/2026 | Pullano Gabriele | Aggiunta dell'*Activity Diagram* per la formalizzazione della gestione di *Change Request* / *Issue* e compilazione della sezione `2.1.4`. |
 
 ## 2.1 Ciclo di vita del software
 
@@ -35,7 +36,9 @@ Durante la fase di *Elaboration*, il team adotta tecniche proprie del paradigma 
 * Diagramma delle classi coinvolte: [link immagine](https://github.com/RichardBoy05/Kranki/blob/main/docs/02-project-management/resources/mda_class_diagram.jpg), [link file](https://github.com/RichardBoy05/Kranki/blob/main/docs/02-project-management/resources/mda_class_diagram.mdj)
 
 ### 2.1.4 Formalizzazione della gestione delle *Change Request* / *Issue*
-TODO - si può fare un *activity diagram*
+Al fine di formalizzare una porzione del ciclo di vita del software, il processo di gestione di un *Issue* e della relativa *Pull Request* durante gli *Sprint* è stato modellato tramite un *Activity Diagram* articolato in tre partizioni (*Developer*, *GitHub* e *Reviewer*). Il diagramma mostra il ciclo iterativo di sviluppo e verifica locale, l'esecuzione parallela dei controlli automatici CI e della *Code Review* tra pari, nonché i percorsi di gestione di eventuali modifiche richieste, conflitti, scarto della *Pull Request* o integrazione finale su `main` con relative automazioni di chiusura.
+
+* *Activity Diagram* del workflow: [link immagine](https://github.com/RichardBoy05/Kranki/blob/main/docs/02-project-management/resources/activity-diagram.svg), [link file](https://github.com/RichardBoy05/Kranki/blob/main/docs/02-project-management/resources/activity-diagram.mdj)
 
 ## 2.2 Gestione della configurazione
 
