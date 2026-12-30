@@ -20,6 +20,10 @@ import it.unibg.kranki.core.port.LocalRepository;
  * restoration, and logout, enforcing input validation before delegating to
  * {@link AuthGateway} and loading the user's {@link Workspace} and
  * {@link StudyStats} into {@link AppSession}.
+ *
+ * <p>
+ * Requirements: REQ-01.
+ * </p>
  */
 public class AuthService {
 
@@ -91,6 +95,10 @@ public class AuthService {
      * the failure is logged and the auto-login session is cleared without blocking
      * startup.
      *
+     * <p>
+     * Requirements: REQ-01, REQ-02.
+     * </p>
+     *
      * @return an {@link Optional} with the authenticated user's email if restored,
      *         or {@link Optional#empty()} otherwise
      */
@@ -143,6 +151,10 @@ public class AuthService {
      * Loads the active user's workspace and study statistics from local storage and
      * opens {@link AppSession}, rolling back authentication state if storage
      * reading fails.
+     *
+     * <p>
+     * Requirements: REQ-01, REQ-02.
+     * </p>
      *
      * @param email authenticated user's normalized email
      * @throws AuthException wrapping the underlying {@link ErrorCode} if local data

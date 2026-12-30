@@ -50,6 +50,10 @@ import javafx.util.StringConverter;
 /**
  * Controller for creating and editing flashcards with Markdown/LaTeX formatting
  * tools, live offline preview, inline tag management, and validation.
+ *
+ * <p>
+ * Requirements: REQ-07, REQ-09, REQ-11, REQ-17, REQ-23.
+ * </p>
  */
 public class CardEditorController {
 
@@ -316,6 +320,11 @@ public class CardEditorController {
         wrapSelection("$$\n", "\n$$", "x", false);
     }
 
+    /**
+     * <p>
+     * Requirements: REQ-17.
+     * </p>
+     */
     @FXML
     private void handleAddTag() {
         String rawInput = tagInputField.getText();
@@ -400,6 +409,11 @@ public class CardEditorController {
     /**
      * Configures the typed card-type combo box with localized labels and back-field
      * requirement updates.
+     * 
+     * <p>
+     * Requirements: REQ-11.
+     * </p>
+     * 
      */
     private void setupCardTypeSelector() {
         cardTypeCombo.setConverter(new StringConverter<>() {
@@ -526,6 +540,11 @@ public class CardEditorController {
 
     /**
      * Registers scoped keyboard shortcuts on the modal root.
+     * 
+     * <p>
+     * Requirements: REQ-23.
+     * </p>
+     * 
      */
     private void setupShortcuts() {
         ShortcutRegistry.register(root,
@@ -678,6 +697,11 @@ public class CardEditorController {
     /**
      * Renders both card sides in the offline WebView preview, scrolling to the back
      * section when the back field was most recently active.
+     * 
+     * <p>
+     * Requirements: REQ-09.
+     * </p>
+     * 
      */
     private void renderPreview() {
         String badge = isReversedSelected() ? resources.getString("card_editor.preview.reversed_badge") : null;
@@ -691,6 +715,10 @@ public class CardEditorController {
      * Wraps the current selection of the active text area with the given prefix and
      * suffix, optionally keeping leading/trailing whitespace outside the delimiters
      * so CommonMark and inline LaTeX markers remain valid.
+     * 
+     * <p>
+     * Requirements: REQ-09.
+     * </p>
      *
      * @param prefix              opening delimiter
      * @param suffix              closing delimiter
@@ -777,6 +805,10 @@ public class CardEditorController {
     /**
      * Prepends either a fixed bullet prefix or incrementing item numbers to every
      * line intersecting the current selection or caret position.
+     * 
+     * <p>
+     * Requirements: REQ-09.
+     * </p>
      *
      * @param fixedPrefix fixed line prefix used when {@code numbered} is
      *                    {@code false}

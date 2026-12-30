@@ -30,6 +30,10 @@ public final class FormatHelper {
      * Formats an SM-2 review interval in days into a localized compact string
      * reusing the {@code study.interval.*} resource keys.
      *
+     * <p>
+     * Requirements: REQ-13.
+     * </p>
+     *
      * @param totalDays scheduled review interval in days
      * @param resources active resource bundle
      * @return localized interval text (e.g., {@code "In sessione"}, {@code "4 g"},
@@ -55,6 +59,10 @@ public final class FormatHelper {
      * Formats an active daily study duration using at most two units ({@code h m}
      * from one hour onward, {@code m s} below one hour), omitting zero trailing
      * sub-units.
+     *
+     * <p>
+     * Requirements: REQ-21.
+     * </p>
      *
      * @param millis total study duration in milliseconds
      * @return formatted duration string (e.g., {@code "45s"}, {@code "9m"},
@@ -82,6 +90,10 @@ public final class FormatHelper {
      * Formats the average study duration per card, showing one localized decimal
      * below one minute and delegating to {@link #formatStudyDuration(long)} from
      * one minute upward.
+     *
+     * <p>
+     * Requirements: REQ-21.
+     * </p>
      *
      * @param totalMillis   total active study time in milliseconds
      * @param reviewedCount positive count of reviewed flashcards

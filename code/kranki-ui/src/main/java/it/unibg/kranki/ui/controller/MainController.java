@@ -76,6 +76,11 @@ import javafx.util.Pair;
 /**
  * Controller for the main workspace view hosting top actions, gamification
  * summary, and the deck list.
+ *
+ * <p>
+ * Requirements: REQ-01, REQ-02, REQ-04, REQ-06, REQ-14, REQ-16, REQ-19, REQ-20,
+ * REQ-21, REQ-22, REQ-23.
+ * </p>
  */
 public class MainController implements WorkspaceObserver {
 
@@ -278,6 +283,10 @@ public class MainController implements WorkspaceObserver {
     /**
      * Aligns {@link I18nManager} with the persisted workspace language and reloads
      * active views when the language changed.
+     * 
+     * <p>
+     * Requirements: REQ-20.
+     * </p>
      *
      * @return {@code true} if the language changed and active views were reloaded,
      *         {@code false} otherwise
@@ -348,6 +357,11 @@ public class MainController implements WorkspaceObserver {
     /**
      * Registers workspace-scoped keyboard shortcuts guarded against concurrent
      * background network tasks.
+     * 
+     * <p>
+     * Requirements: REQ-23.
+     * </p>
+     * 
      */
     private void setupShortcuts() {
         ShortcutRegistry.register(root,
@@ -415,6 +429,10 @@ public class MainController implements WorkspaceObserver {
     /**
      * Updates the daily streak card and both milestone progression cards from
      * {@link StudyService}.
+     * 
+     * <p>
+     * Requirements: REQ-22.
+     * </p>
      *
      * @param remainingDueToday total due review cards left across active decks
      */
@@ -434,6 +452,10 @@ public class MainController implements WorkspaceObserver {
     /**
      * Formats today's studied flashcard count, active study duration, and average
      * active time per card for the main decks overview subtitle.
+     * 
+     * <p>
+     * Requirements: REQ-21.
+     * </p>
      *
      * @param dailyStudy today's study activity snapshot
      * @return formatted localized summary segment
@@ -629,6 +651,11 @@ public class MainController implements WorkspaceObserver {
     /**
      * Prompts for confirmation (warning when local changes are pending) and signs
      * out to the login view.
+     * 
+     * <p>
+     * Requirements: REQ-01.
+     * </p>
+     * 
      */
     private void handleLogout() {
         String messageKey = syncService.getSyncStatus() != SyncStatus.SYNCED ? "main.dialog.logout.pending_message"
@@ -643,6 +670,11 @@ public class MainController implements WorkspaceObserver {
     /**
      * Prompts for a new deck name and optional Exam Mode deadline, then delegates
      * deck creation to {@link DeckService}.
+     * 
+     * <p>
+     * Requirements: REQ-06, REQ-14.
+     * </p>
+     * 
      */
     private void handleCreateDeck() {
         Optional<Pair<String, LocalDate>> input = DialogHelper.promptNewDeck(root, resources,
@@ -661,6 +693,11 @@ public class MainController implements WorkspaceObserver {
     /**
      * Opens a file chooser and imports the selected deck archive via
      * {@link DeckService}.
+     * 
+     * <p>
+     * Requirements: REQ-04.
+     * </p>
+     * 
      */
     private void handleImportDeck() {
         Optional<Path> sourceFile = DialogHelper.chooseOpenFile(root, resources, "main.dialog.import.title",
@@ -678,6 +715,10 @@ public class MainController implements WorkspaceObserver {
     /**
      * Starts a study session for the selected deck and navigates to the study view.
      *
+     * <p>
+     * Requirements: REQ-16.
+     * </p>
+     *
      * @param deckId target deck identifier
      */
     private void handleStartStudy(String deckId) {
@@ -692,6 +733,10 @@ public class MainController implements WorkspaceObserver {
     /**
      * Prompts for a new deck name and renames the given deck via
      * {@link DeckService}.
+     * 
+     * <p>
+     * Requirements: REQ-06.
+     * </p>
      *
      * @param deck deck to rename
      */
@@ -711,6 +756,10 @@ public class MainController implements WorkspaceObserver {
     /**
      * Prompts for a save location and exports the given deck via
      * {@link DeckService}.
+     *
+     * <p>
+     * Requirements: REQ-04.
+     * </p>
      *
      * @param deck deck to export
      */
@@ -733,6 +782,10 @@ public class MainController implements WorkspaceObserver {
     /**
      * Archives an active deck or restores an archived deck via {@link DeckService}.
      *
+     * <p>
+     * Requirements: REQ-19.
+     * </p>
+     *
      * @param deck target deck
      */
     private void handleToggleArchive(DeckSummary deck) {
@@ -745,6 +798,10 @@ public class MainController implements WorkspaceObserver {
 
     /**
      * Confirms irreversible deletion and removes the deck via {@link DeckService}.
+     *
+     * <p>
+     * Requirements: REQ-06.
+     * </p>
      *
      * @param deck deck to delete
      */
@@ -763,10 +820,15 @@ public class MainController implements WorkspaceObserver {
     /**
      * Initiates remote synchronization in a background task, or immediately opens
      * conflict resolution when unresolved conflicts already exist.
+     * 
+     * <p>
+     * Requirements: REQ-02.
+     * </p>
+     * 
      */
     private void handleSync() {
         if (syncService.getSyncStatus() == SyncStatus.CONFLICT) {
-            navigator.openModal(Screen.CONFLICT_DIALOG);
+            LOG.error("Unexpected request for conflict dialog which is not implemented yet!");
             return;
         }
 
@@ -785,7 +847,7 @@ public class MainController implements WorkspaceObserver {
         syncTask.setOnSucceeded(_ -> {
             setWorkspaceBusy(false);
             if (syncTask.getValue() == SyncStatus.CONFLICT) {
-                navigator.openModal(Screen.CONFLICT_DIALOG);
+                LOG.error("Unexpected request for conflict dialog which is not implemented yet!");
             }
         });
         syncTask.setOnFailed(_ -> handleUnexpectedTaskFailure("workspace synchronization", syncTask.getException()));
@@ -924,6 +986,10 @@ public class MainController implements WorkspaceObserver {
     /**
      * Builds the exam-mode countdown pill with semantic urgency color and exact
      * deadline tooltip.
+     * 
+     * <p>
+     * Requirements: REQ-14.
+     * </p>
      *
      * @param examDeadline configured exam date
      * @return styled exam badge label

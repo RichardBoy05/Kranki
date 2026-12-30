@@ -41,6 +41,10 @@ import javafx.scene.web.WebView;
  * <p>
  * Supports both single-section views (question side during study) and
  * dual-section views (card editor preview and revealed study answers).
+ *
+ * <p>
+ * Requirements: REQ-09.
+ * </p>
  */
 public final class MarkdownLatexRenderer {
 

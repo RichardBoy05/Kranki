@@ -41,6 +41,10 @@ import javafx.util.StringConverter;
 /**
  * Controller for the global preferences modal handling UI language, logical-day
  * rollover time, and automatic burying of newly created flashcards.
+ *
+ * <p>
+ * Requirements: REQ-20, REQ-23.
+ * </p>
  */
 public class SettingsController {
 
@@ -270,6 +274,10 @@ public class SettingsController {
 
     /**
      * Registers scoped keyboard shortcuts for closing and saving the modal.
+     *
+     * <p>
+     * Requirements: REQ-23.
+     * </p>
      */
     private void setupShortcuts() {
         ShortcutRegistry.register(root, Map.of(ShortcutRegistry.MODAL_CLOSE, this::handleCancel,

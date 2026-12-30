@@ -51,6 +51,11 @@ import it.unibg.kranki.core.types.CardType;
  * Application service facade coordinating deck management, flashcard CRUD, and
  * local deck import/export operations over {@link AppSession} and
  * {@link LocalRepository}.
+ *
+ * <p>
+ * Requirements: REQ-04, REQ-06, REQ-07, REQ-08, REQ-11, REQ-14, REQ-17, REQ-19,
+ * REQ-20, REQ-22.
+ * </p>
  */
 public class DeckService {
 
@@ -88,6 +93,10 @@ public class DeckService {
     /**
      * Returns an immutable snapshot of decks currently in the active workspace.
      *
+     * <p>
+     * Requirements: REQ-06, REQ-19.
+     * </p>
+     *
      * @param includeArchived {@code true} to include archived decks, {@code false}
      *                        for active decks only
      * @return immutable list of {@link DeckSummary} projections
@@ -103,7 +112,11 @@ public class DeckService {
 
     /**
      * Returns an immutable projection of a deck's settings and daily new-card
-     * consumption evaluated on the current logical study date (REQ-19).
+     * consumption evaluated on the current logical study date.
+     *
+     * <p>
+     * Requirements: REQ-19.
+     * </p>
      *
      * @param deckId identifier of the target deck
      * @return immutable {@link DeckSettingsView} projection
@@ -123,6 +136,10 @@ public class DeckService {
     /**
      * Creates a new active deck with the given name and optional Exam Mode
      * deadline, persists it locally, and notifies workspace observers.
+     *
+     * <p>
+     * Requirements: REQ-06, REQ-14, REQ-19.
+     * </p>
      *
      * @param name         desired deck name (must be non-blank and unique,
      *                     case-insensitive)
@@ -166,6 +183,10 @@ public class DeckService {
      * Renames an existing deck, persists the updated deck, and notifies workspace
      * observers.
      *
+     * <p>
+     * Requirements: REQ-06.
+     * </p>
+     *
      * @param deckId  identifier of the deck to rename
      * @param newName new display name (must be non-blank and unique,
      *                case-insensitive)
@@ -193,6 +214,10 @@ public class DeckService {
      * Archives or restores an existing deck, persists the change, reconciles
      * today's streak state, and notifies workspace observers outside the session
      * lock whenever the deck change has been committed.
+     *
+     * <p>
+     * Requirements: REQ-19.
+     * </p>
      *
      * @param deckId   identifier of the target deck
      * @param archived {@code true} to archive the deck, {@code false} to restore it
@@ -229,6 +254,10 @@ public class DeckService {
      * deletion tombstone, reconciles today's streak state, and notifies workspace
      * observers outside the session lock whenever the deletion has been committed.
      *
+     * <p>
+     * Requirements: REQ-06.
+     * </p>
+     *
      * @param deckId identifier of the deck to delete
      * @throws ValidationException if the deck identifier does not exist
      * @throws StorageException    if deleting the deck from local storage fails
@@ -258,12 +287,16 @@ public class DeckService {
      * Atomically updates a deck's name, daily new-card limit, optional Exam Mode
      * deadline, and archive status in a single persistence operation and emits a
      * single {@link WorkspaceEventType#DECKS_CHANGED} event if the deck change was
-     * committed (REQ-19).
+     * committed.
      *
      * <p>
      * An existing exam deadline left unchanged is preserved even if it is today or
      * already overdue; only a newly set or changed non-null deadline must be
      * strictly after the current logical study date.
+     *
+     * <p>
+     * Requirements: REQ-06, REQ-14, REQ-19.
+     * </p>
      *
      * @param deckId             identifier of the target deck
      * @param newName            updated deck name (must be non-blank and unique,
@@ -334,6 +367,10 @@ public class DeckService {
      * Returns an immutable projection of the requested flashcard within the
      * specified deck.
      *
+     * <p>
+     * Requirements: REQ-07.
+     * </p>
+     *
      * @param deckId identifier of the owning deck
      * @param cardId identifier of the flashcard to retrieve
      * @return immutable {@link CardSummary} projection
@@ -356,6 +393,10 @@ public class DeckService {
      * Creates one or two flashcards (for {@link CardType#REVERSED}) inside the
      * specified deck, applies tags and auto-bury preferences, persists the deck,
      * and notifies workspace observers.
+     *
+     * <p>
+     * Requirements: REQ-07, REQ-11, REQ-17, REQ-20.
+     * </p>
      *
      * @param deckId identifier of the owning deck
      * @param type   card model ({@link CardType#BASIC} or
@@ -384,9 +425,13 @@ public class DeckService {
 
             List<Flashcard> createdCards = deck.addCard(front, back, type, now);
             primaryCardId = createdCards.getFirst().getId();
+
+            // REQ-17: assign initial tags to created card(s)
             if (!normalizedTags.isEmpty()) {
                 deck.setCardTags(primaryCardId, normalizedTags, now);
             }
+
+            // REQ-20: apply global auto-bury preference to newly created cards
             if (workspace.getPreferences().isAutoBuryNewCards()) {
                 for (Flashcard card : createdCards) {
                     deck.buryCard(card.getId(), logicalToday, now);
@@ -403,6 +448,10 @@ public class DeckService {
      * Updates the content and tags of an existing flashcard (and its linked
      * reversed twin if present), persists the deck, and notifies workspace
      * observers.
+     *
+     * <p>
+     * Requirements: REQ-07, REQ-11, REQ-17.
+     * </p>
      *
      * @param deckId identifier of the owning deck
      * @param cardId identifier of the flashcard to update
@@ -440,6 +489,10 @@ public class DeckService {
      * regenerated identifiers, persists it locally, reconciles today's streak
      * state, and notifies observers outside the session lock whenever the deck
      * import has been committed.
+     *
+     * <p>
+     * Requirements: REQ-04.
+     * </p>
      *
      * @param sourceFile path to the local deck file to import (must not be
      *                   {@code null})
@@ -488,6 +541,10 @@ public class DeckService {
      * progress, scheduling deadlines, flags, and sync metadata cleared) to a local
      * exchange file.
      *
+     * <p>
+     * Requirements: REQ-04.
+     * </p>
+     *
      * @param deckId     identifier of the deck to export
      * @param targetFile destination file path (must not be {@code null})
      * @throws ImportExportException if writing the export file fails
@@ -511,8 +568,11 @@ public class DeckService {
 
     /**
      * Searches and filters flashcards across either a single deck or the entire
-     * workspace (including archived decks) using the criteria in {@code query}
-     * (REQ-08 / REQ-17).
+     * workspace (including archived decks) using the criteria in {@code query}.
+     *
+     * <p>
+     * Requirements: REQ-08, REQ-17.
+     * </p>
      *
      * @param query immutable search and multi-criteria filter specification (must
      *              not be {@code null})
@@ -545,6 +605,10 @@ public class DeckService {
      * the entire workspace (including archived decks) when {@code deckId} is
      * {@code null}.
      *
+     * <p>
+     * Requirements: REQ-08.
+     * </p>
+     *
      * @param deckId target deck identifier, or {@code null} for all decks (must not
      *               be blank if non-null)
      * @return total flashcard count in scope
@@ -567,6 +631,10 @@ public class DeckService {
      * Returns all distinct case-sensitive tags present in the specified deck (or
      * across the entire workspace when {@code deckId} is {@code null}), sorted
      * alphabetically ignoring case with natural-order tie-breaking.
+     *
+     * <p>
+     * Requirements: REQ-08, REQ-17.
+     * </p>
      *
      * @param deckId target deck identifier, or {@code null} for all decks (must not
      *               be blank if non-null)
@@ -592,6 +660,10 @@ public class DeckService {
      * rollover preference and the injected {@link Clock}, keeping UI date labels
      * aligned with domain filtering and scheduling.
      *
+     * <p>
+     * Requirements: REQ-20.
+     * </p>
+     *
      * @return current logical {@link LocalDate}
      */
     public LocalDate getCurrentLogicalDate() {
@@ -604,6 +676,10 @@ public class DeckService {
      * Temporarily buries one or more flashcards for the current logical day,
      * leaving suspended cards unchanged, saving each modified deck once, and
      * emitting a single {@link WorkspaceEventType#CARDS_CHANGED} event.
+     *
+     * <p>
+     * Requirements: REQ-17.
+     * </p>
      *
      * @param cards references of target flashcards (empty list is a no-op)
      * @throws ValidationException if any deck or card reference does not exist (no
@@ -621,6 +697,10 @@ public class DeckService {
      * Indefinitely suspends one or more flashcards, saving each modified deck once,
      * and emitting a single {@link WorkspaceEventType#CARDS_CHANGED} event.
      *
+     * <p>
+     * Requirements: REQ-17.
+     * </p>
+     *
      * @param cards references of target flashcards (empty list is a no-op)
      * @throws ValidationException if any deck or card reference does not exist (no
      *                             card is mutated in that case)
@@ -637,6 +717,10 @@ public class DeckService {
      * each modified deck once, and emitting a single
      * {@link WorkspaceEventType#CARDS_CHANGED} event.
      *
+     * <p>
+     * Requirements: REQ-17.
+     * </p>
+     *
      * @param cards references of target flashcards (empty list is a no-op)
      * @throws ValidationException if any deck or card reference does not exist (no
      *                             card is mutated in that case)
@@ -652,6 +736,10 @@ public class DeckService {
      * Assigns the given visual {@link CardFlag} to one or more flashcards, saving
      * each modified deck once, and emitting a single
      * {@link WorkspaceEventType#CARDS_CHANGED} event.
+     *
+     * <p>
+     * Requirements: REQ-17.
+     * </p>
      *
      * @param cards references of target flashcards (empty list is a no-op)
      * @param flag  flag to assign (must not be {@code null})
@@ -671,6 +759,10 @@ public class DeckService {
      * logical days from today (bounded by {@link #MAX_DUE_DATE_OFFSET_DAYS}),
      * saving each modified deck once, and emitting a single
      * {@link WorkspaceEventType#CARDS_CHANGED} event.
+     *
+     * <p>
+     * Requirements: REQ-17.
+     * </p>
      *
      * @param cards         references of target flashcards (empty list is a no-op)
      * @param daysFromToday logical day offset ({@code 0} = today, {@code 1} =
@@ -697,6 +789,10 @@ public class DeckService {
      * one or more flashcards, saving each modified deck once, and emitting a single
      * {@link WorkspaceEventType#CARDS_CHANGED} event.
      *
+     * <p>
+     * Requirements: REQ-17.
+     * </p>
+     *
      * @param cards references of target flashcards (empty list is a no-op)
      * @throws ValidationException if any deck or card reference does not exist (no
      *                             card is mutated in that case)
@@ -711,7 +807,11 @@ public class DeckService {
     /**
      * Permanently deletes one or more flashcards (unlinking any surviving
      * {@code REVERSED} twins), saving each modified deck once, and emitting a
-     * single {@link WorkspaceEventType#CARDS_CHANGED} event.
+     * {@link WorkspaceEventType#CARDS_CHANGED} event.
+     *
+     * <p>
+     * Requirements: REQ-08.
+     * </p>
      *
      * @param cards references of target flashcards (empty list is a no-op)
      * @throws ValidationException if any deck or card reference does not exist (no
@@ -735,6 +835,10 @@ public class DeckService {
      * Re-evaluates and persists today's streak qualification flag after a deck or
      * card mutation changes active due cards, writing to local storage before
      * mutating in-memory state.
+     *
+     * <p>
+     * Requirements: REQ-22.
+     * </p>
      *
      * @param workspace    active workspace
      * @param logicalToday current logical study date

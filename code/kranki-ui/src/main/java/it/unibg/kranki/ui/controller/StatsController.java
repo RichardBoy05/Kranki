@@ -65,6 +65,10 @@ import javafx.scene.shape.SVGPath;
 
 /**
  * Controller for the global statistics dashboard and milestones rail.
+ *
+ * <p>
+ * Requirements: REQ-21, REQ-22, REQ-23.
+ * </p>
  */
 public class StatsController {
 
@@ -329,6 +333,8 @@ public class StatsController {
         setupMilestonesToggle();
         setupToggleGroups();
         setupResponsiveLayoutListeners();
+
+        // REQ-23: register exit shortcut
         ShortcutRegistry.register(root, Map.of(ShortcutRegistry.STATS_EXIT, this::handleBack));
 
         this.logicalToday = resolveLogicalToday();
@@ -349,6 +355,10 @@ public class StatsController {
     /**
      * Computes the current logical study date using the workspace rollover
      * preference and a single wall-clock capture.
+     * 
+     * <p>
+     * Requirements: REQ-20.
+     * </p>
      *
      * @return current logical {@link LocalDate}
      */
@@ -389,6 +399,11 @@ public class StatsController {
     /**
      * Shows or hides the right-hand milestones rail when the header toggle is
      * switched, freeing full horizontal width for analytics when collapsed.
+     * 
+     * <p>
+     * Requirements: REQ-22.
+     * </p>
+     * 
      */
     private void setupMilestonesToggle() {
         milestonesToggleButton.selectedProperty().addListener((_, _, selected) -> {
@@ -945,6 +960,10 @@ public class StatsController {
 
     /**
      * Populates the right-hand milestones rail dynamically from core thresholds.
+     * 
+     * <p>
+     * Requirements: REQ-22.
+     * </p>
      *
      * @param overview aggregated statistics and milestone overview
      */

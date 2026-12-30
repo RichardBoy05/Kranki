@@ -92,9 +92,13 @@ import javafx.util.StringConverter;
 
 /**
  * Controller for the card browser view supporting multi-criteria search and
- * filtering, native column sorting, single and batch card management (REQ-08 /
- * REQ-17), offline Markdown/LaTeX preview, keyboard shortcuts, and pull-based
- * workspace observer updates.
+ * filtering, native column sorting, single and batch card management, offline
+ * Markdown/LaTeX preview, keyboard shortcuts, and pull-based workspace observer
+ * updates.
+ *
+ * <p>
+ * Requirements: REQ-08, REQ-09, REQ-11, REQ-17, REQ-23.
+ * </p>
  */
 public class BrowserController implements WorkspaceObserver {
 
@@ -353,6 +357,11 @@ public class BrowserController implements WorkspaceObserver {
         navigator.goTo(Screen.MAIN);
     }
 
+    /**
+     * <p>
+     * Requirements: REQ-07, REQ-08.
+     * </p>
+     */
     @FXML
     private void handleEdit() {
         List<BrowserCardView> selected = getSelectedCardsSnapshot();
@@ -364,21 +373,41 @@ public class BrowserController implements WorkspaceObserver {
                 (CardEditorController controller) -> controller.loadForEdit(card.deckId(), card.id()));
     }
 
+    /**
+     * <p>
+     * Requirements: REQ-17.
+     * </p>
+     */
     @FXML
     private void handleBury() {
         executeBatchAction("bury", deckService::buryCards);
     }
 
+    /**
+     * <p>
+     * Requirements: REQ-17.
+     * </p>
+     */
     @FXML
     private void handleSuspend() {
         executeBatchAction("suspend", deckService::suspendCards);
     }
 
+    /**
+     * <p>
+     * Requirements: REQ-17.
+     * </p>
+     */
     @FXML
     private void handleActivate() {
         executeBatchAction("activate", deckService::activateCards);
     }
 
+    /**
+     * <p>
+     * Requirements: REQ-17.
+     * </p>
+     */
     @FXML
     private void handleSetDueDate() {
         List<BrowserCardView> selected = getSelectedCardsSnapshot();
@@ -400,6 +429,11 @@ public class BrowserController implements WorkspaceObserver {
         }
     }
 
+    /**
+     * <p>
+     * Requirements: REQ-17.
+     * </p>
+     */
     @FXML
     private void handleReset() {
         List<BrowserCardView> selected = getSelectedCardsSnapshot();
@@ -425,6 +459,11 @@ public class BrowserController implements WorkspaceObserver {
         }
     }
 
+    /**
+     * <p>
+     * Requirements: REQ-08.
+     * </p>
+     */
     @FXML
     private void handleDelete() {
         List<BrowserCardView> selected = getSelectedCardsSnapshot();
@@ -631,6 +670,11 @@ public class BrowserController implements WorkspaceObserver {
     /**
      * Populates the fixed multi-select filter menus for card lifecycle status,
      * schedule phase, and visual flags.
+     * 
+     * <p>
+     * Requirements: REQ-08, REQ-17.
+     * </p>
+     * 
      */
     private void configureStaticFilterMenus() {
         statusFilterMenu.getItems().setAll(
@@ -686,6 +730,11 @@ public class BrowserController implements WorkspaceObserver {
     /**
      * Rebuilds the dynamic tag filter menu for the current deck scope while pruning
      * previously selected tags that no longer exist in scope.
+     * 
+     * <p>
+     * Requirements: REQ-08, REQ-17.
+     * </p>
+     * 
      */
     private void refreshTagFilterMenu() {
         List<String> availableTags;
@@ -1428,6 +1477,11 @@ public class BrowserController implements WorkspaceObserver {
     /**
      * Registers scoped keyboard shortcuts separating globally active keys from keys
      * suppressed while typing in text inputs.
+     * 
+     * <p>
+     * Requirements: REQ-23.
+     * </p>
+     * 
      */
     private void registerShortcuts() {
         Map<KeyCombination, Runnable> alwaysActive = Map.of(ShortcutRegistry.BROWSER_EXIT, this::handleEscape,
@@ -1667,6 +1721,10 @@ public class BrowserController implements WorkspaceObserver {
     /**
      * Renders both front and back sides inside the offline preview WebView scrolled
      * to the top and records {@code card} as the currently rendered snapshot.
+     * 
+     * <p>
+     * Requirements: REQ-09.
+     * </p>
      *
      * @param card card summary providing front and back Markdown/LaTeX content
      */
@@ -1708,6 +1766,10 @@ public class BrowserController implements WorkspaceObserver {
 
     /**
      * Executes a flag assignment batch operation across the current selection.
+     * 
+     * <p>
+     * Requirements: REQ-17.
+     * </p>
      *
      * @param flag chosen {@link CardFlag}
      */

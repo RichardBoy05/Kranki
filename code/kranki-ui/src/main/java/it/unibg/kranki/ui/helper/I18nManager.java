@@ -9,6 +9,10 @@ import it.unibg.kranki.core.types.AppLanguage;
 /**
  * Manages the active application language and provides the corresponding
  * {@link ResourceBundle} for JavaFX views.
+ *
+ * <p>
+ * Requirements: REQ-20.
+ * </p>
  */
 public class I18nManager {
 

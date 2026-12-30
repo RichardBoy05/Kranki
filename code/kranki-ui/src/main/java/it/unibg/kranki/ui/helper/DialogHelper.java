@@ -308,6 +308,10 @@ public final class DialogHelper {
      * from today within {@code [0, maxDays]}, validating input inline with a
      * rock-solid fixed layout height that never shifts dialog buttons.
      *
+     * <p>
+     * Requirements: REQ-17.
+     * </p>
+     *
      * @param ownerRoot root node of the calling view
      * @param bundle    active resource bundle
      * @param maxDays   inclusive maximum allowed day offset
@@ -410,6 +414,10 @@ public final class DialogHelper {
      * Displays a modal dialog to create a new deck with a required name and an
      * optional Exam Mode deadline date.
      *
+     * <p>
+     * Requirements: REQ-06, REQ-14.
+     * </p>
+     *
      * @param ownerRoot      root node of the calling view
      * @param bundle         active resource bundle
      * @param referenceToday current logical date anchoring valid future deadlines
@@ -479,6 +487,10 @@ public final class DialogHelper {
     /**
      * Opens a native system file chooser to select an existing file to import.
      *
+     * <p>
+     * Requirements: REQ-04.
+     * </p>
+     *
      * @param ownerRoot            root node of the calling view
      * @param bundle               active resource bundle
      * @param titleKey             i18n key of the file chooser title
@@ -500,6 +512,10 @@ public final class DialogHelper {
 
     /**
      * Opens a native system file chooser to select a destination file for export.
+     *
+     * <p>
+     * Requirements: REQ-04.
+     * </p>
      *
      * @param ownerRoot            root node of the calling view
      * @param bundle               active resource bundle
@@ -567,6 +583,10 @@ public final class DialogHelper {
      * day after {@code referenceToday} and 10 years ahead, opening the calendar
      * popup when clicking anywhere on the field and restoring prompt visibility
      * when empty.
+     *
+     * <p>
+     * Requirements: REQ-14, REQ-19.
+     * </p>
      *
      * @param picker         target date picker control
      * @param promptText     optional placeholder shown when no date is selected

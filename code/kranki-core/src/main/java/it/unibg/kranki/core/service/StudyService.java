@@ -45,8 +45,12 @@ import it.unibg.kranki.core.types.ReviewRating;
 
 /**
  * Application service facade orchestrating spaced-repetition study sessions,
- * card-level study actions (REQ-17), active study timing, study statistics
- * (REQ-21), and gamification progression (REQ-22).
+ * card-level study actions, active study timing, study statistics, and
+ * gamification progression.
+ *
+ * <p>
+ * Requirements: REQ-13, REQ-14, REQ-16, REQ-17, REQ-21, REQ-22.
+ * </p>
  */
 public class StudyService {
 
@@ -91,6 +95,10 @@ public class StudyService {
      * Returns the current user's streak and milestone progression summary computed
      * from {@link StudyStats}.
      *
+     * <p>
+     * Requirements: REQ-22.
+     * </p>
+     *
      * @return immutable {@link GamificationSummary}
      */
     public GamificationSummary getGamificationSummary() {
@@ -105,6 +113,10 @@ public class StudyService {
      * Returns today's studied flashcard count and active study duration recorded
      * for the current logical day in {@link StudyStats}.
      *
+     * <p>
+     * Requirements: REQ-21.
+     * </p>
+     *
      * @return immutable {@link DailyStudySummary}
      */
     public DailyStudySummary getDailyStudySummary() {
@@ -118,7 +130,11 @@ public class StudyService {
 
     /**
      * Returns a full statistics and gamification overview covering the entire
-     * recorded study history (REQ-21 / REQ-22).
+     * recorded study history.
+     *
+     * <p>
+     * Requirements: REQ-21, REQ-22.
+     * </p>
      *
      * @return immutable {@link StatsOverview}
      */
@@ -135,6 +151,10 @@ public class StudyService {
      * Returns a statistics and gamification overview whose daily history series is
      * scoped to the trailing {@code historyDays} logical days ending on today
      * (inclusive).
+     *
+     * <p>
+     * Requirements: REQ-21, REQ-22.
+     * </p>
      *
      * @param historyDays number of trailing logical days to include (must be
      *                    {@code >= 1})
@@ -158,6 +178,10 @@ public class StudyService {
     /**
      * Starts an active study session for the specified deck using SM-2 or Exam Mode
      * scheduling when an exam deadline is configured.
+     *
+     * <p>
+     * Requirements: REQ-13, REQ-14, REQ-16.
+     * </p>
      *
      * @param deckId identifier of the active deck to study
      * @throws ValidationException   if the deck identifier does not exist
@@ -198,6 +222,10 @@ public class StudyService {
      * the active study queue, or {@link Optional#empty()} when no cards remain or
      * the session is no longer valid.
      *
+     * <p>
+     * Requirements: REQ-13, REQ-14, REQ-16.
+     * </p>
+     *
      * @return current {@link StudyCardView} if the session still has queued cards
      */
     public Optional<StudyCardView> getCurrentCard() {
@@ -217,6 +245,10 @@ public class StudyService {
      * study session so that {@link #rateCurrentCard(ReviewRating)} may be invoked.
      * Calling this method when already revealed is a safe no-op.
      *
+     * <p>
+     * Requirements: REQ-16.
+     * </p>
+     *
      * @throws IllegalStateException if no active card is currently queued
      */
     public void revealAnswer() {
@@ -233,6 +265,10 @@ public class StudyService {
      * Records a user evaluation for the active flashcard, persists the updated
      * deck, updates daily study statistics and streak qualification in
      * {@link StudyStats}, and advances the queue.
+     *
+     * <p>
+     * Requirements: REQ-13, REQ-14, REQ-16, REQ-21, REQ-22.
+     * </p>
      *
      * @param rating subjective review rating selected by the user
      * @throws ValidationException   if the active card or deck is no longer valid
@@ -256,6 +292,7 @@ public class StudyService {
                 lastSessionWorkspace = ctx.workspace();
             }
 
+            // REQ-21, REQ-22: persist daily statistics and streak qualification
             LocalDate statsDate = ctx.session().getLogicalToday();
             boolean streakQualified = ctx.workspace().countActiveDueCards(statsDate) == 0;
             Map<LocalDate, DailyStats> nextPartition = studyStats.previewReviewPartition(statsDate, rating,
@@ -270,6 +307,10 @@ public class StudyService {
     /**
      * Moves the active flashcard to the end of the current study session queue
      * without recording a review or altering persisted state.
+     *
+     * <p>
+     * Requirements: REQ-17.
+     * </p>
      *
      * @throws ValidationException   if the active session state is invalid
      * @throws IllegalStateException if no active card is currently queued
@@ -288,6 +329,10 @@ public class StudyService {
      * Buries the active flashcard for the remainder of the session's logical day,
      * persists the deck, reconciles streak state, removes it from the active queue,
      * and notifies workspace observers.
+     * 
+     * <p>
+     * Requirements: REQ-17.
+     * </p>
      *
      * @throws ValidationException   if the active card or deck is no longer valid
      * @throws StorageException      if persisting the change fails
@@ -319,6 +364,10 @@ public class StudyService {
      * Indefinitely suspends the active flashcard until manually reactivated,
      * persists the deck, reconciles streak state, removes it from the active queue,
      * and notifies workspace observers.
+     * 
+     * <p>
+     * Requirements: REQ-17.
+     * </p>
      *
      * @throws ValidationException   if the active card or deck is no longer valid
      * @throws StorageException      if persisting the change fails
@@ -348,6 +397,10 @@ public class StudyService {
     /**
      * Updates the visual {@link CardFlag} assigned to the active flashcard,
      * persists the change, and notifies workspace observers.
+     * 
+     * <p>
+     * Requirements: REQ-17.
+     * </p>
      *
      * @param flag new visual flag (must not be {@code null})
      * @throws ValidationException   if the active card or deck is no longer valid
@@ -374,7 +427,11 @@ public class StudyService {
      * from the session's logical date, persists the deck, reconciles streak state,
      * removes it from today's queue when scheduled for a future date or restarts it
      * if due today, and notifies workspace observers.
-     *
+     * 
+     * <p>
+     * Requirements: REQ-17.
+     * </p>
+     * 
      * @param daysFromToday non-negative offset in logical days from today
      *                      ({@code 0} = today, {@code 1} = tomorrow)
      * @throws ValidationException   if {@code daysFromToday} is negative or exceeds
@@ -422,6 +479,10 @@ public class StudyService {
      * reverting it to a new card, persists the deck, reconciles streak state,
      * restarts the card view/timer at the front of the queue, and notifies
      * workspace observers.
+     * 
+     * <p>
+     * Requirements: REQ-17.
+     * </p>
      *
      * @throws ValidationException   if the active card or deck is no longer valid
      * @throws StorageException      if persisting the change fails
@@ -452,6 +513,10 @@ public class StudyService {
      * Returns the number of cards positively rated during the most recently started
      * or just-completed study session within the active workspace.
      *
+     * <p>
+     * Requirements: REQ-16.
+     * </p>
+     *
      * @return count of positively rated cards in the session
      */
     public int getSessionReviewedCount() {
@@ -469,6 +534,10 @@ public class StudyService {
     /**
      * Pauses the active study card timer idempotently (no-op if already paused or
      * no session is active).
+     *
+     * <p>
+     * Requirements: REQ-21.
+     * </p>
      */
     public void pauseTimer() {
         boolean paused = false;
@@ -487,6 +556,10 @@ public class StudyService {
     /**
      * Resumes the active study card timer idempotently (no-op if already running or
      * no session is active).
+     *
+     * <p>
+     * Requirements: REQ-21.
+     * </p>
      */
     public void resumeTimer() {
         boolean resumed = false;
@@ -506,6 +579,10 @@ public class StudyService {
      * Ends the active study session idempotently, stopping the timer and clearing
      * any remaining transient queue while preserving
      * {@link #getSessionReviewedCount()} and all previously committed reviews.
+     *
+     * <p>
+     * Requirements: REQ-16.
+     * </p>
      */
     public void endSession() {
         boolean ended = false;
@@ -526,6 +603,10 @@ public class StudyService {
      * Re-evaluates and persists the streak qualification flag for
      * {@code logicalDate} in {@link StudyStats} after an action alters active due
      * cards, writing to local storage before mutating in-memory state.
+     *
+     * <p>
+     * Requirements: REQ-22.
+     * </p>
      *
      * @param workspace   active workspace
      * @param studyStats  active study statistics
@@ -696,6 +777,18 @@ public class StudyService {
                 counts.reviewCards, counts.suspendedCards, counts.buriedCards);
     }
 
+    /**
+     * Selects the scheduling strategy for a deck, wrapping {@link Sm2Scheduler}
+     * with {@link ExamModeScheduler} when an exam deadline is configured.
+     *
+     * <p>
+     * Requirements: REQ-13, REQ-14.
+     * </p>
+     *
+     * @param deck deck whose study session is starting
+     * @return configured {@link SchedulingStrategy} instance
+     * @throws ValidationException if initializing {@link ExamModeScheduler} fails
+     */
     private static SchedulingStrategy buildSchedulingStrategy(Deck deck) throws ValidationException {
         SchedulingStrategy base = new Sm2Scheduler();
         Optional<LocalDate> deadline = deck.getExamDeadline();
