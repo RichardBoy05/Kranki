@@ -2416,3 +2416,116 @@
     -fx-font-size: 11px;
     -fx-text-fill: -color-fg-subtle;
 }
+
+/* ==========================================================================
+ * Settings modal view (global preferences sheet, language switch, time spinners)
+ * ========================================================================== */
+
+.settings-header-icon {
+    -fx-fill: -kranki-teal;
+}
+
+.settings-sheet {
+    -fx-border-color: -color-border-muted;
+    -fx-padding: 20px 24px;
+    -fx-effect: none;
+}
+
+.settings-language-switch {
+    -fx-padding: 3px;
+}
+
+.settings-language-switch .mode-tab {
+    -fx-font-size: 13px;
+    -fx-padding: 6px 14px;
+}
+
+.settings-time-spinner {
+    -fx-font-size: 13.5px;
+    -fx-min-height: 34px;
+    -fx-pref-height: 34px;
+    -fx-max-height: 34px;
+    -fx-background-color: -color-bg-inset;
+    -fx-background-insets: 0;
+    -fx-border-color: -color-border-default;
+    -fx-border-width: 1px;
+    -fx-border-insets: 0;
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+    -fx-padding: 0;
+    -fx-effect: null;
+}
+
+.settings-time-spinner:hover {
+    -fx-border-color: -color-neutral-emphasis-plus;
+}
+
+.settings-time-spinner:focused,
+.settings-time-spinner:focus-within {
+    -fx-background-color: -color-bg-inset;
+    -fx-background-insets: 0;
+    -fx-border-color: -color-accent-fg;
+    -fx-border-width: 1px;
+    -fx-border-insets: 0;
+    -fx-effect: null;
+}
+
+.settings-time-spinner > .text-field,
+.settings-time-spinner > .text-field:focused {
+    -fx-alignment: center;
+    -fx-font-size: 13.5px;
+    -fx-text-fill: -color-fg-default;
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-width: 0;
+    -fx-padding: 0 6px;
+    -fx-effect: null;
+}
+
+.settings-time-spinner > .increment-arrow-button,
+.settings-time-spinner > .decrement-arrow-button {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-width: 0 0 0 1px;
+    -fx-border-color: transparent transparent transparent -color-border-muted;
+    -fx-padding: 0 7px;
+    -fx-cursor: hand;
+}
+
+.settings-time-spinner > .increment-arrow-button {
+    -fx-background-radius: 0 7px 0 0;
+    -fx-border-width: 0 0 1px 1px;
+    -fx-border-color: transparent transparent -color-border-muted -color-border-muted;
+}
+
+.settings-time-spinner > .decrement-arrow-button {
+    -fx-background-radius: 0 0 7px 0;
+}
+
+.settings-time-spinner > .increment-arrow-button:hover,
+.settings-time-spinner > .decrement-arrow-button:hover {
+    -fx-background-color: -color-neutral-subtle;
+}
+
+.settings-time-spinner > .increment-arrow-button:pressed,
+.settings-time-spinner > .decrement-arrow-button:pressed {
+    -fx-background-color: -color-neutral-muted;
+}
+
+.settings-time-spinner > .increment-arrow-button > .increment-arrow,
+.settings-time-spinner > .decrement-arrow-button > .decrement-arrow {
+    -fx-background-color: -color-fg-muted;
+    -fx-padding: 2px 3.5px;
+}
+
+.settings-time-spinner > .increment-arrow-button:hover > .increment-arrow,
+.settings-time-spinner > .decrement-arrow-button:hover > .decrement-arrow {
+    -fx-background-color: -color-accent-fg;
+}
+
+.settings-time-separator {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-muted;
+}
+
