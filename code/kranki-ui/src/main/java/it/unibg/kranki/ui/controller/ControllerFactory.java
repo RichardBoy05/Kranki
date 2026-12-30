@@ -32,8 +32,9 @@ public class ControllerFactory implements Callback<Class<?>, Object> {
      * @param studyService     study session and statistics service
      * @param syncService      synchronization and public catalog service
      * @param navigator        navigation facade
-     * @param i18nManager      internationalization manager (injected only into
-     *                         {@link SettingsController})
+     * @param i18nManager      internationalization manager (injected into
+     *                         {@link SettingsController}, {@link LoginController},
+     *                         and {@link MainController})
      */
     public ControllerFactory(AuthService authService, WorkspaceService workspaceService, DeckService deckService,
             StudyService studyService, SyncService syncService, Navigator navigator, I18nManager i18nManager) {
@@ -46,9 +47,10 @@ public class ControllerFactory implements Callback<Class<?>, Object> {
         Objects.requireNonNull(i18nManager, "I18n manager must not be null");
 
         Map<Class<?>, Supplier<Object>> map = new HashMap<>();
-        map.put(LoginController.class, () -> new LoginController(authService, navigator));
+        map.put(LoginController.class,
+                () -> new LoginController(authService, workspaceService, navigator, i18nManager));
         map.put(MainController.class, () -> new MainController(authService, workspaceService, deckService, studyService,
-                syncService, navigator));
+                syncService, navigator, i18nManager));
         map.put(DeckSettingsController.class, () -> new DeckSettingsController(deckService, navigator));
         map.put(BrowserController.class, () -> new BrowserController(deckService, workspaceService, navigator));
         map.put(CardEditorController.class, () -> new CardEditorController(deckService, navigator));

@@ -73,8 +73,12 @@ public class KrankiApp extends Application {
                 studyService, syncService, navigator, i18nManager);
 
         Optional<String> restoredUser = authService.restoreSession();
+        if (restoredUser.isPresent()) {
+            i18nManager.setLanguage(workspaceService.getPreferences().language());
+        }
         Screen initialScreen = restoredUser.isPresent() ? Screen.MAIN : Screen.LOGIN;
-        LOG.info("Session restore completed (authenticated={}), opening {}", restoredUser.isPresent(), initialScreen);
+        LOG.info("Session restore completed (authenticated={}, language={}), opening {}", restoredUser.isPresent(),
+                i18nManager.getCurrentLanguage(), initialScreen);
 
         navigator.start(controllerFactory, initialScreen);
     }
