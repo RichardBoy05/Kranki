@@ -45,6 +45,10 @@ import it.unibg.kranki.core.types.SyncStatus;
  * blocking UI queries, using a temporary Last-Write-Wins strategy on concurrent
  * deck timestamp divergences until manual conflict resolution is introduced.
  * </p>
+ *
+ * <p>
+ * Requirements: REQ-02.
+ * </p>
  */
 public class SyncService {
 
@@ -346,6 +350,10 @@ public class SyncService {
      * differ from defaults; returns remote preferences only when local still holds
      * unmodified defaults.
      *
+     * <p>
+     * Requirements: REQ-02, REQ-20.
+     * </p>
+     *
      * @param localPrefs       local preferences from the initial snapshot
      * @param preferencesDirty {@code true} if preferences were edited locally in
      *                         the current session
@@ -524,6 +532,10 @@ public class SyncService {
      * I/O, and clears the in-session preferences dirty flag once alignment with the
      * snapshot is confirmed.
      *
+     * <p>
+     * Requirements: REQ-02, REQ-20.
+     * </p>
+     *
      * @param workspace     current active workspace
      * @param snapshotPrefs preferences captured before network calls
      * @param remotePrefs   remote preferences to apply, or {@code null} when
@@ -548,6 +560,10 @@ public class SyncService {
      * Downloads all remote statistics partitions in a single request, merges them
      * per month with the initial local snapshot, and pushes only months where
      * remote data is missing or behind.
+     *
+     * <p>
+     * Requirements: REQ-02, REQ-21, REQ-22.
+     * </p>
      *
      * @param snapshot initial local snapshot captured before network calls
      * @return remote partitions to merge locally and expected merged snapshots
@@ -664,6 +680,10 @@ public class SyncService {
      * Persists merged statistics partitions locally before mutating
      * {@link StudyStats} in memory, and clears dirty flags only for partitions that
      * did not change concurrently during network I/O.
+     *
+     * <p>
+     * Requirements: REQ-02, REQ-21, REQ-22.
+     * </p>
      *
      * @param studyStats  active study statistics aggregate
      * @param statsResult remote statistics results collected outside the lock

@@ -41,9 +41,13 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
 /**
- * Controller for the deck settings modal (REQ-19), handling inline deck
- * renaming, daily new-card limits, Exam Mode deadlines, and deck archiving with
- * dirty tracking and atomic persistence via {@link DeckService}.
+ * Controller for the deck settings modal, handling inline deck renaming, daily
+ * new-card limits, Exam Mode deadlines, and deck archiving with dirty tracking
+ * and atomic persistence via {@link DeckService}.
+ *
+ * <p>
+ * Requirements: REQ-06, REQ-14, REQ-19, REQ-23.
+ * </p>
  */
 public class DeckSettingsController {
 
@@ -221,12 +225,22 @@ public class DeckSettingsController {
         }
     }
 
+    /**
+     * <p>
+     * Requirements: REQ-06.
+     * </p>
+     */
     @FXML
     private void handleBeginTitleEdit() {
         openTitleEditor(draftName);
         focusTextFieldEnd(deckNameField);
     }
 
+    /**
+     * <p>
+     * Requirements: REQ-06.
+     * </p>
+     */
     @FXML
     private void handleConfirmTitleEdit() {
         if (!titleEditing) {
@@ -326,6 +340,11 @@ public class DeckSettingsController {
 
     /**
      * Registers scoped keyboard shortcuts on the modal root.
+     * 
+     * <p>
+     * Requirements: REQ-23.
+     * </p>
+     * 
      */
     private void setupShortcuts() {
         ShortcutRegistry.register(root, Map.of(ShortcutRegistry.MODAL_CLOSE, this::handleEscape,
@@ -566,6 +585,11 @@ public class DeckSettingsController {
 
     /**
      * Refreshes the daily limit pill readout without duplicating descriptive text.
+     * 
+     * <p>
+     * Requirements: REQ-19.
+     * </p>
+     * 
      */
     private void updateLimitPreview() {
         if (!dailyLimitCheckBox.isSelected()) {
@@ -586,6 +610,10 @@ public class DeckSettingsController {
     /**
      * Updates the Exam Mode countdown badge and hint text relative to
      * {@link #logicalToday}.
+     * 
+     * <p>
+     * Requirements: REQ-14, REQ-19.
+     * </p>
      *
      * @param animate {@code true} to fade badge transitions
      */

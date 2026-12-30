@@ -38,6 +38,10 @@ import javafx.scene.shape.SVGPath;
 
 /**
  * Controller for the user login and registration view.
+ *
+ * <p>
+ * Requirements: REQ-01.
+ * </p>
  */
 public class LoginController {
 
@@ -279,6 +283,7 @@ public class LoginController {
         task.setOnSucceeded(_ -> {
             setLoading(false);
             if (Boolean.TRUE.equals(task.getValue())) {
+                // REQ-20: apply the authenticated user's persisted language preference
                 i18nManager.setLanguage(workspaceService.getPreferences().language());
                 navigator.goTo(Screen.MAIN);
             }

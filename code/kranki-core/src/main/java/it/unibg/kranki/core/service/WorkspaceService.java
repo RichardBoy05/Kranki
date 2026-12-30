@@ -19,6 +19,10 @@ import it.unibg.kranki.core.types.AppLanguage;
 /**
  * Application service facade exposing global workspace preferences and observer
  * subscription management to UI views.
+ *
+ * <p>
+ * Requirements: REQ-20.
+ * </p>
  */
 public class WorkspaceService {
 
@@ -79,6 +83,10 @@ public class WorkspaceService {
      * Updates and persists global user preferences, marks them dirty for remote
      * synchronization, and emits {@link WorkspaceEventType#PREFERENCES_CHANGED}
      * outside the session lock when at least one preference changes.
+     *
+     * <p>
+     * Requirements: REQ-02, REQ-20.
+     * </p>
      *
      * @param language         selected application language (must not be
      *                         {@code null})

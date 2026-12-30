@@ -12,8 +12,7 @@ public enum Screen {
     CARD_EDITOR("/fxml/card_editor.fxml", "screen.card_editor.title", false),
     STUDY_SESSION("/fxml/study_session.fxml", "screen.study_session.title", true),
     STATS("/fxml/stats.fxml", "screen.stats.title", true),
-    SETTINGS("/fxml/settings.fxml", "screen.settings.title", false),
-    CONFLICT_DIALOG("/fxml/conflict_dialog.fxml", "screen.conflict_dialog.title", false);
+    SETTINGS("/fxml/settings.fxml", "screen.settings.title", false);
 
     private final String fxmlPath;
     private final String titleKey;

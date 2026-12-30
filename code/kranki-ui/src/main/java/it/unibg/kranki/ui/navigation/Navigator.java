@@ -74,6 +74,10 @@ public interface Navigator {
     /**
      * Reloads the current primary view and any open modal windows using the active
      * resource bundle, preserving controller setup callbacks.
+     *
+     * <p>
+     * Requirements: REQ-20.
+     * </p>
      */
     void reloadCurrentView();
 }

@@ -14,6 +14,10 @@ import javafx.scene.input.KeyEvent;
 /**
  * Stateless registry centralizing fixed application keyboard shortcuts and
  * attaching scoped {@link KeyEvent#KEY_PRESSED} filters to view roots.
+ *
+ * <p>
+ * Requirements: REQ-23.
+ * </p>
  */
 public final class ShortcutRegistry {
 

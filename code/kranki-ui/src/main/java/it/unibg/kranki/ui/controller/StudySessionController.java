@@ -53,6 +53,10 @@ import javafx.stage.Window;
 
 /**
  * Controller for executing an active spaced-repetition study session.
+ *
+ * <p>
+ * Requirements: REQ-09, REQ-13, REQ-14, REQ-16, REQ-17, REQ-21, REQ-23.
+ * </p>
  */
 public class StudySessionController implements WorkspaceObserver {
 
@@ -223,6 +227,11 @@ public class StudySessionController implements WorkspaceObserver {
         }
     }
 
+    /**
+     * <p>
+     * Requirements: REQ-07, REQ-16.
+     * </p>
+     */
     @FXML
     private void handleEdit() {
         if (manuallyPaused || sessionFinished || currentCard == null) {
@@ -234,6 +243,11 @@ public class StudySessionController implements WorkspaceObserver {
                 (CardEditorController controller) -> controller.loadForEdit(deckId, cardId));
     }
 
+    /**
+     * <p>
+     * Requirements: REQ-17.
+     * </p>
+     */
     @FXML
     private void handleSkip() {
         if (manuallyPaused || sessionFinished || currentCard == null) {
@@ -248,6 +262,11 @@ public class StudySessionController implements WorkspaceObserver {
         }
     }
 
+    /**
+     * <p>
+     * Requirements: REQ-17.
+     * </p>
+     */
     @FXML
     private void handleBury() {
         if (manuallyPaused || sessionFinished || currentCard == null) {
@@ -262,6 +281,11 @@ public class StudySessionController implements WorkspaceObserver {
         }
     }
 
+    /**
+     * <p>
+     * Requirements: REQ-17.
+     * </p>
+     */
     @FXML
     private void handleSuspend() {
         if (manuallyPaused || sessionFinished || currentCard == null) {
@@ -276,6 +300,11 @@ public class StudySessionController implements WorkspaceObserver {
         }
     }
 
+    /**
+     * <p>
+     * Requirements: REQ-17.
+     * </p>
+     */
     @FXML
     private void handleSetDueDate() {
         if (manuallyPaused || sessionFinished || currentCard == null) {
@@ -295,6 +324,11 @@ public class StudySessionController implements WorkspaceObserver {
         }
     }
 
+    /**
+     * <p>
+     * Requirements: REQ-17.
+     * </p>
+     */
     @FXML
     private void handleReset() {
         if (manuallyPaused || sessionFinished || currentCard == null) {
@@ -314,6 +348,11 @@ public class StudySessionController implements WorkspaceObserver {
         }
     }
 
+    /**
+     * <p>
+     * Requirements: REQ-21.
+     * </p>
+     */
     @FXML
     private void handleTogglePause() {
         if (!sessionFinished) {
@@ -321,6 +360,11 @@ public class StudySessionController implements WorkspaceObserver {
         }
     }
 
+    /**
+     * <p>
+     * Requirements: REQ-21.
+     * </p>
+     */
     @FXML
     private void handleResume() {
         if (!sessionFinished) {
@@ -510,6 +554,10 @@ public class StudySessionController implements WorkspaceObserver {
     /**
      * Pauses or resumes the core study timer silently when the application window
      * loses or regains OS focus, unless the session is manually paused.
+     * 
+     * <p>
+     * Requirements: REQ-21.
+     * </p>
      *
      * @param focused current window focus state (may be {@code null} when detached)
      */
@@ -557,6 +605,10 @@ public class StudySessionController implements WorkspaceObserver {
 
     /**
      * Persists a flag selection for the active card via {@link StudyService}.
+     * 
+     * <p>
+     * Requirements: REQ-17.
+     * </p>
      *
      * @param flag chosen {@link CardFlag}
      */
@@ -633,6 +685,11 @@ public class StudySessionController implements WorkspaceObserver {
 
     /**
      * Registers scoped keyboard shortcuts for the study view.
+     * 
+     * <p>
+     * Requirements: REQ-23.
+     * </p>
+     * 
      */
     private void registerShortcuts() {
         Map<KeyCombination, Runnable> shortcuts = Map.ofEntries(
@@ -656,6 +713,10 @@ public class StudySessionController implements WorkspaceObserver {
 
     /**
      * Updates the header deck title and optional Exam Mode deadline badge.
+     * 
+     * <p>
+     * Requirements: REQ-14.
+     * </p>
      *
      * @param card active study card snapshot
      */
@@ -765,6 +826,10 @@ public class StudySessionController implements WorkspaceObserver {
     /**
      * Populates the next-review interval preview labels beneath the four rating
      * buttons.
+     * 
+     * <p>
+     * Requirements: REQ-13.
+     * </p>
      *
      * @param card active study card snapshot
      */
@@ -779,6 +844,10 @@ public class StudySessionController implements WorkspaceObserver {
     /**
      * Renders either the question side only or both question and answer sides into
      * the card WebView using {@link MarkdownLatexRenderer}.
+     * 
+     * <p>
+     * Requirements: REQ-09, REQ-16.
+     * </p>
      *
      * @param card     active study card snapshot
      * @param revealed {@code true} to render both sides and scroll to the answer
