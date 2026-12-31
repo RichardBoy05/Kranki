@@ -1,4 +1,4 @@
-## 5.2 Casi di test di unità implementati
+## 5.2 Casi di test unitari implementati
 
 ### 5.2.1 Quadro sintetico delle suite di test
 La tabella seguente riepiloga la distribuzione delle suite unitarie implementate nei due moduli sotto test e la ripartizione delle attività all'interno del team.
