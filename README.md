@@ -38,18 +38,18 @@
 
 **Kranki** è un'applicazione Java desktop per lo studio basata su *Active Recall* e *Spaced Repetition*, ispirata a strumenti consolidati come Anki ma ripensata attorno ai ritmi dell'università.
 
-Le app tradizionali di flashcard lavorano su un orizzonte temporale indefinito: ottime nel lungo periodo, ma scomode quando si avvicina un appello con data fissa. Per colmare questo divario, Kranki introduce l'**Exam Mode**, una modalità di scheduling adattiva che ricalibra e comprime i ripassi per coprire il mazzo entro la vigilia dell'esame — affiancata da **streak giornaliere e traguardi** per sostenere la costanza e la motivazione nello studio quotidiano.
+Le app tradizionali di flashcard lavorano su un orizzonte temporale indefinito: ottime nel lungo periodo, ma scomode quando si avvicina un appello con data fissa. Per colmare questo divario, Kranki introduce l'**Exam Mode**, una modalità di scheduling adattiva che ricalibra e comprime i ripassi per coprire il mazzo entro la vigilia dell'esame - affiancata da **streak giornaliere e traguardi** per sostenere la costanza e la motivazione nello studio quotidiano.
 
 ---
 
 ## Funzionalità principali
 
-- **SM-2 ed Exam Mode** — Ripassi programmati in base alle autovalutazioni (con anteprima dell'intervallo successivo) e compressione automatica delle scadenze in vista di una data d'esame.
-- **Editor Markdown e LaTeX** — Flashcard standard o *Carta Invertita*, formattazione *Markdown*, formule matematiche *LaTeX* (rendering offline via KaTeX) e anteprima integrata.
-- **Sessione di studio e controlli rapidi** — Azioni su singole carte (*sospensione*, *seppellimento*, *skip*, *flag*, *tag*, modifica scadenza e *reset*), limite giornaliero di nuove carte e scorciatoie da tastiera.
-- **Browser delle carte** — Ricerca, ordinamento e filtraggio trasversale per mazzo, stato, flag e tag, con pannello di anteprima immediata dei contenuti.
-- **Statistiche e gamification** — Calendario delle attività, andamento giornaliero, distribuzione delle valutazioni, stato della collezione, *streak* giornaliera e traguardi sbloccabili.
-- **Sync cloud e uso offline** — Account personale con salvataggio locale immediato, sincronizzazione manuale via Firebase, import/export dei mazzi, archiviazione e interfaccia in **italiano e inglese**.
+- **SM-2 ed Exam Mode** - Ripassi programmati in base alle autovalutazioni (con anteprima dell'intervallo successivo) e compressione automatica delle scadenze in vista di una data d'esame.
+- **Editor Markdown e LaTeX** - Flashcard standard o *Carta Invertita*, formattazione *Markdown*, formule matematiche *LaTeX* (rendering offline via KaTeX) e anteprima integrata.
+- **Sessione di studio e controlli rapidi** - Azioni su singole carte (*sospensione*, *seppellimento*, *skip*, *flag*, *tag*, modifica scadenza e *reset*), limite giornaliero di nuove carte e scorciatoie da tastiera.
+- **Browser delle carte** - Ricerca, ordinamento e filtraggio trasversale per mazzo, stato, flag e tag, con pannello di anteprima immediata dei contenuti.
+- **Statistiche e gamification** - Calendario delle attività, andamento giornaliero, distribuzione delle valutazioni, stato della collezione, *streak* giornaliera e traguardi sbloccabili.
+- **Sync cloud e uso offline** - Account personale con salvataggio locale immediato, sincronizzazione manuale via Firebase, import/export dei mazzi, archiviazione e interfaccia in **italiano e inglese**.
 
 ---
 
@@ -58,7 +58,7 @@ Le app tradizionali di flashcard lavorano su un orizzonte temporale indefinito: 
 <p align="center">
   <img src="media/main_it.png" alt="Dashboard dei mazzi" width="100%" />
   <br />
-  <sub><strong>Dashboard — I tuoi mazzi</strong> · Panoramica dei mazzi, scadenze d'esame, streak e traguardi</sub>
+  <sub><strong>Dashboard - I tuoi mazzi</strong> · Panoramica dei mazzi, scadenze d'esame, streak e traguardi</sub>
 </p>
 
 <br />
@@ -127,7 +127,7 @@ Le app tradizionali di flashcard lavorano su un orizzonte temporale indefinito: 
 1. Apri la pagina [**Releases**](https://github.com/RichardBoy05/Kranki/releases) e scarica l'ultima versione disponibile (**installer Windows `.exe`** oppure **`.jar` eseguibile**).
 2. Segui la procedura guidata dell'installer *(oppure avvia il file `.jar`)* per aprire Kranki.
 
-> **Primo accesso e uso offline** — Chiunque può registrarsi con un indirizzo e-mail e una password. La connessione Internet è richiesta solo per la registrazione, il primo login e la sincronizzazione manuale; una volta autenticato, l'accesso resta salvato in locale e puoi studiare anche offline.
+> **Primo accesso e uso offline** - Chiunque può registrarsi con un indirizzo e-mail e una password. La connessione Internet è richiesta solo per la registrazione, il primo login e la sincronizzazione manuale; una volta autenticato, l'accesso resta salvato in locale e puoi studiare anche offline.
 
 <sub><em>Per eseguire dal codice sorgente su Eclipse (richiede <strong>JDK 25</strong>): importa la cartella <code>code/</code> come progetti Maven esistenti e avvia <code>it.unibg.kranki.app.Launcher</code> nel modulo <code>kranki-app</code>.</em></sub>
 
@@ -146,8 +146,8 @@ Le app tradizionali di flashcard lavorano su un orizzonte temporale indefinito: 
 
 ## Documentazione
 
-- **[Documentazione completa](docs/project-documentation.md)** — *Project Plan*, gestione del progetto, specifica dei requisiti, architettura, diagrammi UML, design pattern, testing e manutenzione.
-- **[CONTRIBUTING.md](CONTRIBUTING.md)** — Linee guida di collaborazione, flusso Git e convenzioni del team.
+- **[Documentazione completa](docs/project-documentation.md)** - *Project Plan*, gestione del progetto, specifica dei requisiti, architettura, diagrammi UML, design pattern, testing e manutenzione.
+- **[CONTRIBUTING.md](CONTRIBUTING.md)** - Linee guida di collaborazione, flusso Git e convenzioni del team.
 
 ---
 

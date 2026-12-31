@@ -38,18 +38,18 @@
 
 **Kranki** is a Java desktop study application based on *Active Recall* and *Spaced Repetition*, inspired by established tools like Anki and redesigned around the pace of university life.
 
-Traditional flashcard apps operate on an indefinite time horizon: great for long-term retention, but awkward when a fixed exam date is approaching. To bridge this gap, Kranki introduces **Exam Mode** — an adaptive scheduling mode that recalibrates and compresses reviews to cover your deck by the day before the exam — paired with **daily streaks and milestones** to support consistency and motivation in everyday studying.
+Traditional flashcard apps operate on an indefinite time horizon: great for long-term retention, but awkward when a fixed exam date is approaching. To bridge this gap, Kranki introduces **Exam Mode** - an adaptive scheduling mode that recalibrates and compresses reviews to cover your deck by the day before the exam - paired with **daily streaks and milestones** to support consistency and motivation in everyday studying.
 
 ---
 
 ## Key Features
 
-- **SM-2 and Exam Mode** — Reviews scheduled according to your self-ratings (with next-interval previews) and automatic deadline compression ahead of an exam date.
-- **Markdown and LaTeX Editor** — Standard or *Reversed Card* flashcards, *Markdown* formatting, *LaTeX* math formulas (offline rendering via KaTeX), and built-in preview.
-- **Study Session and Quick Controls** — Per-card actions (*suspend*, *bury*, *skip*, *flag*, *tag*, *set due date*, and *reset*), daily new-card limits, and keyboard shortcuts.
-- **Card Browser** — Cross-deck search, sorting, and filtering by deck, status, flag, and tag, with an instant content preview pane.
-- **Statistics and Gamification** — Activity heatmap, daily trends, rating distribution, collection status, daily *streaks*, and unlockable milestones.
-- **Cloud Sync and Offline Use** — Personal account with immediate local persistence, manual sync via Firebase, local deck import/export, archiving, and UI in **Italian and English**.
+- **SM-2 and Exam Mode** - Reviews scheduled according to your self-ratings (with next-interval previews) and automatic deadline compression ahead of an exam date.
+- **Markdown and LaTeX Editor** - Standard or *Reversed Card* flashcards, *Markdown* formatting, *LaTeX* math formulas (offline rendering via KaTeX), and built-in preview.
+- **Study Session and Quick Controls** - Per-card actions (*suspend*, *bury*, *skip*, *flag*, *tag*, *set due date*, and *reset*), daily new-card limits, and keyboard shortcuts.
+- **Card Browser** - Cross-deck search, sorting, and filtering by deck, status, flag, and tag, with an instant content preview pane.
+- **Statistics and Gamification** - Activity heatmap, daily trends, rating distribution, collection status, daily *streaks*, and unlockable milestones.
+- **Cloud Sync and Offline Use** - Personal account with immediate local persistence, manual sync via Firebase, local deck import/export, archiving, and UI in **Italian and English**.
 
 ---
 
@@ -58,7 +58,7 @@ Traditional flashcard apps operate on an indefinite time horizon: great for long
 <p align="center">
   <img src="media/main_en.png" alt="Decks Dashboard" width="100%" />
   <br />
-  <sub><strong>Dashboard — Your Decks</strong> · Overview of decks, exam countdowns, streaks, and milestones</sub>
+  <sub><strong>Dashboard - Your Decks</strong> · Overview of decks, exam countdowns, streaks, and milestones</sub>
 </p>
 
 <br />
@@ -127,7 +127,7 @@ Traditional flashcard apps operate on an indefinite time horizon: great for long
 1. Open the [**Releases**](https://github.com/RichardBoy05/Kranki/releases) page and download the latest version (**Windows `.exe` installer** or **runnable `.jar`**).
 2. Follow the installer wizard *(or launch the `.jar` file)* to open Kranki.
 
-> **First Login and Offline Use** — Anyone can sign up with an e-mail address and password. An Internet connection is required only for registration, initial login, and manual sync; once signed in, your session is stored locally and you can keep studying offline.
+> **First Login and Offline Use** - Anyone can sign up with an e-mail address and password. An Internet connection is required only for registration, initial login, and manual sync; once signed in, your session is stored locally and you can keep studying offline.
 
 <sub><em>To run from source in Eclipse (requires <strong>JDK 25</strong>): import the <code>code/</code> folder as existing Maven projects and run <code>it.unibg.kranki.app.Launcher</code> in the <code>kranki-app</code> module.</em></sub>
 
@@ -146,8 +146,8 @@ Traditional flashcard apps operate on an indefinite time horizon: great for long
 
 ## Documentation
 
-- **[Full documentation](docs/project-documentation.md)** *(in Italian)* — *Project Plan*, project management, requirements specification, architecture, UML diagrams, design patterns, testing, and maintenance.
-- **[CONTRIBUTING.md](CONTRIBUTING.md)** — Collaboration guidelines, Git workflow, and team conventions.
+- **[Full documentation](docs/project-documentation.md)** *(in Italian)* - *Project Plan*, project management, requirements specification, architecture, UML diagrams, design patterns, testing, and maintenance.
+- **[CONTRIBUTING.md](CONTRIBUTING.md)** - Collaboration guidelines, Git workflow, and team conventions.
 
 ---
 
