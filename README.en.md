@@ -99,17 +99,11 @@ Traditional flashcard apps operate on an indefinite time horizon: great for long
 <summary><strong>More screenshots</strong> (Login, Deck Settings, Preferences)</summary>
 <br />
 <p align="center">
-  <img src="media/login_en.png" alt="Login and sign up" width="31%" />
+  <img src="media/login_en.png" alt="Login and sign up" height="295" />
   &nbsp;
-  <img src="media/deck_settings_en.png" alt="Deck settings" width="31%" />
+  <img src="media/deck_settings_en.png" alt="Deck settings" height="295" />
   &nbsp;
-  <img src="media/settings_en.png" alt="Global preferences" width="31%" />
-  <br />
-  <sub>
-    &emsp;&emsp;&ensp;<strong>Login &amp; Sign Up</strong>
-    &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&ensp;<strong>Deck Settings</strong>
-    &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&ensp;<strong>Global Preferences</strong>
-  </sub>
+  <img src="media/settings_en.png" alt="Global preferences" height="295" />
 </p>
 </details>
 

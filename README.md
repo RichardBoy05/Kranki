@@ -99,17 +99,11 @@ Le app tradizionali di flashcard lavorano su un orizzonte temporale indefinito: 
 <summary><strong>Altre schermate</strong> (Login, Impostazioni del mazzo, Preferenze)</summary>
 <br />
 <p align="center">
-  <img src="media/login_it.png" alt="Login e registrazione" width="31%" />
+  <img src="media/login_it.png" alt="Login e registrazione" height="295" />
   &nbsp;
-  <img src="media/deck_settings_it.png" alt="Impostazioni del mazzo" width="31%" />
+  <img src="media/deck_settings_it.png" alt="Impostazioni del mazzo" height="295" />
   &nbsp;
-  <img src="media/settings_it.png" alt="Preferenze globali" width="31%" />
-  <br />
-  <sub>
-    &emsp;&emsp;&ensp;<strong>Login e registrazione</strong>
-    &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;<strong>Impostazioni del mazzo</strong>
-    &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;<strong>Preferenze globali</strong>
-  </sub>
+  <img src="media/settings_it.png" alt="Preferenze globali" height="295" />
 </p>
 </details>
 
