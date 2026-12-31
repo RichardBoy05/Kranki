@@ -96,7 +96,7 @@ Traditional flashcard apps operate on an indefinite time horizon: great for long
 <br />
 
 <details>
-<summary><strong>More screenshots</strong> (Login, Deck Settings, Preferences)</summary>
+<summary><strong>More screenshots</strong> (*Login*, *Deck Settings*, *Preferences*)</summary>
 <br />
 <p align="center">
   <img src="media/login_en.png" alt="Login and sign up" height="295" />
