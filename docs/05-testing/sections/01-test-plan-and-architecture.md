@@ -1,7 +1,7 @@
 ## 5.1 Piano e architettura di testing
 
 ### 5.1.1 Obiettivi e integrazione nel processo di qualità
-In coerenza con quanto stabilito nel *Project Plan* e con il fattore di *Testabilità* della Tassonomia di McCall, l'attività di testing ha l'obiettivo di verificare in modo sistematico e ripetibile la correttezza delle logiche applicative, il rispetto degli invarianti di dominio, la gestione dei casi limite e la resilienza della persistenza locale e remota.
+In coerenza con quanto stabilito nel *Project Plan* e con il fattore di *testabilità* della Tassonomia di McCall, l'attività di testing ha l'obiettivo di verificare in modo sistematico e ripetibile la correttezza delle logiche applicative, la gestione dei casi limite e la resilienza della persistenza locale e remota.
 
 La verifica è stata integrata direttamente nel ciclo di build **Maven** attraverso:
 * **JUnit 5** (`junit-jupiter` 5.11.0) per la definizione ed esecuzione delle suite unitarie;
