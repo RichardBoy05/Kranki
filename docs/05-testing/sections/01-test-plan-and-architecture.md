@@ -22,7 +22,7 @@ Per evitare test ridondanti o privi di valore informativo e concentrare lo sforz
 
 1. **Esclusione di `kranki-ui` dai test unitari JUnit:**
    * I controller JavaFX sono moduli di pura presentazione e binding dichiarativo, privi di logica algoritmica o regole di business.
-   * Componenti quali `WebView`, animazioni, focus di finestra e finestre native del sistema operativo richiederebbero framework E2E complessi e fragili in ambienti CI *headless*. La correttezza dell'interfaccia grafica è stata quindi verificata tramite **test di sistema manuali end-to-end**.
+   * Componenti quali `WebView`, animazioni e finestre native del sistema operativo richiederebbero framework complessi. La correttezza dell'interfaccia grafica è stata quindi verificata tramite **test di sistema manuali end-to-end**.
 2. **Esclusione di `kranki-app` dai test unitari JUnit:**
    * Il modulo funge esclusivamente da *Composition Root*, occupandosi del solo cablaggio iniziale tramite *Dependency Injection* e dell'avvio dello `Stage` JavaFX, senza contenere logica applicativa propria.
    * Coerentemente con queste due scelte, entrambi i moduli risultano privi di suite JUnit e nel `pom.xml` padre la proprietà `<sonar.coverage.exclusions>` esclude esplicitamente i package `**/it/unibg/kranki/ui/**` e `**/it/unibg/kranki/app/**` dal calcolo della copertura su SonarCloud.
