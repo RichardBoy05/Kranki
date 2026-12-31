@@ -5,7 +5,7 @@
 <h1 align="center">Kranki</h1>
 
 <p align="center">
-  <strong>Flashcard e <em>spaced repetition</em> progettate per gli esami universitari.</strong>
+  <strong>L'app per lo studio con flashcard a ripetizione dilazionata, a misura di studente universitario.</strong>
 </p>
 
 <p align="center">
@@ -36,7 +36,7 @@
 
 ## Cos'è Kranki
 
-**Kranki** è un'applicazione desktop Java per lo studio basata su *Active Recall* e *Spaced Repetition*, ispirata a strumenti consolidati come Anki ma ripensata attorno ai ritmi dell'università.
+**Kranki** è un'applicazione Java desktop per lo studio basata su *Active Recall* e *Spaced Repetition*, ispirata a strumenti consolidati come Anki ma ripensata attorno ai ritmi dell'università.
 
 Le app tradizionali di flashcard lavorano su un orizzonte temporale indefinito: ottime nel lungo periodo, ma scomode quando si avvicina un appello con data fissa. Per colmare questo divario, Kranki introduce l'**Exam Mode**, una modalità di scheduling adattiva che ricalibra e comprime i ripassi per coprire il mazzo entro la vigilia dell'esame — affiancata da **streak giornaliere e traguardi** per sostenere la costanza e la motivazione nello studio quotidiano.
 
@@ -49,7 +49,7 @@ Le app tradizionali di flashcard lavorano su un orizzonte temporale indefinito: 
 - **Sessione di studio e controlli rapidi** — Azioni su singole carte (*sospensione*, *seppellimento*, *skip*, *flag*, *tag*, modifica scadenza e *reset*), limite giornaliero di nuove carte e scorciatoie da tastiera.
 - **Browser delle carte** — Ricerca, ordinamento e filtraggio trasversale per mazzo, stato, flag e tag, con pannello di anteprima immediata dei contenuti.
 - **Statistiche e gamification** — Calendario delle attività, andamento giornaliero, distribuzione delle valutazioni, stato della collezione, *streak* giornaliera e traguardi sbloccabili.
-- **Sync cloud e uso offline** — Account personale con salvataggio locale immediato, sincronizzazione manuale via Firebase, import/export dei mazzi, archiviazione e interfaccia in **Italiano e Inglese**.
+- **Sync cloud e uso offline** — Account personale con salvataggio locale immediato, sincronizzazione manuale via Firebase, import/export dei mazzi, archiviazione e interfaccia in **italiano e inglese**.
 
 ---
 
@@ -98,13 +98,19 @@ Le app tradizionali di flashcard lavorano su un orizzonte temporale indefinito: 
 <details>
 <summary><strong>Altre schermate</strong> (Login, Impostazioni del mazzo, Preferenze)</summary>
 <br />
-<table>
-<tr>
-<td align="center" width="33%"><img src="media/login_it.png" alt="Login e registrazione" width="100%" /><br /><sub><strong>Login e registrazione</strong></sub></td>
-<td align="center" width="33%"><img src="media/deck_settings_it.png" alt="Impostazioni del mazzo" width="100%" /><br /><sub><strong>Impostazioni del mazzo</strong></sub></td>
-<td align="center" width="33%"><img src="media/settings_it.png" alt="Preferenze globali" width="100%" /><br /><sub><strong>Preferenze globali</strong></sub></td>
-</tr>
-</table>
+<p align="center">
+  <img src="media/login_it.png" alt="Login e registrazione" width="31%" />
+  &nbsp;
+  <img src="media/deck_settings_it.png" alt="Impostazioni del mazzo" width="31%" />
+  &nbsp;
+  <img src="media/settings_it.png" alt="Preferenze globali" width="31%" />
+  <br />
+  <sub>
+    &emsp;&emsp;&ensp;<strong>Login e registrazione</strong>
+    &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;<strong>Impostazioni del mazzo</strong>
+    &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;<strong>Preferenze globali</strong>
+  </sub>
+</p>
 </details>
 
 ---
