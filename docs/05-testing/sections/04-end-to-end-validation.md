@@ -1,0 +1,15 @@
+## 5.4 Validazione di sistema end-to-end
+
+A compensazione ragionata dell'esclusione di `kranki-ui` e `kranki-app` dai test unitari automatici, l'intero sistema integrato è stato sottoposto a **test funzionali manuali end-to-end** al termine dello sviluppo. La tabella seguente sintetizza i principali scenari verificati con esito positivo.
+
+| Area funzionale | Scenari end-to-end verificati | Esito | Requisiti |
+| :--- | :--- | :---: | :--- |
+| **Autenticazione e sessione offline** | Registrazione nuovo utente, validazione errori inline, login, isolamento multi-utente su disco, riavvio con ripristino sessione online e offline senza connettività, logout con avviso modifiche pendenti. | Superato | `REQ-01`, `REQ-02` |
+| **Gestione Mazzi e Impostazioni** | Creazione, rinomina, archiviazione/ripristino e visibilità tramite filtro in `Main`, eliminazione definitiva con propagazione *tombstone*, impostazione limite giornaliero nuove carte e scadenza *Exam Mode*. | Superato | `REQ-06`, `REQ-19` |
+| **Editor Flashcard e anteprima** | Creazione e modifica di carte `BASIC` e `REVERSED`, gestione chip tag, toolbar formattazione e rendering offline di Markdown e formule LaTeX in `WebView`. | Superato | `REQ-07`, `REQ-09`, `REQ-11` |
+| **Import / Export locale** | Esportazione di copia pulita in formato `.kranki` e `.json`, importazione in workspace vuoto o con gestione errori su file corrotti o nomi mazzo duplicati. | Superato | `REQ-04` |
+| **Sessione di studio, SM-2, Exam Mode e azioni avanzate** | Sequenza coda, rispetto quota giornaliera, anteprime e ricalcolo intervalli SM-2 / *Exam Mode*, pausa manuale/per perdita focus del timer, esecuzione di *Skip*, *Bury*, *Suspend*, *Flag*, *Set Due Date*, *Reset* e scorciatoie da tastiera. | Superato | `REQ-13`, `REQ-14`, `REQ-16`, `REQ-17`, `REQ-21`, `REQ-23` |
+| **Browser delle Flashcard** | Consultazione su singolo mazzo o intero workspace, ricerca testuale libera, combinazione filtri, ordinamento colonne in `TableView`, apertura modifica ed esecuzione azioni `REQ-17`. | Superato | `REQ-08`, `REQ-17` |
+| **Preferenze globali e Rollover** | Cambio dinamico lingua `IT`/`EN`, personalizzazione orario di *Rollover* e verifica scatto giorno logico, attivazione *auto-bury* su nuove carte e comando globale di *bulk bury*. | Superato | `REQ-20` |
+| **Statistiche e Gamification** | Aggiornamento immediato di `DailyStudySummary`, grafici/riepiloghi storici nella dashboard `Stats`, qualificazione *Streak* giornaliera al raggiungimento di `reviewsToday >= 1 && totalActiveDue == 0` e sblocco progressivo *Milestone* Volume e Costanza. | Superato | `REQ-21`, `REQ-22` |
+| **Sincronizzazione cloud multi-dispositivo** | Push completo di mazzi, *tombstones*, preferenze e partizioni `StudyStats`; pull e allineamento coerente su seconda istanza/dispositivo; gestione visiva errori di rete. | Superato | `REQ-02` |
