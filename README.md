@@ -96,7 +96,7 @@ Le app tradizionali di flashcard lavorano su un orizzonte temporale indefinito: 
 <br />
 
 <details>
-<summary><strong>Altre schermate</strong> (*Login*, *Impostazioni del mazzo*, *Preferenze*)</summary>
+<summary><strong>Altre schermate</strong> ("Login", "Impostazioni del mazzo", "Preferenze")</summary>
 <br />
 <p align="center">
   <img src="media/login_it.png" alt="Login e registrazione" height="295" />
