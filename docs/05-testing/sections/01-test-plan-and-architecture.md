@@ -30,7 +30,7 @@ Per evitare test ridondanti o privi di valore informativo e concentrare lo sforz
    * Non sono state scritte suite dedicate per enumerazioni, classi eccezione pure, interfacce pure prive di codice eseguibile né per singoli getter/setter banali.
    * In `core.service` i test si concentrano esclusivamente sulla **logica di orchestrazione**, evitando di duplicare le verifiche sugli algoritmi e sugli invarianti già coperte in `core.scheduling`, `core.model` e `core.study`.
 
-### 5.1.4 Tecniche e *Test Doubles* adottati
+### 5.1.4 Tecniche adottate
 L'intera suite è stata realizzata in **puro Java** appoggiandosi alle sole API standard del JDK e di JUnit 5, senza introdurre librerie esterne di mocking:
 
 * **Controllo deterministico del tempo:** l'iniezione di `java.time.Clock` in `StudyTimer`, `StudySession` e nei service consente di utilizzare nei test un `Clock` controllabile, verificando con precisione pause, capping temporali e salti di giorno attorno all'orario di *Rollover*.
