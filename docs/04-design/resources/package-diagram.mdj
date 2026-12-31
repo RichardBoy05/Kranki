@@ -4393,7 +4393,7 @@
 							"top": 776,
 							"width": 465,
 							"height": 177,
-							"text": "Dipendenze cross-modulo:\n* it.unibg.kranki.app → ui.{controller, navigation, helper},\n  core.{service, port, observer}, db.{config, local, firebase}\n* ui.controller → core.{service, dto, observer, types, exception}\n* ui.helper → core.{exception, types}\n* db.local / db.firebase → core.{port, model, exception}\n* db.serialization → core.{model, exception, types}\nDipendenze dirette omesse in kranki-core per leggibilità:\n* service, study, scheduling, port → core.exception\n* service, study, scheduling → core.types"
+							"text": "Dipendenze cross-modulo:\n* it.unibg.kranki.app → ui.{controller, navigation, helper},\n  core.{service, port, observer, dto}, db.{config, local, firebase}\n* ui.controller → core.{service, dto, observer, types, exception}\n* ui.helper → core.{exception, types}\n* db.local / db.firebase → core.{port, model, exception}\n* db.serialization → core.{model, exception, types}\nDipendenze dirette omesse in kranki-core per leggibilità:\n* service, study, scheduling, port → core.exception\n* service, study, scheduling → core.types"
 						},
 						{
 							"_type": "UMLNoteView",
