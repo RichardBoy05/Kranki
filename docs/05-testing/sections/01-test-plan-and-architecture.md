@@ -9,7 +9,6 @@ La verifica è stata integrata direttamente nel ciclo di build **Maven** attrave
 * **JaCoCo** (`jacoco-maven-plugin` 0.8.14) configurato nella fase `verify` per la misurazione oggettiva della copertura di istruzioni, rami decisionali, righe, metodi e classi;
 * **SonarCloud** per l'integrazione continua della *Code Coverage* a supporto del controllo qualità.
 
-Lo sviluppo dei test ha seguito una strategia **incrementale per stabilità**: i moduli algoritmici e di dominio sono stati collaudati progressivamente a valle dell'implementazione di ciascuna funzionalità, mentre la verifica finale complessiva è stata consolidata al termine dello sviluppo applicativo.
 
 ### 5.1.2 Testabilità dell'architettura e rispetto dell'*Information Hiding*
 La scelta di un'architettura a **3 strati rigida** si è rivelata determinante per la testabilità del sistema:
