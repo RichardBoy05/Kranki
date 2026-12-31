@@ -17,7 +17,7 @@
   <a href="https://sonarcloud.io/project/overview?id=RichardBoy05_Kranki"><img src="https://sonarcloud.io/api/project_badges/measure?project=RichardBoy05_Kranki&metric=alert_status" alt="Quality Gate Status" /></a>
   <a href="https://sonarcloud.io/project/overview?id=RichardBoy05_Kranki"><img src="https://sonarcloud.io/api/project_badges/measure?project=RichardBoy05_Kranki&metric=coverage" alt="Coverage" /></a>
   <img src="https://img.shields.io/badge/Java-25-ED8B00?logo=openjdk&logoColor=white" alt="Java 25" />
-  <!-- Decommenta dopo la pubblicazione della prima release:
+  <!-- Decommentare dopo la pubblicazione della prima release:
   <a href="https://github.com/RichardBoy05/Kranki/releases/latest"><img src="https://img.shields.io/github/v/release/RichardBoy05/Kranki?label=Release" alt="Release" /></a>
   -->
 </p>
@@ -113,17 +113,17 @@ Le app tradizionali di flashcard lavorano su un orizzonte temporale indefinito: 
 
 <p align="left">
   <a href="https://github.com/RichardBoy05/Kranki/releases">
-    <img src="https://img.shields.io/badge/Download-GitHub_Releases-0284c7?style=for-the-badge&logo=github&logoColor=white" alt="Scarica da GitHub Releases" />
+    <img src="https://img.shields.io/badge/Download-0284c7?style=for-the-badge&logo=github&logoColor=white" alt="Scarica da GitHub Releases" />
   </a>
 </p>
 
-<!-- Aggiorna i dettagli dei file allegati (es. versione esatta o nomi file) dopo la pubblicazione della prima release -->
+<!-- Aggiornare i dettagli dei file allegati (es. versione esatta o nomi file) dopo la pubblicazione della prima release -->
 1. Apri la pagina [**Releases**](https://github.com/RichardBoy05/Kranki/releases) e scarica l'ultima versione disponibile (**installer Windows `.exe`** oppure **`.jar` eseguibile**).
 2. Segui la procedura guidata dell'installer *(oppure avvia il file `.jar`)* per aprire Kranki.
 
 > **Primo accesso e uso offline** — Chiunque può registrarsi con un indirizzo e-mail e una password. La connessione Internet è richiesta solo per la registrazione, il primo login e la sincronizzazione manuale; una volta autenticato, l'accesso resta salvato in locale e puoi studiare anche offline.
 
-<sub><em>Per eseguire dal codice sorgente su Eclipse (richiede <strong>JDK 25</strong>): importa la cartella <code>code/</code> come progetto Maven esistente e avvia <code>it.unibg.kranki.app.Launcher</code> nel modulo <code>kranki-app</code>.</em></sub>
+<sub><em>Per eseguire dal codice sorgente su Eclipse (richiede <strong>JDK 25</strong>): importa la cartella <code>code/</code> come progetti Maven esistenti e avvia <code>it.unibg.kranki.app.Launcher</code> nel modulo <code>kranki-app</code>.</em></sub>
 
 ---
 
