@@ -12,7 +12,7 @@ La verifica è stata integrata direttamente nel ciclo di build **Maven** attrave
 
 ### 5.1.2 Testabilità dell'architettura
 La scelta di un'architettura a **3 strati rigida** si è rivelata determinante per la testabilità del sistema:
-* **`kranki-core`** è completamente privo di dipendenze verso JavaFX, librerie di serializzazione JSON, HTTP o filesystem; tutta la logica di dominio, di schedulazione e di orchestrazione è sincrona e deterministica, consentendo l'esecuzione dell'intera suite in pochi decimi di secondo senza interfacce grafiche né rete.
+* **`kranki-core`** è completamente privo di dipendenze verso JavaFX, librerie di serializzazione JSON, HTTP o filesystem; tutta la logica di dominio, di schedulazione e di orchestrazione è sincrona e deterministica.
 * **`kranki-db`** accede alle configurazioni tramite astrazioni di percorso che accettano directory temporanee o endpoint configurabili nei costruttori dedicati al testing.
 
 Per tutelare il principio di **Information Hiding**, diversi elementi interni non esposti al di fuori del proprio package mantengono visibilità **`package-private`**. La gerarchia dei package sotto `src/test/java` rispecchia quindi **1:1** quella di `src/main/java` in ciascun modulo, consentendo ai test di collaudare direttamente tali comportamenti senza allargare impropriamente le interfacce pubbliche.
