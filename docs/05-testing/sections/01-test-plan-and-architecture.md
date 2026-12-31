@@ -21,7 +21,7 @@ Per tutelare il principio di **Information Hiding**, diversi elementi interni no
 Per evitare test ridondanti o privi di valore informativo e concentrare lo sforzo sulle componenti critiche, il perimetro dei test unitari JUnit è stato delimitato come segue:
 
 1. **Esclusione di `kranki-ui` dai test unitari JUnit:**
-   * I controller JavaFX sono stati progettati come *thin controllers* di pura presentazione e binding dichiarativo, privi di logica algoritmica o regole di business.
+   * I controller JavaFX sono moduli di pura presentazione e binding dichiarativo, privi di logica algoritmica o regole di business.
    * Componenti quali `WebView`, animazioni, focus di finestra e finestre native del sistema operativo richiederebbero framework E2E complessi e fragili in ambienti CI *headless*. La correttezza dell'interfaccia grafica è stata quindi verificata tramite **test di sistema manuali end-to-end**.
 2. **Esclusione di `kranki-app` dai test unitari JUnit:**
    * Il modulo funge esclusivamente da *Composition Root*, occupandosi del solo cablaggio iniziale tramite *Dependency Injection* e dell'avvio dello `Stage` JavaFX, senza contenere logica applicativa propria.
